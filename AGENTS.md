@@ -151,3 +151,14 @@ Only include accepted turns. Omit camera changes and weapon selection. Runs end 
 Run `bun tools/check.cjs --combat examples/cinder.plan.json examples/cinder.combat.json`. Omit the second path to read the recording from stdin. Exit 0 means every action was legal. Inspect player.status for live, won, lost or limit. Save the editable map separately.
 
 Use `--balance` with the same arguments to verify the recording then simulate fresh fights from spawn. The CLI targets 65% clears. Search seeds are 1–24, comparison seeds are 101–124. Check improved, before and after in the le-balance/1 report. A clear-rate estimate is specific to the simulated policies. For a proposed setup copy the chosen settings into a new combat file with empty actions. Keep the original run as evidence. Never alter a map or replace a patrol to force a particular percentage.
+
+## Review combat evidence
+
+Use `bun tools/check.cjs --debrief MAP [RUN]` with an editable level and its le-combat/1 recording. Omit RUN to read stdin. Expect exit 0 and a derived `le-debrief/1` report. A legal partial or losing recording is valid evidence. Inspect the survey separately.
+
+- `recording` preserves the input. `turns` starts at spawn with an empty action. Each later row describes the state after one accepted command, including the player tile, relay mask, HP and status. Hits identify a one-based Director unit and actual HP removed. Relay healing occurs before attacks and can obscure damage in a net HP difference. Fatal damage is capped at remaining HP.
+- `summary` covers the selected recording. Damage tiles are ordered by descending total HP removed, then deaths, then row and column. The first turn on a tile refers to the first damaging turn there.
+- `comparison` uses the same layout and settings for seeds 101–124. These are the Combat Lab comparison agents, eight per play style. Each follows the shortest legal map route. Inspect outcomes and groups before generalising. Each damaged tile includes total damage, deaths, distinct runs hit there, and a reproducible seed and first hit turn. This is cumulative damage, not a visit-normalised probability. Unvisited areas have no evidence.
+- Cite the compiled map base, settings, recording or seed, turn, coordinates and contributing unit numbers when recommending an edit. Keep the original survey and source. Return a fresh Director layout only when requested. Never import a derived report as a run.
+
+For a playable retry use `bun tools/check.cjs --rewind MAP TURN [RUN]` with a non-negative integer. The checker rejects stale maps, invalid suffixes, out-of-bounds turns and terminal positions. A live turn produces a new le-combat/1 recording ending immediately after that action. A two-character command occupies one turn. Use zero to restart. Save to a separate file and verify the exit code.

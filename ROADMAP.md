@@ -11,5 +11,6 @@
 | LE-005 · The Playtester | Implemented. Compare recorded walks with the shortest route or a designer’s pinned plan. | Show where a player backtracked or took an unplanned shortcut without sending telemetry off-device. |
 | LE-006 · The Director | Implemented. Author robot encounters, patrols and triggered ambushes with local suggestions or an AI brief. | Compare difficulty and cover across a route, validate a returned layout and replay its drones in the offline walkthrough. |
 | LE-007 · The Combat Lab | Implemented. Fight authored encounters with health, ammo and two Foundry viewmodels. | Replay a complete fight from commands, test alternate tuning with local AI agents and verify the result on fresh seeds. |
+| LE-008 · The Debrief | Implemented. Inspect a combat timeline, compare damage by tile across 24 AI runs and branch from a live turn. | Reproduce the turn-six hit on Cinder, dodge it from turn five and recover the original recording. |
 
 Keep each level readable as data, keep the checker usable without a browser and preserve an offline path for humans and agents.

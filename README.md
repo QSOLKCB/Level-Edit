@@ -2,7 +2,30 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-007 · The Combat Lab** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-008 · The Debrief** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Find a costly turn
+
+Open **Debrief · AI replays** on Cinder Exchange to inspect a fight immediately. Or open **Debrief** inside Combat Lab to inspect the current recording, including a partial run or a defeat. The lab pauses while you inspect. **Back to lab** and Escape leave the fight untouched.
+
+1. Pick **Lab recording** or a seeded agent. The editor runs 24 agents on the shortest route with the current layout and tuning. An empty recording starts the review on the first hit at the tile with the most total AI damage, or at spawn if nobody took damage.
+2. Scrub the health graph or use **Replay**, the turn arrows and **Next hit**. The mint line tracks HP. Orange marks damage and green marks repairs. The card shows the state after the selected turn. Turn zero is spawn. The route shows the selected player's progress. Numbered diamonds show living drones, amber marks a wind-up and a line connects each attacker to the player on impact.
+3. Red cells show damage over the **entire** selected run. Toggle **24-run heat** to sum HP lost across the agents. Select a red tile or a list row for its first hit. In the combined view this selects the lowest seed hit there. The list counts each damaged run once per tile. Damage totals depend on how often agents travel through a tile. A quiet area may simply be unvisited.
+4. Choose **Play from here** on any live turn. The lab reconstructs the exact combat state after the selected action. View direction and weapon selection reset because the recording stores accepted turns only. **Restore original** brings back the fight from before the first branch. Save any branches you want to keep. Opening another lab recording or closing the lab discards the backup.
+5. **Save run** in the Debrief saves the full selected recording. **Report** saves its per-turn evidence and AI comparison. For a branch, resume and use **Save run** in the lab. Each recording needs the matching map.
+
+### Try the turn-six dodge
+
+On Cinder Exchange, open **Combat Lab · Fight**, then **Open run** and choose [cinder.combat.json](examples/cinder.combat.json). Open **Debrief** and press **Next hit**. At turn 6, a Swift shot deals 24 damage to heavy #3, which hits back for 44 HP. Step back to turn 5, choose **Play from here** and press **D**. The eastward move avoids the hit. Compare 100 HP with the original 56 HP, then restore the original to see its completed run.
+
+You can reproduce the review and save the same five-turn prefix from the CLI.
+
+```sh
+bun tools/check.cjs --debrief examples/cinder.plan.json examples/cinder.combat.json > review.json
+bun tools/check.cjs --rewind examples/cinder.plan.json 5 examples/cinder.combat.json > retry.combat.json
+```
+
+Use a fresh output file and check the exit status. Both commands verify the whole recording, even when you only want a short prefix. See the [agent guide](AGENTS.md#review-combat-evidence) for the report format.
 
 ## Fight a level
 
@@ -156,6 +179,7 @@ bun tests/translator.cjs
 bun tests/playtester.cjs
 bun tests/director.cjs
 bun tests/combat.cjs
+bun tests/debrief.cjs
 bun tools/check.cjs --combat examples/cinder.plan.json examples/cinder.combat.json
 bun tools/check.cjs --balance examples/cinder.plan.json examples/cinder.combat.json
 bun tools/check.cjs --direct examples/cinder.plan.json standard > layout.json

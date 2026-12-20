@@ -1,4 +1,4 @@
-// bun tools/check.cjs [--compile|--revision|--phaseone] [map.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply BASE [patch.json]
+// bun tools/check.cjs [--compile|--revision|--phaseone] [map.json] or --debrief MAP [run.json] or --rewind MAP TURN [run.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply BASE [patch.json]
 const fs = require('node:fs');
 const Level = require('../src/engine.js');
 const Architect = require('../src/architect.js');
@@ -11,12 +11,19 @@ function read(path){
 async function main(){
   const args=process.argv.slice(2);
   const mode=args[0]?.startsWith('--')?args.shift():'';
-  if(!['','--combat','--balance','--direct','--encounters','--compile','--phaseone','--revision','--apply','--review'].includes(mode)||
-    (['--combat','--balance','--apply','--review','--direct','--encounters'].includes(mode)?(args.length<1||args.length>2):args.length>1))
-    throw new Error('Use [--compile|--revision|--phaseone] [map.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply base.json [patch.json].');
+  if(mode==='--rewind'){
+    if(args.length<2||args.length>3||!/^(0|[1-9][0-9]*)$/.test(args[1]))
+      throw new Error('Use --rewind MAP TURN [run.json] with a non-negative integer turn.');
+    const kit=await require('../src/director.js').prepare(read(args[0]));
+    return print(require('../src/debrief.js').inspect(kit,read(args[2])).prefix(Number(args[1])));
+  }
+  if(!['','--debrief','--combat','--balance','--direct','--encounters','--compile','--phaseone','--revision','--apply','--review'].includes(mode)||
+    (['--debrief','--combat','--balance','--apply','--review','--direct','--encounters'].includes(mode)?(args.length<1||args.length>2):args.length>1))
+    throw new Error('Use [--compile|--revision|--phaseone] [map.json] or --debrief MAP [run.json] or --rewind MAP TURN [run.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply base.json [patch.json].');
   let source=read(args[0]);
-  if(mode==='--combat'||mode==='--balance'){
+  if(mode==='--debrief'||mode==='--combat'||mode==='--balance'){
     const kit=await require('../src/director.js').prepare(source);
+    if(mode==='--debrief')return print(require('../src/debrief.js').analyse(kit,read(args[1])));
     const C=require('../src/combat.js');
     const game=C.replay(kit,read(args[1]));
     print(mode==='--balance'?C.balance(kit,game.layout,game.settings):

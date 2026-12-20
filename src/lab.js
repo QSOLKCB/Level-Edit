@@ -4,6 +4,7 @@ const Lab=(()=>{
   const C=Combat,compass=Level.compass,tints={runner:'#88e8ff',sentry:'#ffdeb0',heavy:'#ff96ce'};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let kit,game,source,slot,dir,lock,report,download,name,timer,epoch=0,searchId=0;
+  let original;
   function message(text,error=false){
     el('labFeedback').textContent=text;el('labFeedback').className=error?'bad':'good';
   }
@@ -11,6 +12,7 @@ const Lab=(()=>{
     clearInterval(timer);timer=null;el('labDemo').textContent='AI run';
   }
   function reset(next=C.start(kit,game.layout,game.settings)){
+    el('restoreFight').hidden=!original;
     stop();epoch++;game=next;lock=null;slot=0;dir=compass.indexOf(kit.route[0]);
     render();
   }
@@ -135,6 +137,22 @@ const Lab=(()=>{
     el('guide').setAttribute('aria-pressed',el('guide').getAttribute('aria-pressed')!=='true');
     render();
   };
+  function review(){
+    stop();epoch++;
+    Replay.open(kit,game.save(),download,name,file=>{
+      const next=C.replay(kit,file);
+      if(!original)original={file:game.save(),source,slot,dir,lock};
+      clearReport();source='Replay branch';reset(next);
+      dialog.scrollTop=0;
+    });
+  }
+  el('reviewFight').onclick=review;
+  el('restoreFight').onclick=()=>{
+    if(!original)return;
+    const saved=original;
+    original=null;source=saved.source;clearReport();reset(C.replay(kit,saved.file));
+    slot=saved.slot;dir=saved.dir;lock=saved.lock;render();
+  };
   el('resetLab').onclick=()=>reset();
   el('labClose').onclick=()=>dialog.close();
   dialog.onclose=()=>{stop();epoch++;};
@@ -149,7 +167,7 @@ const Lab=(()=>{
       const input=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
       if(id!==epoch||!dialog.open||game.p.turn!==old)return;
       const next=C.replay(kit,JSON.parse(input));
-      source='Imported run';clearReport();reset(next);
+      original=null;source='Imported run';clearReport();reset(next);
     }catch(error){if(id===epoch)message(error.message,true);}
   };
   function clearReport(){
@@ -190,13 +208,14 @@ const Lab=(()=>{
   function tune(settings){clearReport();reset(C.start(kit,game.layout,settings));}
   el('acceptTune').onclick=()=>tune(report.after.settings);
   el('stockTune').onclick=()=>tune(C.defaults);
-  async function open(map,layout,save,slug,current){
+  async function open(map,layout,save,slug,current,inspect=false){
     const next=await Director.prepare(map);
     if(!current()||document.querySelector('dialog[open]'))return;
-    kit=next;source=layout?'Applied Director':'Standard preview';name=slug;download=save;
+    original=null;kit=next;source=layout?'Applied Director':'Standard preview';name=slug;download=save;
     el('labTitle').textContent=map.name;
     el('goal').value='65';clearReport();reset(C.start(kit,layout||kit.suggest()));
     dialog.showModal();dialog.scrollTop=0;
+    if(inspect)review();
   }
   return {open};
 })();

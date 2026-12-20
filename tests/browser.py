@@ -36,7 +36,83 @@ with sync_playwright() as p:
         s = min((r['width']-42)/w,(r['height']-42)/h)
         return (r['x']+r['width']/2+6+(x+.5-w/2)*s,
                 r['y']+r['height']/2+6+(y+.5-h/2)*s)
+    def debrief():
+        page.click('#openDebrief')
+        page.wait_for_selector('#dbReport:enabled')
+        assert page.input_value('#dbRun')=='101'
+        assert '10 / 24' in page.inner_text('#dbRate')
+        assert '900 HP' in page.inner_text('#dbTiles')
+        assert page.get_attribute('#dbHeat','aria-pressed')=='true'
+        assert page.input_value('#dbRange')=='5'
+        assert page.locator('#dbRun option').count()==25
+        assert 'Swift → runner #4 · 24 damage' in page.inner_text('#dbEvent')
+        assert 'Incoming · runner #4 −16 HP' in page.inner_text('#dbEvent')
+        capture('debrief')
+        page.click('#dbNext')
+        page.click('#dbTiles button:first-child')
+        assert page.input_value('#dbRange')=='5'
+        # The red cell at (24,7) selects the first agent hit at that tile.
+        px,py=page.eval_on_selector('#dbMap','''c=>{
+          const s=Math.min((c.width-60)/29,(c.height-56)/19);
+          return [(c.width/2+6+10*s)*c.clientWidth/c.width,
+                  (c.height/2+6-2*s)*c.clientHeight/c.height];
+        }''')
+        page.locator('#dbMap').click(position={'x':px,'y':py})
+        assert page.input_value('#dbRun')=='102' and page.input_value('#dbRange')=='28'
+        page.select_option('#dbRun','105')
+        page.click('#dbHeat')
+        assert page.get_attribute('#dbHeat','aria-pressed')=='false'
+        page.locator('#dbRange').press('End')
+        assert page.is_disabled('#dbResume')
+        page.click('#dbPlay')
+        page.wait_for_function("document.querySelector('#dbRange').value>0 && document.querySelector('#dbRange').value<90")
+        page.click('#dbPlay')
+        page.click('#dbPrev')
+        page.click('#dbHit')
+        assert 'HP' in page.inner_text('#dbEvent')
+        with page.expect_download() as result:
+            page.click('#dbReport')
+        data=json.loads(result.value.path().read_text())
+        assert data['format']=='le-debrief/1' and data['summary']['status']=='won'
+        assert data['comparison']['wins']==10
+        with page.expect_download() as fight:
+            page.click('#dbSave')
+        assert json.loads(fight.value.path().read_text())==data['recording']
+        page.set_viewport_size({'width':390,'height':844})
+        assert page.eval_on_selector('#debrief','d=>d.scrollWidth<=d.clientWidth')
+        capture('mobile-debrief')
+        page.keyboard.press('Escape')
+        page.wait_for_selector('#debrief',state='hidden')
+        assert 'TURN 0' in page.inner_text('#round')
+        page.set_viewport_size({'width':1440,'height':900})
+        page.set_input_files('#labFile',root/'examples/cinder.combat.json')
+        page.wait_for_selector('#result')
+        page.click('#reviewFight')
+        page.wait_for_selector('#dbReport:enabled')
+        assert page.input_value('#dbRun')=='0'
+        assert page.is_disabled('#dbResume')
+        page.click('#dbHit')
+        assert page.input_value('#dbRange')=='6'
+        assert 'heavy #3' in page.inner_text('#dbEvent') and '56 HP' in page.inner_text('#dbHP')
+        capture('debrief-hit')
+        page.click('#dbPrev')
+        page.click('#dbResume')
+        assert 'TURN 5' in page.inner_text('#round')
+        page.keyboard.press('d')
+        assert '100 HP' in page.inner_text('#life')
+        with page.expect_download() as branch:
+            page.click('#saveLab')
+        assert json.loads(branch.value.path().read_text())['actions']=='NNNNt3E'
+        page.click('#restoreFight')
+        assert 'EXIT REACHED' in page.inner_text('#result')
+        with page.expect_download() as restored:
+            page.click('#saveLab')
+        assert json.loads(restored.value.path().read_text())==json.loads((root/'examples/cinder.combat.json').read_text())
+        page.click('#labClose')
+        page.wait_for_selector('#lab',state='hidden')
+
     def combat():
+        debrief()
         assert page.evaluate("new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size===document.querySelectorAll('[id]').length")
         page.click('#combat')
         page.wait_for_selector('#lab')
