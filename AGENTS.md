@@ -162,3 +162,12 @@ Use `bun tools/check.cjs --debrief MAP [RUN]` with an editable level and its le-
 - Cite the compiled map base, settings, recording or seed, turn, coordinates and contributing unit numbers when recommending an edit. Keep the original survey and source. Return a fresh Director layout only when requested. Never import a derived report as a run.
 
 For a playable retry use `bun tools/check.cjs --rewind MAP TURN [RUN]` with a non-negative integer. The checker rejects stale maps, invalid suffixes, out-of-bounds turns and terminal positions. A live turn produces a new le-combat/1 recording ending immediately after that action. A two-character command occupies one turn. Use zero to restart. Save to a separate file and verify the exit code.
+
+## Compare combat routes
+
+Use `bun tools/check.cjs --paths MAP [via X Y | avoid X Y] [INPUT]`. Supply one le-director/1 layout at stock settings or a complete le-combat/1 JSON object with the desired settings. Omit INPUT to read stdin. The tool verifies the recording, including partial and losing runs, before starting new simulations from spawn. Coordinates start at zero in the upper left.
+
+- Expect exit 0 and an le-paths/1 report. Keep the map, base, layout, settings and mark with your evidence. The routes array starts with the editor's shortest solution. Each row includes its exact NESW route and relay order. Duplicate routes appear once. Only the row with marked set to true represents the requested pin. Invalid tiles and impossible pins produce issues and a nonzero exit.
+- Compare wins against the same 24 seeds on every route. In outcomes, index zero is firstSeed (101), ending at 124. Each agent gets a fresh encounter. Seed modulo three selects cautious (0), balanced (1) or rushing (2). The clears object counts wins out of eight per style. Gained and lost count seeds that switched to or from a win relative to the shortest route. Timeouts count as non-clears. HP and shots are rounded means over all runs.
+- Exposed counts samples in sight and mean is the average pressure from a continuous Director walk including spawn. Combat has its own clock. Do not infer safety from pressure, or claim a globally optimal route. Keep the original level and survey intact.
+- To compare a route in Playtester, use le-run/1 with the report base, origin auto, plan equal to the first row's route, and route equal to the chosen row's route. Never use the derived report as a recording.

@@ -1,4 +1,4 @@
-// bun tools/check.cjs [--compile|--revision|--phaseone] [map.json] or --debrief MAP [run.json] or --rewind MAP TURN [run.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply BASE [patch.json]
+// bun tools/check.cjs [--compile|--revision|--phaseone] [map.json] or --paths MAP [via X Y | avoid X Y] [combat.json or layout.json] or --debrief MAP [run.json] or --rewind MAP TURN [run.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply BASE [patch.json]
 const fs = require('node:fs');
 const Level = require('../src/engine.js');
 const Architect = require('../src/architect.js');
@@ -11,6 +11,19 @@ function read(path){
 async function main(){
   const args=process.argv.slice(2);
   const mode=args[0]?.startsWith('--')?args.shift():'';
+  if(mode==='--paths'){
+    let mark=null;
+    if(args[1]==='via'||args[1]==='avoid'){
+      const [mode,x,y]=args.splice(1,3);
+      if(![x,y].every(v=>/^(0|[1-9][0-9]*)$/.test(v)))throw Error('Use via X Y or avoid X Y with integer coordinates.');
+      mark={mode,at:[Number(x),Number(y)]};
+    }
+    if(args.length<1||args.length>2)throw Error('Use --paths MAP [via X Y | avoid X Y] [combat.json or layout.json].');
+    const kit=await require('../src/director.js').prepare(read(args[0]));
+    const input=read(args[1]);
+    const game=input?.format==='le-director/1'?{layout:input}:require('../src/combat.js').replay(kit,input);
+    return print(require('../src/pathfinder.js').analyse(kit,game.layout,game.settings,mark));
+  }
   if(mode==='--rewind'){
     if(args.length<2||args.length>3||!/^(0|[1-9][0-9]*)$/.test(args[1]))
       throw new Error('Use --rewind MAP TURN [run.json] with a non-negative integer turn.');
@@ -19,7 +32,7 @@ async function main(){
   }
   if(!['','--debrief','--combat','--balance','--direct','--encounters','--compile','--phaseone','--revision','--apply','--review'].includes(mode)||
     (['--debrief','--combat','--balance','--apply','--review','--direct','--encounters'].includes(mode)?(args.length<1||args.length>2):args.length>1))
-    throw new Error('Use [--compile|--revision|--phaseone] [map.json] or --debrief MAP [run.json] or --rewind MAP TURN [run.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply base.json [patch.json].');
+    throw new Error('Use [--compile|--revision|--phaseone] [map.json] or --paths MAP [via X Y | avoid X Y] [combat.json or layout.json] or --debrief MAP [run.json] or --rewind MAP TURN [run.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply base.json [patch.json].');
   let source=read(args[0]);
   if(mode==='--debrief'||mode==='--combat'||mode==='--balance'){
     const kit=await require('../src/director.js').prepare(source);

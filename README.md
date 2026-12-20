@@ -2,7 +2,33 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-008 · The Debrief** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-009 · The Pathfinder** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Compare routes in the same fight
+
+Open **Pathfinder · Compare routes** on Cinder Exchange. The amber line is the selected walk and the dashed mint line is the shortest. The editor starts on the route with the most simulated clears, favouring fewer steps on ties. Each row tests the same layout, tuning and 24 agents from spawn. An applied Director layout takes priority over the standard preview.
+
+| Cinder Exchange, standard settings | Steps | Clears | Mean final HP |
+| --- | ---: | ---: | ---: |
+| Shortest | 76 | 10 / 24 | 28 |
+| Reverse relays | 76 | 3 / 24 | 8 |
+| Low exposure | 84 | 21 / 24 | 76 |
+| Outer route | 94 | 21 / 24 | 81 |
+
+1. Select a row. Scrub the walk or choose **Peak pressure** to see patrol positions and sight lines. This preview advances one tile per tick. Actual combat includes firing, pursuit and reloads.
+2. Pick **Via tile** or **Avoid tile**. Click the map or enter X and Y and press **Set pin**. Try going via (1, 13) to see an 82-step route. The diamond marks the shortest route meeting your pin. The other rows stay available for comparison. An impossible pin leaves the last comparison intact.
+3. **Follow from spawn** starts a fresh fight with hints for that walk. Leaving the route switches hints to the shortest path from your position. **Watch AI** plays the selected seed on the highlighted route. Use **Take over** to intervene, or **Restore original** to recover the fight before the first branch. **Back to lab** cancels without changing the fight.
+4. **Walk** exports a Playtester recording against the shortest plan. **Report** exports the full comparison. To keep a fight, use **Save run** inside Combat Lab. Combat recordings store accepted commands. Reopening one restores those commands with the default guide. Debrief compares agents on the shortest route and can still inspect the selected fight. Balance tuning also uses the shortest route.
+
+The planner tracks tile, relay mask and any required visit. Reverse relays tries the opposite activation order. Low exposure charges 10 plus the tile's initial Director pressure, assuming every patrol awake at its first waypoint. Outer route charges six for a tile on the shortest path and one elsewhere. These are candidate generators. Identical walks collapse into one row. The paired results describe these agents on these routes. They provide no guarantee about untested routes or human difficulty.
+
+```sh
+bun tools/check.cjs --paths examples/cinder.plan.json examples/cinder.combat.json
+bun tools/check.cjs --paths examples/cinder.plan.json via 1 13 examples/cinder.director.json
+bun tools/check.cjs --paths examples/cinder.plan.json avoid 14 12 examples/cinder.combat.json
+```
+
+See the [agent guide](AGENTS.md#compare-combat-routes) for recording, seed and report details.
 
 ## Find a costly turn
 
@@ -41,7 +67,7 @@ The lab uses your applied Director layout. Without one it previews the Standard 
 | 1 · Swift S6 | 24 damage at up to eight tiles. Starts with six rounds loaded and 12 spare. |
 | 2 · Tern P4 | 45 damage at up to four tiles. Starts with four rounds loaded and four spare. |
 | R · X · period | Reload from reserve, pulse an adjacent drone for 20 damage without ammo, or wait. |
-| Route hints | Show the next movement key and up to eight steps on the radar. Hints follow the shortest map route and ignore combat hazards. |
+| Route hints | Show the next movement key and up to eight steps on the radar. Hints use the shortest map route by default or the selected Pathfinder walk. |
 | AI run · Take over | Restart with the cautious agent, then take control mid-run. Save the current fight first if you want to keep it. |
 
 ### Survive the encounter
@@ -180,6 +206,7 @@ bun tests/playtester.cjs
 bun tests/director.cjs
 bun tests/combat.cjs
 bun tests/debrief.cjs
+bun tests/pathfinder.cjs
 bun tools/check.cjs --combat examples/cinder.plan.json examples/cinder.combat.json
 bun tools/check.cjs --balance examples/cinder.plan.json examples/cinder.combat.json
 bun tools/check.cjs --direct examples/cinder.plan.json standard > layout.json

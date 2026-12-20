@@ -332,3 +332,36 @@ summary{cursor:pointer}
  #dbTurn{font-size:12px}
  #dbStage .dbar{font-size:11px}
 }
+
+/* The Pathfinder */
+#paths{max-width:min(96vw,1160px);max-height:96dvh}
+#paths small,#pfStage b,#pfStats strong{color:var(--a)}
+#paths button,#pfSeed{font-size:12px;padding:8px 10px}
+#paths label,#pfReadout,#pfStats,#pfStage .dbar{font:12px/1.65 var(--mono)}
+#paths input[type=number],#pfSeed{background:#0c141d;border:1px solid #425160;color:inherit;border-radius:6px}
+#paths input[type=number]{width:54px;padding:6px}
+#pfGrid{display:grid;grid-template-columns:minmax(0,1fr) 334px;gap:18px}
+#pfStage{border-radius:8px;overflow:hidden;background:#0b141d;border:1px solid #304250}
+#pfStage .dbar,#pfReadout{background:#192836;padding:7px 12px;margin:0;gap:14px}
+#pfMap{display:block;width:100%;margin:auto;cursor:crosshair}
+#pfStep{width:100%;margin:10px 0 0;accent-color:var(--a)}
+#pfSide,#pfRoutes,#pfPlayer{display:grid;gap:10px;align-content:start}
+#pfSide .caption{margin:0}
+#pfRoutes{gap:6px}
+#pfRoutes button{display:grid;grid-template-columns:1fr 44px 64px;text-align:left;position:relative;overflow:hidden}
+#pfRoutes span,#pfRoutes b{text-align:right;font-family:var(--mono)}
+#pfRoutes button:after{content:'';position:absolute;bottom:0;left:0;height:2px;background:var(--cool);width:var(--wins)}
+#pfRoutes button[aria-pressed=true]{border-color:var(--a);color:#ffd2a2;background:#35281e}
+#pfRoutes button[aria-pressed=true]:after{background:var(--a)}
+#pfStats strong{font-size:16px;display:block;margin-bottom:3px}
+#pfPlayer{grid-template-columns:1fr auto}
+#pfNote,.pfHelp{font-size:12px}
+.pfHelp{color:#b4c4d3}
+@media(max-width:850px){
+ #pfGrid{grid-template-columns:100%;gap:12px}
+ #paths{padding:10px}
+ #paths button,#paths select{padding:7px}
+ #pfStage .dbar,#pfReadout{font-size:11px;gap:7px;padding:6px}
+ #pfStats{padding:9px}
+ #pfSide{gap:7px}
+}

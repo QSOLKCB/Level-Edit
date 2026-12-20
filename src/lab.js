@@ -4,7 +4,7 @@ const Lab=(()=>{
   const C=Combat,compass=Level.compass,tints={runner:'#88e8ff',sentry:'#ffdeb0',heavy:'#ff96ce'};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let kit,game,source,slot,dir,lock,report,download,name,timer,epoch=0,searchId=0;
-  let original;
+  let original,plan;
   function message(text,error=false){
     el('labFeedback').textContent=text;el('labFeedback').className=error?'bad':'good';
   }
@@ -13,7 +13,7 @@ const Lab=(()=>{
   }
   function reset(next=C.start(kit,game.layout,game.settings)){
     el('restoreFight').hidden=!original;
-    stop();epoch++;game=next;lock=null;slot=0;dir=compass.indexOf(kit.route[0]);
+    stop();epoch++;game=next;lock=null;slot=0;dir=compass.indexOf((plan||kit).route[0]);
     render();
   }
   function label(button,text,info,pressed){
@@ -31,14 +31,18 @@ const Lab=(()=>{
       const r=Math.sqrt(dist(b));
       view.aim=[(b.at[0]-p.pos%g.w)/r,(b.at[1]-Math.floor(p.pos/g.w))/r];
     }else lock=null;
-    const route=live&&el('guide').getAttribute('aria-pressed')==='true'?Level.routeFrom(g,p.pos,p.mask):'';
+    const walked=plan?p.log.replace(/[^NESW]/g,''):'';
+    const onPath=plan&&plan.route.startsWith(walked);
+    const guide=live&&el('guide').getAttribute('aria-pressed')==='true';
+    const route=guide?(onPath?plan.route.slice(walked.length):Level.routeFrom(g,p.pos,p.mask)):'';
     const path=route?Level.trace({...g,start:p.pos},route.slice(0,8)):[];
     Art.firstPerson(canvas.getContext('2d'),g,view,{combat:true,path,bots:bots.filter(u=>u.hp&&u.at)
       .map(u=>({...u,tint:tints[u.kind],selected:u===b}))});
     const w=C.weapons[slot],a=p.ammo[slot];
     const image=slot?Gear.tern:Gear.swift;
     if(el('weapon').getAttribute('src')!==image)el('weapon').src=image;
-    el('labSource').textContent=source+' · '+layout.units.length+' drones · '+layout.zones.length+' zones';
+    el('labSource').textContent=source+' · '+layout.units.length+' drones · '+layout.zones.length+' zones'+
+      (plan?' · '+plan.label+(onPath?'':' · off route, shortest hints'):'');
     el('mission').textContent=(p.mask===g.need?'EXIT OPEN':'RELAY '+['a','b'].filter(t=>Level.bit(t)&g.need&~p.mask).join(' + '))+'  /  '+compass[dir]+' ↑'+
       (route?' · NEXT '+'WDSA'[(compass.indexOf(route[0])-dir+4)%4]:'');
     el('round').textContent='TURN '+p.turn+' · '+p.kills+' DOWN';
@@ -121,9 +125,10 @@ const Lab=(()=>{
       e.preventDefault();if(!e.repeat){stop();control(k);}
     }
   });
-  el('labDemo').onclick=()=>{
+  el('labDemo').onclick=()=>demo();
+  function demo(seed=3){
     if(timer){stop();return;}
-    const log=C.simulate(kit,game.layout,game.settings,3).p.log;
+    const log=C.simulate(plan?{...kit,route:plan.route}:kit,game.layout,game.settings,seed).p.log;
     reset();let i=0;
     el('labDemo').textContent='Take over';
     timer=setInterval(()=>{
@@ -132,7 +137,20 @@ const Lab=(()=>{
       play(cmd);i+=cmd.length;
       if(i===log.length)stop();
     },240);
-  };
+  }
+  function backup(){
+    if(!original)original={file:game.save(),source,slot,dir,lock,plan,guide:el('guide').getAttribute('aria-pressed')};
+  }
+  function paths(){
+    stop();epoch++;
+    Trails.open(kit,game.layout,game.settings,download,name,(row,seed)=>{
+      backup();plan=row;clearReport();
+      el('guide').setAttribute('aria-pressed','true');
+      if(seed===undefined)reset();else demo(seed);
+      dialog.scrollTop=0;
+    });
+  }
+  el('planFight').onclick=paths;
   el('guide').onclick=()=>{
     el('guide').setAttribute('aria-pressed',el('guide').getAttribute('aria-pressed')!=='true');
     render();
@@ -141,7 +159,7 @@ const Lab=(()=>{
     stop();epoch++;
     Replay.open(kit,game.save(),download,name,file=>{
       const next=C.replay(kit,file);
-      if(!original)original={file:game.save(),source,slot,dir,lock};
+      backup();plan=null;
       clearReport();source='Replay branch';reset(next);
       dialog.scrollTop=0;
     });
@@ -150,7 +168,10 @@ const Lab=(()=>{
   el('restoreFight').onclick=()=>{
     if(!original)return;
     const saved=original;
-    original=null;source=saved.source;clearReport();reset(C.replay(kit,saved.file));
+    // Restore hides the focused button. Keep movement keys inside the lab.
+    el('planFight').focus({preventScroll:true});
+    el('guide').setAttribute('aria-pressed',saved.guide);
+    original=null;plan=saved.plan;source=saved.source;clearReport();reset(C.replay(kit,saved.file));
     slot=saved.slot;dir=saved.dir;lock=saved.lock;render();
   };
   el('resetLab').onclick=()=>reset();
@@ -167,7 +188,7 @@ const Lab=(()=>{
       const input=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
       if(id!==epoch||!dialog.open||game.p.turn!==old)return;
       const next=C.replay(kit,JSON.parse(input));
-      original=null;source='Imported run';clearReport();reset(next);
+      original=null;plan=null;source='Imported run';clearReport();reset(next);
     }catch(error){if(id===epoch)message(error.message,true);}
   };
   function clearReport(){
@@ -208,14 +229,15 @@ const Lab=(()=>{
   function tune(settings){clearReport();reset(C.start(kit,game.layout,settings));}
   el('acceptTune').onclick=()=>tune(report.after.settings);
   el('stockTune').onclick=()=>tune(C.defaults);
-  async function open(map,layout,save,slug,current,inspect=false){
+  async function open(map,layout,save,slug,current,entry){
     const next=await Director.prepare(map);
     if(!current()||document.querySelector('dialog[open]'))return;
-    original=null;kit=next;source=layout?'Applied Director':'Standard preview';name=slug;download=save;
+    original=null;plan=null;kit=next;source=layout?'Applied Director':'Standard preview';name=slug;download=save;
     el('labTitle').textContent=map.name;
     el('goal').value='65';clearReport();reset(C.start(kit,layout||kit.suggest()));
     dialog.showModal();dialog.scrollTop=0;
-    if(inspect)review();
+    if(entry==='openDebrief')review();
+    if(entry==='openPaths')paths();
   }
   return {open};
 })();

@@ -111,7 +111,74 @@ with sync_playwright() as p:
         page.click('#labClose')
         page.wait_for_selector('#lab',state='hidden')
 
+    def pathfinder():
+        page.click('#openPaths')
+        page.wait_for_selector('#pfSave:enabled')
+        assert page.locator('#pfRoutes button').count()==4
+        assert 'Low exposure' in page.inner_text('#pfRoutes [aria-pressed=true]')
+        assert '21 / 24' in page.inner_text('#pfRoutes [aria-pressed=true]')
+        page.click('#pfPeak')
+        assert int(page.input_value('#pfStep'))>0
+        capture('pathfinder')
+        page.click('#pfRoutes button:first-child')
+        assert '10 / 24' in page.inner_text('#pfRoutes [aria-pressed=true]')
+        r=page.locator('#pfMap').bounding_box()
+        page.mouse.click(r['x']+r['width']*80/972,r['y']+r['height']*464/652)
+        page.wait_for_function("document.querySelector('#pfPin').innerText==='Via 1, 13'")
+        assert '14 / 24' in page.inner_text('#pfRoutes [aria-pressed=true]')
+        with page.expect_download() as walk:
+            page.click('#pfWalk')
+        with page.expect_download() as report:
+            page.click('#pfSave')
+        run=json.loads(walk.value.path().read_text())
+        paths=json.loads(report.value.path().read_text())
+        assert run['format']=='le-run/1' and paths['format']=='le-paths/1'
+        assert run['plan']==paths['routes'][0]['route']
+        assert run['route']==paths['routes'][-1]['route'] and len(run['route'])==82
+        page.select_option('#pfMode','avoid')
+        page.fill('#pfX','14')
+        page.fill('#pfY','16')
+        page.click('#pfSet')
+        assert 'No complete route' in page.inner_text('#pfNote')
+        assert 'Via 1, 13' in page.inner_text('#pfPin')
+        page.fill('#pfY','12')
+        page.click('#pfSet')
+        page.wait_for_function("document.querySelector('#pfPin').innerText==='Avoid 14, 12'")
+        page.click('#pfClear')
+        page.wait_for_selector('#pfSave:enabled')
+        page.set_viewport_size({'width':390,'height':844})
+        assert page.eval_on_selector('#paths','d=>d.scrollWidth<=d.clientWidth')
+        capture('mobile-pathfinder')
+        page.set_viewport_size({'width':1440,'height':900})
+        page.click('#pfFollow')
+        assert 'Low exposure' in page.inner_text('#labSource')
+        page.keyboard.press('w')
+        assert 'NEXT A' in page.inner_text('#mission')
+        page.keyboard.press('w')
+        assert 'off route' in page.inner_text('#labSource')
+        page.click('#restoreFight')
+        assert 'TURN 0' in page.inner_text('#round')
+        assert page.evaluate("document.querySelector('#lab').contains(document.activeElement)")
+        page.keyboard.press('w')
+        assert 'TURN 1' in page.inner_text('#round')
+        page.click('#planFight')
+        page.wait_for_selector('#pfWatch:enabled')
+        page.select_option('#pfSeed','104')
+        page.click('#pfWatch')
+        page.wait_for_function("document.querySelector('#round').innerText.includes('TURN 2 ')")
+        page.click('#labDemo')
+        assert 'Low exposure' in page.inner_text('#labSource')
+        with page.expect_download() as demo:
+            page.click('#saveLab')
+        commands=json.loads(demo.value.path().read_text())['actions']
+        assert commands.startswith('NW'),commands
+        page.click('#restoreFight')
+        assert 'TURN 1' in page.inner_text('#round')
+        page.click('#labClose')
+        page.wait_for_selector('#lab',state='hidden')
+
     def combat():
+        pathfinder()
         debrief()
         assert page.evaluate("new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size===document.querySelectorAll('[id]').length")
         page.click('#combat')

@@ -158,7 +158,7 @@ function refresh(){
   }
   $('route').setAttribute('aria-pressed',route);$('route').disabled=!report.route;
   $('play').disabled=!report.route;
-  $('director').disabled=$('openDebrief').disabled=$('combat').disabled=!report.route;
+  $('director').disabled=$('openPaths').disabled=$('openDebrief').disabled=$('combat').disabled=!report.route;
   $('director').textContent=Studio.match(level)?'Director · Applied':'Director · Encounters';
   $('translate').disabled=!report.ok;
   $('translate').title=report.ok?'Export or open in Relay Lab':'Resolve validation issues first';
@@ -516,12 +516,12 @@ function control(key){
   }else advance((currentPlayer.dir+'wdsa'.indexOf(key))%4);
 }
 $('pad').onclick=e=>{if(e.target.dataset.key)control(e.target.dataset.key);};
-$('combat').onclick=$('openDebrief').onclick=async event=>{
+$('combat').onclick=$('openPaths').onclick=$('openDebrief').onclick=async event=>{
   const map=level;
-  $('combat').disabled=$('openDebrief').disabled=true;
-  try{await Lab.open(map,Studio.layout(map),download,slug(),()=>level===map,event.currentTarget.id==='openDebrief');}
+  $('combat').disabled=$('openPaths').disabled=$('openDebrief').disabled=true;
+  try{await Lab.open(map,Studio.layout(map),download,slug(),()=>level===map,event.currentTarget.id);}
   catch(error){toast(error.message);}
-  finally{$('openDebrief').disabled=$('combat').disabled=!report.route;}
+  finally{$('openPaths').disabled=$('openDebrief').disabled=$('combat').disabled=!report.route;}
 };
 $('director').onclick=async()=>{
   const map=level;
