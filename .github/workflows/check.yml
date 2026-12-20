@@ -30,6 +30,7 @@ jobs:
           bun tests/proving.cjs
           bun tests/interface.cjs
           python3 tests/pipes.py
+          python3 -S tests/sdk.py
           ./level-edit capabilities --compact > /dev/null
           bun tools/check.cjs --review examples/bypass.plan.json examples/bypass.run.json
           bun tools/check.cjs --phaseone examples/cinder.plan.json > level-cinder.json
@@ -39,6 +40,12 @@ jobs:
           python3 tools/pack.py
           unzip -q build/Level-Edit-AI-Kit.zip -d "$RUNNER_TEMP/kit"
           (cd "$RUNNER_TEMP/kit" && sha256sum -c SHA256SUMS && ./level-edit batch examples/requests.jsonl)
+          (
+            cd "$RUNNER_TEMP/kit"
+            bun sdk/javascript/example.mjs > "$RUNNER_TEMP/js.json"
+            python3 -S sdk/python/example.py > "$RUNNER_TEMP/py.json"
+            cmp "$RUNNER_TEMP/js.json" "$RUNNER_TEMP/py.json"
+          )
           git diff --exit-code -- src/samples.js
       - name: Test Chrome under /Level-Edit/ and offline
         run: |

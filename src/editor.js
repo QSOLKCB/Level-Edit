@@ -561,6 +561,39 @@ refresh();select('#');
 // The public API works on snapshots. No editor bindings are exposed through requests.
 (()=>{
   const panel=$('apiPanel'),input=$('apiInput'),state=$('apiState');
+  const sdk=new LevelEditSDK.Client();
+  // Read the saved request as data. Never turn pasted map text into program code.
+  const recipes={
+    cli:['Run from the kit root.', 'bun cli/level-edit.cjs request request.json'],
+    js:['Save as replay.mjs in the kit root and run bun replay.mjs.', `import {readFileSync} from 'node:fs';
+import {Client} from './sdk/javascript/index.mjs';
+const request = JSON.parse(readFileSync('request.json', 'utf8'));
+console.log(JSON.stringify(await new Client().run(request), null, 2));`],
+    py:['Save as replay.py in the kit root and run python3 replay.py.', `import json
+from pathlib import Path
+from sdk.python.leveledit import Client
+request = json.loads(Path('request.json').read_text(encoding='utf-8'))
+print(json.dumps(Client().run(request), indent=2))`]
+  };
+  function recipe(){
+    const [hint,code]=recipes[$('sdkLanguage').value];
+    $('sdkHint').textContent='Download request.json into the extracted AI kit. '+hint;
+    $('sdkSnippet').textContent=code;
+    $('sdkNotice').textContent='';
+  }
+  $('sdkLanguage').onchange=recipe;
+  $('sdkCopy').onclick=async()=>{
+    const code=$('sdkSnippet').textContent;
+    const copied=await copyText(code);
+    if(code!==$('sdkSnippet').textContent)return;
+    if(!copied){
+      const range=document.createRange();
+      range.selectNodeContents($('sdkSnippet'));
+      getSelection().removeAllRanges();getSelection().addRange(range);
+    }
+    $('sdkNotice').textContent=copied?'Copied':'Selected · copy manually';
+  };
+  recipe();
   let ticket=0;
   function status(message,kind=''){
     state.textContent=message;
@@ -604,7 +637,7 @@ refresh();select('#');
     $('apiRun').disabled=true;status('Running…');
     await new Promise(resolve=>requestAnimationFrame(resolve));
     if(id!==ticket||!panel.open)return;
-    const response=await LevelEdit.run(q);
+    const response=await sdk.run(q);
     if(id!==ticket||!panel.open)return;
     $('apiOutput').value=text(response);
     status(response.ok?'OK · '+response.op+' · '+response.receipt.slice(0,12):response.issues[0].code,response.ok?'good':'bad');

@@ -418,9 +418,13 @@ summary{cursor:pointer}
 }
 
 #apiPanel{max-width:min(94vw,820px)}
-#apiPanel textarea,#apiPanel code,#apiState{font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+#apiPanel textarea,#apiState,#sdkSnippet{font:12px/1.5 var(--mono);overflow-wrap:anywhere}
 #apiPanel .caption{margin:0;color:var(--a)}
 #apiPanel p{font-size:13px;color:var(--muted);line-height:1.5}
 #apiPanel .dbar button{padding:7px 10px}
 #apiPanel #apiRun,#apiResult{margin-left:auto}
-#apiPanel code{color:var(--cool)}
+#sdkTools{border-top:1px solid var(--line);padding-top:12px}
+#sdkSnippet{white-space:pre-wrap;color:var(--cool);background:#0d131b;padding:12px;border-radius:6px;margin:0}
+#sdkNotice{font-size:12px;color:var(--cool)}
+#apiPanel textarea{max-height:20vh}
+#apiPanel #sdkHint{margin:8px 0}

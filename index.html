@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>Level Edit · The Interface · QSOL-IMC</title>
+<title>Level Edit · The Toolsmith · QSOL-IMC</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
   <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="currentColor"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LEVEL<span>EDIT</span></div>
-  <span class="tag">LE–011</span>
+  <span class="tag">LE–012</span>
   <div class="spacer"></div>
   <button id="examples">Maps ▾</button>
   <button id="import">Import JSON</button>
@@ -76,14 +76,14 @@
       <p>Describe a change. Send the design brief and source to your AI. Review a small patch or a complete map before applying.</p>
       <textarea id="request" rows="3" maxlength="2000" aria-label="Design request">Add a side passage while preserving the minimum route length and all survey rules.</textarea>
       <button class="accent wide" id="prompt">Copy AI brief</button>
-      <button class="wide" id="openApi">API &amp; CLI · Try a request</button>
+      <button class="wide" id="openApi">API &amp; SDKs · Try a request</button>
       <button class="wide" id="edit">Review / paste JSON</button>
     </section>
     <div class="notice"><i></i> Offline · No model connected</div>
   </aside>
 </main>
 <dialog id="apiPanel" aria-labelledby="apiTitle">
-  <form class="dialogtop" method="dialog"><span class="caption">LE–011 &nbsp; / &nbsp; THE INTERFACE</span><button aria-label="Close API">✕</button></form>
+  <form class="dialogtop" method="dialog"><span class="caption">LE–012 &nbsp; / &nbsp; THE TOOLSMITH</span><button aria-label="Close API">✕</button></form>
   <h2 id="apiTitle">Try a local request</h2>
   <p>Examples use a copy of your map. Edit the JSON or paste an API request. Runs stay offline and leave your draft untouched.</p>
   <div class="dbar">
@@ -98,8 +98,15 @@
   <textarea id="apiInput" rows="8" spellcheck="false" aria-label="API request"></textarea>
   <div class="dbar"><strong id="apiState" role="status"></strong><button id="apiResult" disabled>Response ↓</button></div>
   <textarea id="apiOutput" rows="10" readonly aria-label="API response"></textarea>
-  <p>Replay the downloaded request from the AI kit</p>
-  <code>bun cli/level-edit.cjs request request.json</code>
+  <div class="dbar" id="sdkTools">
+    <label>Replay in <select id="sdkLanguage">
+      <option value="cli">CLI</option><option value="js">JavaScript</option><option value="py">Python</option>
+    </select></label>
+    <button id="sdkCopy">Copy code</button>
+    <span id="sdkNotice" role="status"></span>
+  </div>
+  <p id="sdkHint"></p>
+  <pre id="sdkSnippet" tabindex="0"></pre>
 </dialog>
 <dialog id="translator" aria-labelledby="targetTitle">
   <form method="dialog" class="dialogtop"><div class="caption">LE–004 &nbsp; / &nbsp; THE TRANSLATOR</div><button aria-label="Close">✕</button></form>
@@ -467,5 +474,6 @@
 <script src="src/lab.js"></script>
 <script src="src/contracts.js"></script>
 <script src="src/api.js"></script>
+<script src="sdk/javascript/index.js"></script>
 <script src="src/editor.js"></script>
 </body></html>

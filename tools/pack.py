@@ -15,6 +15,8 @@ items=['build/Level-Edit.html','AGENTS.md','LICENSE','src/engine.js','src/archit
        'examples/cinder.plan.json','examples/lock.plan.json','examples/bypass.plan.json']
 items+=['API.md','level-edit','cli/level-edit.cjs','src/api.js','src/contracts.js',
         'schemas/request.json','schemas/response.json','examples/requests.jsonl']
+items+=['SDK.md','sdk/javascript/index.js','sdk/javascript/index.mjs','sdk/javascript/example.mjs',
+        'sdk/python/leveledit/__init__.py','sdk/python/example.py','build/LevelEditSDK.js']
 out=root/'build'/('Level-Edit-PhaseOne.zip' if relay else 'Level-Edit-AI-Kit.zip')
 if relay:
     items.append('README.md')
