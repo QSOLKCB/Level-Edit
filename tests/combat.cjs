@@ -5,7 +5,13 @@ const map=require('../examples/cinder.plan.json'),fixture=require('../examples/c
 const plan=rows=>D.prepare({format:'le/1',name:'Test',rows});
 function layout(kit,units,zones=[]){return {format:'le-director/1',base:kit.base,units,zones};}
 (async()=>{
+  const L=require('../src/engine.js');
   const k=await D.prepare(map),l=k.suggest(),first=C.start(k,l);
+  let walker={pos:k.g.start,mask:0};
+  for(const [i,c] of [...k.route].entries()){
+    assert.equal(L.routeFrom(k.g,walker.pos,walker.mask),k.route.slice(i));
+    walker=L.move(k.g,walker.pos,walker.mask,L.compass.indexOf(c));
+  }
   const invalid=cmd=>{
     const old=JSON.stringify(first);
     assert.throws(()=>first.step(cmd));assert.equal(JSON.stringify(first),old);

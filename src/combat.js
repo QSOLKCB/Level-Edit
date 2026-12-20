@@ -41,6 +41,7 @@ const Combat=(()=>{
       for(const b of bots){
         if(!b.hp)continue;
         const unit=layout.units[b.id],spec=types[b.kind],role=D.roles[b.kind];
+        const track={kind:b.kind,path:unit.path};
         if(!b.at){
           // Delay a blocked spawn. Never materialise on the player or a pursuer.
           const tile=index(unit.path[0]);
@@ -71,10 +72,10 @@ const Combat=(()=>{
               .sort((a,c)=>sq(point,xy(a.pos))-sq(point,xy(c.pos)))[0];
             if(next)b.at=xy(next.pos);
           }else{b.charge=spec.delay;b.lock=p.pos;}
-        }else if(b.kind!=='runner'||b.at===D.pose({kind:b.kind,path:unit.path},b.clock)){
+        }else if(b.kind!=='runner'||sq(b.at,D.pose(track,b.clock))===0){
           // Resume the ping-pong track where it paused. A detached runner guards
           // its last pursuit position until it sees the player again.
-          const at=D.pose({kind:b.kind,path:unit.path},b.clock+1);
+          const at=D.pose(track,b.clock+1);
           if(!occupied(index(at))||index(at)===index(b.at)){b.at=at;b.clock++;}
         }
       }

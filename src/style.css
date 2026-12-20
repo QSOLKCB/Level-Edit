@@ -241,9 +241,9 @@ summary{cursor:pointer}
 
 /* Combat is scoped to its own dialog. The HUD and controls stay in flow on touch screens. */
 #lab{max-width:min(96vw,1180px);max-height:96dvh}
-#lab small,#labSource,#currentTune,#mission,#vitals,#feedback,#contacts,#analysis{font:12px/1.5 var(--mono)}
+#lab small,#labSource,#currentTune,#mission,#vitals,#labFeedback,#contacts,#analysis{font:12px/1.5 var(--mono)}
 #lab small{letter-spacing:1.8px;color:var(--a)}
-#labTitle,#feedback{overflow-wrap:anywhere}
+#labTitle,#labFeedback{overflow-wrap:anywhere}
 #lab button{padding:8px 10px;font-size:12px}
 #labGrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
 #arena{position:relative;overflow:hidden;border-radius:9px 9px 0 0;background:#0b1520;isolation:isolate}
@@ -257,14 +257,14 @@ summary{cursor:pointer}
 #vitals b{font-size:16px}
 #lifeBar{display:block;width:96px;accent-color:var(--cool);height:6px}
 #round{text-align:center;color:var(--muted)}
-#feedback{padding:9px 12px;background:#1c2c38;min-height:40px;margin-bottom:12px}
+#labFeedback{padding:9px 12px;background:#1c2c38;min-height:40px;margin-bottom:12px}
 #commands{display:grid;grid-template-columns:2fr 3fr;gap:14px}
 .padLab{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 #labSide{min-width:0;background:#0c151f;border:1px solid #334655;border-radius:9px;padding:14px}
 #lab p{font-size:12px;line-height:1.6;margin:10px 0;color:#afc3d2}
 #slots,#contacts{display:grid;gap:5px;margin:8px 0 16px}
 #slots button,#contacts button{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize}
-#slots span,#contacts span{font:12px var(--mono)}
+#slots span,#contacts span{text-transform:none;font:12px var(--mono)}
 #contacts{max-height:133px;overflow:auto;color:var(--muted)}
 #danger{min-height:34px}
 #lab #danger.bad{color:#ff9e8a}

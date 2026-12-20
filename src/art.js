@@ -221,6 +221,9 @@ const Art = (() => {
       const col=t==='#'?'#253745':open?'#6a818d':colours[t]||'#6a818d';
       rect(c,col,left+p%w*unit,20+Math.floor(p/w)*unit,unit-.4,unit-.4);
     }
+    for(const [i,j] of encounter?.path||[]){
+      rect(c,'#ffbc61',left+(i+.3)*unit,20+(j+.3)*unit,unit*.4,unit*.4);
+    }
     for(const {at:[i,j],tint} of encounter?.bots||[])rect(c,tint,left+i*unit,20+j*unit,unit,unit);
     if(encounter&&!encounter.combat){
       const label='Pressure '+encounter.score+' / 100 · '+encounter.seen.length+' watching'+(encounter.zone?' · AMBUSH '+encounter.zone:'');

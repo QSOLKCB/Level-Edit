@@ -5,10 +5,10 @@ const Lab=(()=>{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let kit,game,source,slot,dir,lock,report,download,name,timer,epoch=0;
   function message(text,error=false){
-    el('feedback').textContent=text;el('feedback').className=error?'bad':'good';
+    el('labFeedback').textContent=text;el('labFeedback').className=error?'bad':'good';
   }
   function stop(){
-    clearInterval(timer);timer=null;el('demo').textContent='AI run';
+    clearInterval(timer);timer=null;el('labDemo').textContent='AI run';
   }
   function reset(next=C.start(kit,game.layout,game.settings)){
     stop();epoch++;game=next;lock=null;slot=0;dir=compass.indexOf(kit.route[0]);
@@ -29,13 +29,16 @@ const Lab=(()=>{
       const r=Math.sqrt(dist(b));
       view.aim=[(b.at[0]-p.pos%g.w)/r,(b.at[1]-Math.floor(p.pos/g.w))/r];
     }else lock=null;
-    Art.firstPerson(canvas.getContext('2d'),g,view,{combat:true,bots:bots.filter(u=>u.hp&&u.at)
+    const route=live&&el('guide').getAttribute('aria-pressed')==='true'?Level.routeFrom(g,p.pos,p.mask):'';
+    const path=route?Level.trace({...g,start:p.pos},route.slice(0,8)):[];
+    Art.firstPerson(canvas.getContext('2d'),g,view,{combat:true,path,bots:bots.filter(u=>u.hp&&u.at)
       .map(u=>({...u,tint:tints[u.kind],selected:u===b}))});
     const w=C.weapons[slot],a=p.ammo[slot];
     const image=slot?Gear.tern:Gear.swift;
     if(el('weapon').getAttribute('src')!==image)el('weapon').src=image;
     el('labSource').textContent=source+' · '+layout.units.length+' drones · '+layout.zones.length+' zones';
-    el('mission').textContent=(p.mask===g.need?'EXIT OPEN':'RELAY '+['a','b'].filter(t=>Level.bit(t)&g.need&~p.mask).join(' + '))+'  /  '+compass[dir]+' ↑';
+    el('mission').textContent=(p.mask===g.need?'EXIT OPEN':'RELAY '+['a','b'].filter(t=>Level.bit(t)&g.need&~p.mask).join(' + '))+'  /  '+compass[dir]+' ↑'+
+      (route?' · NEXT '+'WDSA'[(compass.indexOf(route[0])-dir+4)%4]:'');
     el('round').textContent='TURN '+p.turn+' · '+p.kills+' DOWN';
     el('life').textContent=p.hp+' HP';el('life').className=p.hp<=30?'bad':'good';el('lifeBar').value=p.hp;
     el('rounds').textContent=w.name+'  '+a.mag+' / '+a.reserve;
@@ -102,7 +105,7 @@ const Lab=(()=>{
     }
   }
   dialog.addEventListener('click',e=>{
-    const key=e.target.closest('[data-key]')?.dataset.key;
+    const key=e.target.closest('[data-lab]')?.dataset.lab;
     if(key){stop();control(key);}
   });
   canvas.onclick=()=>{stop();control(' ');};
@@ -113,17 +116,21 @@ const Lab=(()=>{
       e.preventDefault();if(!e.repeat){stop();control(k);}
     }
   });
-  el('demo').onclick=()=>{
+  el('labDemo').onclick=()=>{
     if(timer){stop();return;}
     const log=C.simulate(kit,game.layout,game.settings,3).p.log;
     reset();let i=0;
-    el('demo').textContent='Take over';
+    el('labDemo').textContent='Take over';
     timer=setInterval(()=>{
       const cmd=log.slice(i,i+('stx'.includes(log[i])?2:1));
       if(compass.includes(cmd))dir=compass.indexOf(cmd);
       play(cmd);i+=cmd.length;
       if(i===log.length)stop();
     },240);
+  };
+  el('guide').onclick=()=>{
+    el('guide').setAttribute('aria-pressed',el('guide').getAttribute('aria-pressed')!=='true');
+    render();
   };
   el('resetLab').onclick=()=>reset();
   el('labClose').onclick=()=>dialog.close();
@@ -148,10 +155,10 @@ const Lab=(()=>{
   }
   el('goal').onchange=clearReport;
   el('tune').onclick=()=>{
-    stop();const id=epoch;
-    clearReport();el('analysis').textContent='Testing loadouts…';
+    stop();const id=epoch,goal=el('goal').value;
+    clearReport();el('analysis').textContent='Running simulations…';
     setTimeout(()=>{
-      if(id!==epoch||!dialog.open)return;
+      if(id!==epoch||!dialog.open||goal!==el('goal').value)return;
       report=C.balance(kit,game.layout,game.settings,+el('goal').value);
       const {before,after,trials,improved}=report,{power,armour}=after.settings;
       const title=document.createElement('strong');

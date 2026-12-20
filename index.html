@@ -150,7 +150,7 @@
   </div>
   <div class="dbar">
     <span id="labSource"></span><span class="spacer"></span>
-    <button id="resetLab">Restart</button><button id="loadLab">Open run</button><button id="saveLab">Save run ↓</button>
+    <button id="guide" aria-pressed="true">Route hints</button><button id="resetLab">Restart</button><button id="loadLab">Open run</button><button id="saveLab">Save run ↓</button>
     <input id="labFile" type="file" accept=".json,application/json" hidden>
   </div>
   <div id="labGrid">
@@ -161,22 +161,22 @@
         <div id="mission"></div><div id="result" hidden></div>
       </div>
       <div id="vitals"><div><b id="life"></b><progress id="lifeBar" value="100" max="100" aria-label="Health"></progress></div><span id="round"></span><b id="rounds"></b></div>
-      <div id="feedback" role="status"></div>
+      <div id="labFeedback" role="status"></div>
       <div id="commands">
         <div class="padLab">
-          <button data-key="q">Q ↶</button><button data-key="w">W ↑</button><button data-key="e">E ↷</button>
-          <button data-key="a">A ←</button><button data-key="s">S ↓</button><button data-key="d">D →</button>
+          <button data-lab="q">Q ↶</button><button data-lab="w">W ↑</button><button data-lab="e">E ↷</button>
+          <button data-lab="a">A ←</button><button data-lab="s">S ↓</button><button data-lab="d">D →</button>
         </div>
         <div class="padLab">
-          <button class="primary" data-key=" " id="labFire">Fire</button><button data-key="r">R Reload</button><button data-key="f">F Lock</button>
-          <button data-key="x">X Pulse</button><button data-key=".">. Wait</button><button id="demo">AI run</button>
+          <button class="primary" data-lab=" " id="labFire">Fire</button><button data-lab="r">R Reload</button><button data-lab="f">F Lock</button>
+          <button data-lab="x">X Pulse</button><button data-lab=".">. Wait</button><button id="labDemo">AI run</button>
         </div>
       </div>
       <p>WASD move · Q/E turn · Space or click fires at the marked drone · F cycles targets · X pulses an adjacent tile. A move, shot, pulse, reload or wait costs one turn.</p>
     </div>
     <div id="labSide">
       <small>01 &nbsp; / &nbsp; LOADOUT</small>
-      <div id="slots"><button data-key="1" id="swift"></button><button data-key="2" id="tern"></button></div>
+      <div id="slots"><button data-lab="1" id="swift"></button><button data-lab="2" id="tern"></button></div>
       <small>02 &nbsp; / &nbsp; CONTACTS</small>
       <div id="contacts"></div>
       <p id="danger"></p>

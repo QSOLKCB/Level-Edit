@@ -139,13 +139,13 @@ On le/1, rooms are annotations only. Keep existing names (1–32 characters). Bo
   }
 
   // Breadth-first search over (cell, relay mask). Exclusions affect one proof only.
-  function search(g,exclude=()=>false){
-    const {cells,start,exit}=g,n=cells.length;
+  function search(g,exclude=()=>false,initialMask=0){
+    const {cells,exit}=g,n=cells.length,start=g.start+initialMask*n;
     const parent=new Int32Array(n*4).fill(-1),via=new Uint8Array(n*4);
     const queue=[],visited=new Map();
-    if(!exclude(start)){
+    if(!exclude(g.start)){
       parent[start]=start;
-      queue.push(start);visited.set(start,start);
+      queue.push(start);visited.set(g.start,start);
     }
     let end=-1;
     for(let i=0;i<queue.length;i++){
@@ -266,6 +266,7 @@ On le/1, rooms are annotations only. Keep existing names (1–32 characters). Bo
     }
     return report;
   }
-  return {contract,compile,check,world,move,blocked,bit,compass,directions,tiles,trace};
+  return {contract,compile,check,world,move,blocked,bit,compass,directions,tiles,trace,
+    routeFrom:(g,pos,mask)=>search({...g,start:pos},undefined,mask).route};
 })();
 if(typeof module !== 'undefined') module.exports=Level;
