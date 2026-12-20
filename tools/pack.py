@@ -1,0 +1,25 @@
+"""Build the handoff from trusted sources with standard Python."""
+import hashlib
+from pathlib import Path
+import subprocess
+import sys
+import zipfile
+
+root=Path(__file__).resolve().parents[1]
+subprocess.run([sys.executable,root/'tools/build.py'],check=True)
+items=['build/Level-Edit.html','AGENTS.md','LICENSE','src/engine.js','tools/check.cjs',
+       'examples/cinder.plan.json','examples/lock.plan.json']
+out=root/'build/Level-Edit-AI-Kit.zip'
+with zipfile.ZipFile(out,'w') as z:
+    sums=[]
+    def add(name,data):
+        z.writestr(zipfile.ZipInfo(name),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+    for item in items:
+        name=item.removeprefix('build/')
+        data=(root/item).read_bytes()
+        sums.append(hashlib.sha256(data).hexdigest()+'  '+name+'\n')
+        add(name,data)
+    add('SHA256SUMS',''.join(sums).encode())
+if out.stat().st_size>=1000000:
+    raise SystemExit('Agent ZIP must be under 1 MB')
+print(out.name,out.stat().st_size,hashlib.sha256(out.read_bytes()).hexdigest())

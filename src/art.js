@@ -1,0 +1,168 @@
+// Canvas artwork in normalized cell coordinates. No texture or font downloads.
+const Art = (() => {
+  const colours={S:'#71ffcd',E:'#ffb562',a:'#63dbff',b:'#db9aff',A:'#63dbff',B:'#db9aff','~':'#ff6539'};
+  const labels={S:'▶',E:'↗',a:'a',b:'b',A:'A',B:'B'};
+  function rect(c,col,x,y,w,h){c.fillStyle=col;c.fillRect(x,y,w,h);}
+  function line(c,col,width,points){
+    c.strokeStyle=col;c.lineWidth=width;c.beginPath();
+    points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+  }
+  function tile(c,t,x,y,size,seed=0,wallEdge=true){
+    c.save(); c.translate(x,y);c.scale(size/32,size/32);
+    if(t==='#'){
+      rect(c,wallEdge?'#1b2935':'#131d27',0,0,32.4,32.4);
+      rect(c,wallEdge?'#31414f':'#192633',1,1,30,29);
+      rect(c,wallEdge?'#3c4e5b':'#233241',2,2,28,2);
+      rect(c,'#111b26',1,28,30,3);
+      if(seed%5===0)for(let i=0;i<3;i++)rect(c,'#111d29',9,10+4*i,14,2);
+      else {rect(c,'#0b17228a',5,6,2,2);rect(c,'#0b17228a',25,23,2,2);}
+    } else {
+      rect(c,'#344856',0,0,32.5,32.5);
+      rect(c,seed%3===1?'#637580':'#586c78',.6,.6,31,31);
+      line(c,'#81919a',1,[[1,30],[1,1],[30,1]]);
+      rect(c,'#425765',4,4,1.6,1.6);rect(c,'#425765',26,26,1.6,1.6);
+      if(t==='~'){
+        rect(c,'#832e1c',0,0,32,32);rect(c,'#fb5f28',3,1,26,30);
+        for(let i=-2;i<4;i++)line(c,'#ffb944',2.6,[[5,Math.max(2,i*7+3)],[27,Math.min(30,i*7+15)]]);
+        rect(c,'#ffd375',5,1,2,30);
+      }
+    }
+    c.restore();
+  }
+  function icon(c,t,x,y,s){
+    if(!labels[t])return;
+    c.save(); c.translate(x+s/2,y+s/2); c.scale(s/32,s/32);
+    const col=colours[t],gate=t==='A'||t==='B';
+    c.shadowBlur=s*.47;c.shadowColor=col;
+    c.beginPath();
+    if(gate)c.rect(-14,-14,28,28);
+    else if(t==='S'||t==='E')c.arc(0,0,14,0,Math.PI*2);
+    else {c.moveTo(0,-16);c.lineTo(16,0);c.lineTo(0,16);c.lineTo(-16,0);c.closePath();}
+    c.fillStyle=gate?'#141d2b':col;c.fill();c.strokeStyle=gate?col:'#192733';c.lineWidth=2.4;c.stroke();c.shadowBlur=0;
+    if(gate)for(const i of [-11,9])rect(c,col,i,-10,2,20);
+    c.textAlign='center';c.textBaseline='middle';c.fillStyle=gate?col:'#0a1521';
+    c.font='bold 18px monospace';c.fillText(labels[t],0,.6);c.restore();
+  }
+  function board(c,g,box,steps,hover,brush){
+    const {x,y,s}=box,{w,h,cells}=g;
+    c.save();c.translate(x,y);
+    c.fillStyle='#8296a9';c.font='10px monospace';c.textAlign='center';c.textBaseline='middle';
+    const tick=s<16?5:2;
+    for(let i=0;i<w;i+=tick)c.fillText(i,(i+.5)*s,-12);
+    for(let j=0;j<h;j+=tick)c.fillText(j,-14,(j+.5)*s);
+    c.shadowColor='#000b';c.shadowBlur=26;rect(c,'#09121b',-3,-3,w*s+6,h*s+6);c.shadowBlur=0;
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      const p=j*w+i,t=cells[p];
+      const edge=[-1,1,w,-w].some(k=>cells[p+k]&&cells[p+k]!=='#');
+      tile(c,t,i*s,j*s,s,(i*7+j*17+i*j)%23,edge);
+    }
+    for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){
+      const p=j*w+i;
+      if(cells[p]==='#')continue;
+      const u=i*s,v=j*s;
+      if(cells[p-w]==='#')rect(c,'#08132177',u,v,s,s*.18);
+      if(cells[p-1]==='#')rect(c,'#08132144',u,v,s*.11,s);
+      if(cells[p+w]==='#')rect(c,'#aac6d7',u,v+s-2,s,1.4);
+      if(cells[p+1]==='#')rect(c,'#99b5c7',u+s-2,v,1.4,s);
+      if(cells[p-w]==='#'&&i%4===0){
+        c.shadowColor='#65e2ff';c.shadowBlur=8;rect(c,'#93eaff',u+s*.14,v-2,s*.72,2.4);c.shadowBlur=0;
+      }
+    }
+    if(steps.length){
+      c.lineJoin='round';c.lineCap='round';
+      const pts=steps.map(p=>[(p%w+.5)*s,(Math.floor(p/w)+.5)*s]);
+      line(c,'#0c3635da',s*.2,pts);
+      c.setLineDash([s*.21,s*.19]);line(c,'#89ffde',s*.088,pts);c.setLineDash([]);
+    }
+    for(let p=0;p<cells.length;p++)icon(c,cells[p],p%w*s,Math.floor(p/w)*s,s);
+    if(hover){
+      const u=hover.x*s,v=hover.y*s;
+      rect(c,'#ffffff33',u,v,s,s);c.strokeStyle=colours[brush]||'#ffd097';c.lineWidth=2;c.strokeRect(u,v,s,s);
+    }
+    c.restore();
+  }
+
+  // Draw a texture once per wall type and side. The walkthrough samples vertical strips.
+  const textures=new Map();
+  function surface(t){
+    if(textures.has(t))return textures.get(t);
+    const a=document.createElement('canvas');a.width=a.height=128;
+    const c=a.getContext('2d'),hot=t==='~',tint=colours[t]||'#6ae6ec';
+    const grad=c.createLinearGradient(0,0,0,128);
+    for(const [k,v] of [[0,'#0d1821'],[.16,'#627788'],[.54,'#354552'],[1,'#0c1520']])grad.addColorStop(k,v);
+    rect(c,grad,0,0,128,128);
+    rect(c,'#101a24',4,12,120,106);rect(c,grad,7,15,114,100);
+    for(const x of [10,111]){
+      rect(c,'#182632',x,19,7,91);rect(c,'#647888',x+1,20,1,89);
+      for(const y of [22,103])rect(c,'#85959c',x+2,y,3,3);
+    }
+    for(const y of [32,90])rect(c,'#151d28',18,y,92,2);
+    c.shadowColor=tint;c.shadowBlur=12;rect(c,tint,24,6,80,4);rect(c,tint,20,111,88,2);c.shadowBlur=0;
+    if(t==='#'){
+      for(let i=0;i<7;i++)rect(c,'#172533',33,45+i*5,62,3);
+      rect(c,'#afb8bc',80,82,15,2);
+    }else{
+      rect(c,'#1a2430',26,35,76,53);c.fillStyle=tint;c.font='bold 29px monospace';c.textAlign='center';
+      c.fillText(hot?'///':t==='E'?'END':t,64,71);
+      if(hot)for(let j=0;j<4;j++)rect(c,'#ff7e31',14,92+j*6,100,3);
+      else {c.font='bold 9px monospace';c.fillText('LOCKED',64,84);}
+    }
+    textures.set(t,a);return a;
+  }
+  function firstPerson(c,g,player){
+    const {w,h,cells,need}=g,{pos,mask,dir}=player;
+    const x=pos%w+.5,y=Math.floor(pos/w)+.5,[dx,dy]=Level.directions[dir];
+    const W=800,H=450, focal=450,depth=new Float32Array(W);
+    const shade=c.createLinearGradient(0,0,0,H);
+    for(const [k,col] of [[0,'#283642'],[.5,'#08121d'],[1,'#506475']])shade.addColorStop(k,col);
+    rect(c,shade,0,0,W,H);
+    for(let d=.5;d<16;d++){
+      const off=focal*.5/d;
+      for(const sign of [-1,1])rect(c,'#08152188',0,H/2+sign*off,W,2);
+    }
+    for(let i=-5;i<=5;i++){
+      const vx=W/2+(i+.5)*H;
+      line(c,'#0b1a2799',1,[[vx,0],[W/2,H/2],[vx,H]]);
+    }
+    for(let u=0;u<W;u++){
+      const t=(u+.5-W/2)/focal,rx=dx-t*dy,ry=dy+t*dx;
+      const ax=Math.abs(1/rx),ay=Math.abs(1/ry),ix=Math.sign(rx),iy=Math.sign(ry);
+      let X=Math.floor(x),Y=Math.floor(y),a=ax*.5,b=ay*.5,d,side,tile;
+      do {
+        side=a>=b;
+        if(side){Y+=iy;d=b;b+=ay;}else{X+=ix;d=a;a+=ax;}
+        tile=cells[Y*w+X];
+      }while(!Level.blocked(tile,mask,need));
+      const f=side?x+d*rx:y+d*ry,k=Math.floor((f-Math.floor(f))*128);
+      depth[u]=d;
+      const size=focal/d,top=(H-size)/2;
+      c.drawImage(surface(tile),k,0,1,128,u,top,1,size);
+      c.globalAlpha=Math.min(.92,(side?.12:0)+d*.072);rect(c,'#071321',u,top,1,size);c.globalAlpha=1;
+    }
+    const sprites=[];
+    for(let p=0;p<cells.length;p++){
+      const t=cells[p];
+      if(!((Level.bit(t)&&!(mask&Level.bit(t)))||(t==='E'&&mask===need)))continue;
+      const vx=p%w+.5-x,vy=Math.floor(p/w)+.5-y,d=vx*dx+vy*dy;
+      if(d<=0)continue;
+      sprites.push({d,u:W/2+focal*(vy*dx-vx*dy)/d,t});
+    }
+    for(const {d,u,t} of sprites.sort((a,b)=>b.d-a.d)){
+      const s=focal*.49/d;
+      if(u<0||u>=W||depth[Math.floor(u)]<d)continue;
+      icon(c,t,u-s/2,H/2-s/2,s);
+    }
+    // Miniature plan rotates the player arrow, keeping north fixed.
+    const unit=Math.min(202/w,138/h),left=W-w*unit-20;
+    rect(c,'#07101be8',left-7,13,w*unit+14,h*unit+14);
+    for(let p=0;p<cells.length;p++){
+      const t=cells[p],open=(Level.bit(t)&mask)||(t==='A'&&mask&1)||(t==='B'&&mask&2);
+      const col=t==='#'?'#253745':open?'#6a818d':colours[t]||'#6a818d';
+      rect(c,col,left+p%w*unit,20+Math.floor(p/w)*unit,unit-.4,unit-.4);
+    }
+    c.save();c.translate(left+x*unit,20+y*unit);c.rotate(dir*Math.PI/2);
+    c.beginPath();c.moveTo(0,-8);c.lineTo(-5,5);c.lineTo(0,3);c.lineTo(5,5);c.closePath();
+    c.strokeStyle='#132433';c.lineWidth=2;c.stroke();c.fillStyle='#fff';c.fill();c.restore();
+  }
+  return {tile,icon,board,firstPerson,colours,labels};
+})();
