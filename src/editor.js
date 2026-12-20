@@ -158,6 +158,8 @@ function refresh(){
   }
   $('route').setAttribute('aria-pressed',route);$('route').disabled=!report.route;
   $('play').disabled=!report.route;
+  $('director').disabled=!report.route;
+  $('director').textContent=Studio.match(level)?'Director · Applied':'Director · Encounters';
   $('translate').disabled=!report.ok;
   $('translate').title=report.ok?'Export or open in Relay Lab':'Resolve validation issues first';
   refreshSurvey();
@@ -484,7 +486,7 @@ function showPlayer(note=''){
     ('ab'.split('').filter(t=>g.need&Level.bit(t)).length)+' · '+Level.compass[p.dir]+' · '+p.steps+' steps');
   $('banner').hidden=p.pos!==g.exit;
   $('banner').textContent='Exit reached · '+p.steps+' steps';
-  Art.firstPerson($('view').getContext('2d'),g,p);
+  Art.firstPerson($('view').getContext('2d'),g,p,Studio.frame(level,p));
 }
 function stop(){clearInterval(timer);timer=null;$('auto').textContent='Run route';}
 let intended;
@@ -514,6 +516,14 @@ function control(key){
   }else advance((currentPlayer.dir+'wdsa'.indexOf(key))%4);
 }
 $('pad').onclick=e=>{if(e.target.dataset.key)control(e.target.dataset.key);};
+$('director').onclick=async()=>{
+  const map=level;
+  $('director').disabled=true;
+  try{
+    await Studio.open(map,download,slug(),()=>level===map);
+  }catch(error){toast(error.message);}
+  finally{$('director').disabled=!report.route;}
+};
 $('runs').onclick=()=>Runs.open(level,download);
 $('inspect').onclick=()=>{stop();Runs.open(level,download,true);};
 $('play').onclick=()=>{if(!report.route)return;$('game').showModal();$('playName').textContent=level.name;restart();};

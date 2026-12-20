@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>Level Edit · The Playtester · QSOL-IMC</title>
+<title>Level Edit · The Director · QSOL-IMC</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
   <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="currentColor"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LEVEL<span>EDIT</span></div>
-  <span class="tag">LE–005</span>
+  <span class="tag">LE–006</span>
   <div class="spacer"></div>
   <button id="examples">Maps ▾</button>
   <button id="import">Import JSON</button>
@@ -41,6 +41,7 @@
       <h2 id="status" aria-live="polite"></h2>
       <div id="metrics"></div>
       <div id="issues"></div>
+      <button id="director" class="wide accent">Director · Encounters</button>
       <button id="runs" class="wide">Review runs</button>
       <button id="translate" class="wide accent">PhaseOne &nbsp; ↗</button>
       <button id="plan" class="subtle">Save plan ↓</button>
@@ -141,6 +142,54 @@
   <p id="recording"></p>
   <p>WASD step · Q / E or ← / → turn · R restart · Esc exit</p>
 </dialog>
+<dialog id="directorBox" aria-labelledby="dirTitle">
+  <form method="dialog" class="dialogtop">
+    <div><small>LE–006 &nbsp; / &nbsp; THE DIRECTOR</small><h2 id="dirTitle">Encounter studio</h2></div>
+    <button aria-label="Close director">✕</button>
+  </form>
+  <div class="dbar">
+    <select id="intensity" aria-label="Encounter intensity"><option value="light">Light</option><option value="standard" selected>Standard</option><option value="intense">Intense</option></select>
+    <button id="suggest">Suggest layout</button><button id="dirAI" class="accent">AI handoff</button>
+    <button id="dirUndo">Undo</button><button id="dirClear">Clear</button>
+    <div class="spacer"></div><button id="dirLoad">Open JSON</button><input id="dirFile" type="file" accept=".json" hidden>
+    <button id="dirSave">Save layout ↓</button><button id="dirReport">Analysis ↓</button>
+  </div>
+  <div id="directorGrid">
+    <div>
+      <div id="dirScene">
+        <div class="dbar"><button id="heat" aria-pressed="true">Difficulty</button><button id="shelter" aria-pressed="false">Cover</button>
+          <div class="spacer"></div><span id="dLegend"></span></div>
+        <canvas id="dMap" width="1160" height="766" aria-label="Encounter map. Select a tool then click on a tile."></canvas>
+        <div id="dInfo"></div>
+      </div>
+      <div class="dbar"><button id="dirGo">▶ Replay</button>
+        <select id="dirRoute" aria-label="Replay path"><option value="short">Shortest</option><option value="last">Latest walk</option></select>
+        <span id="dTime"></span><div class="spacer"></div><button id="dirPeak">Peak</button>
+      </div>
+      <canvas id="graph" width="1160" height="68" aria-label="Pressure along the route"></canvas>
+      <input id="dirStep" type="range" min="0" aria-label="Encounter step">
+    </div>
+    <div id="directorSide">
+      <div id="dStats"></div>
+      <div class="dbar" id="dBrush"><button data-mode="inspect">Inspect</button><button data-mode="place">+ Enemy</button><button data-mode="extend">Patrol</button><button data-mode="zone">+ Zone</button></div>
+      <div class="dbar"><select id="role" aria-label="Enemy role"><option value="runner">Runner</option><option value="sentry">Sentry</option><option value="heavy">Heavy</option></select><span id="roleInfo"></span></div>
+      <p id="dHint"></p>
+      <div class="row"><b id="rosterTitle">Encounter list</b><div class="spacer"></div><button id="removeUnit">Remove</button></div>
+      <div id="roster"></div>
+      <p id="dNotice" role="status"></p>
+      <div class="dbar"><button class="primary" id="dirApply">Apply &amp; walk →</button><button id="dirUse">Apply</button></div>
+      <p>Apply to preview in this map’s walkthrough. Save the separate layout before closing the tab.</p>
+    </div>
+  </div>
+</dialog>
+<dialog id="directorAI" aria-labelledby="handoffTitle">
+  <form method="dialog" class="dialogtop"><h2 id="handoffTitle">Encounter handoff</h2><button aria-label="Close handoff">✕</button></form>
+  <p>Describe the pacing you want. Copy the brief into your AI tool and paste its JSON below. Nothing is sent automatically.</p>
+  <textarea id="dGoal" rows="2" aria-label="Encounter goal" maxlength="1600">Keep spawn quiet. Build tension in the relay wings and leave a covered approach to the exit.</textarea>
+  <div class="dbar"><button id="copyD">Copy brief</button><span id="dCopyStatus" role="status"></span></div>
+  <textarea id="dText" rows="13" spellcheck="false" aria-label="Encounter JSON or brief"></textarea>
+  <p id="dError" role="alert"></p><button id="dPreview" class="primary">Preview JSON</button>
+</dialog>
 <dialog id="reviewRun" aria-labelledby="runHeading">
   <form method="dialog" class="dialogtop"><div><small>LE–005 &nbsp; / &nbsp; THE PLAYTESTER</small>
     <h2 id="runHeading">Run review</h2></div><button aria-label="Close review">✕</button></form>
@@ -186,5 +235,7 @@
 <script src="src/translator.js"></script>
 <script src="src/playtester.js"></script>
 <script src="src/runs.js"></script>
+<script src="src/director.js"></script>
+<script src="src/studio.js"></script>
 <script src="src/editor.js"></script>
 </body></html>
