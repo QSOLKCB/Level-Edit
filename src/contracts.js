@@ -1,6 +1,6 @@
 // QSOL-IMC · Apache-2.0. One command table drives discovery, CLI parsing and request schemas.
 const InterfaceContracts=(()=>{
-  const api='1.0.0',cli='2.0.0';
+  const api='1.0.0',cli='2.1.0';
   const limits={documentBytes:100000,requestBytes:512000,agents:1000};
   const commands={};
   function define(op,description,positionals=[],options={}){
@@ -37,6 +37,8 @@ const InterfaceContracts=(()=>{
   const meta={api,cli,offline:true,deterministic:true,formats,schemas,limits,exitCodes,
     operations:Object.keys(commands),commands,fields,
     transport:{request:'One JSON request from a file or stdin',batch:'One request per line, replies in order'},
+    factory:{format:'le-factory/1',modes:['generate','simulate','requests'],
+      commands:['factory run','factory benchmark'],schema:'schemas/factory.json',example:'examples/factory.json',guide:'FACTORY.md'},
     flags:['--json','--compact','--raw','--help','--version']};
   const ref=name=>({$ref:'#/$defs/'+name});
   const int=(minimum,maximum)=>({type:'integer',minimum,maximum});

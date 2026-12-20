@@ -428,3 +428,43 @@ summary{cursor:pointer}
 #sdkNotice{font-size:12px;color:var(--cool)}
 #apiPanel textarea{max-height:20vh}
 #apiPanel #sdkHint{margin:8px 0}
+
+/* LE-013 · The Factory */
+#factory{max-width:min(95vw,960px)}
+#factory .caption{color:var(--a);margin:0}
+#factory h2{margin:8px 0 15px}
+#fxOptions{display:grid;grid-template-columns:1.5fr 1fr .8fr .9fr .9fr 1.1fr 1.1fr;gap:8px}
+#fxOptions label{font-size:12px;color:var(--muted);min-width:0}
+#fxOptions :is(input,select){display:block;width:100%;min-width:0;height:36px;margin-top:5px;border-radius:6px;background:#0d151d;color:var(--text);border:1px solid #405161;padding:6px;font:13px system-ui}
+#fxOptions :disabled{opacity:.55}
+#fxHint,#fxSummary,#fxState{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#fxSummary,#fxState{font:13px/1.65 var(--mono);white-space:pre-wrap}
+#fxState{color:var(--cool)}
+#fxState.bad{color:#ff927f}
+#fxProgress{display:block;accent-color:var(--cool);width:100%;height:8px;margin:16px 0 8px}
+#fxJob{margin-left:auto}
+#fxSplit{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;margin-top:16px}
+#fxSplit>div{background:#0e151d;border:1px solid #34424d;border-radius:8px;overflow:hidden;min-width:0}
+#fxSplit .fxLine{display:grid;grid-template-columns:1.6fr 1fr 1fr;width:100%;gap:6px;padding:9px 12px;font:13px var(--mono);align-items:center;text-align:right}
+#fxSplit .fxLine span:first-child{text-align:left}
+#fxSplit div.fxLine{color:var(--muted);background:#192633}
+#fxList{overflow:auto;max-height:338px}
+#fxList button{border-radius:0;border-width:0 0 1px}
+#fxList button[aria-pressed=true]{box-shadow:inset 3px 0 var(--cool)}
+#fxMap{display:block;width:100%;max-height:330px;object-fit:contain}
+#fxPreview .dbar{padding:10px;margin:0;border-top:1px solid var(--line)}
+#fxName{margin-right:auto;overflow-wrap:anywhere}
+#factory button{padding:9px 12px}
+@media(max-width:900px){
+  #fxOptions{grid-template-columns:repeat(4,1fr)}
+  #fxSplit{grid-template-columns:210px minmax(0,1fr)}
+  #fxList{max-height:250px}
+}
+@media(max-width:640px){
+  #fxOptions{grid-template-columns:repeat(2,1fr)}
+  #fxSplit{grid-template-columns:minmax(0,1fr)}
+  #fxList{max-height:136px}
+  #fxJob{margin-left:0}
+  #factory button{padding:8px;font-size:12px}
+  #fxName{width:100%}
+}

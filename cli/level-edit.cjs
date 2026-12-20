@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Apache-2.0 · CLI transport only. No writes, model calls or prompts.
+// Apache-2.0 · CLI transport only. Only explicit Factory checkpoints write files.
 const fs=require('node:fs');
 const {once}=require('node:events');
 const api=require('../src/api.js');
@@ -16,10 +16,11 @@ function usage(op){
 }
 function help(){
   return ['Level-Edit '+info.cli+' · API '+info.api,'Usage  level-edit COMMAND [--json | --raw] [--compact]',
-    'Use - for one input document on stdin. Every command is read-only.',
+    'Use - for one input document on stdin. Only Factory checkpoints write files.',
     ...info.operations.map(op=>'  '+usage(op)+'\n    '+commands[op].description),
     '  request [FILE|-]   Run one API request',
     '  batch [FILE|-]     JSONL in and out, one reply per line',
+    require('./factory.cjs').usage,
     'Use schema request --raw for all request shapes. Exit 0 success, 1 rejection, 2 input, 3 internal.'].join('\n');
 }
 function fail(code,message){throw Object.assign(Error(message),{issue:{code,message}});}
@@ -145,6 +146,10 @@ async function main(args){
   const filtered=args.filter(x=>!['--raw','--compact','--json'].includes(x));
   const op=filtered.shift();
   try{
+    if(op==='factory'){
+      if(raw)fail('FLAGS','Factory emits a result and execution statistics. Omit --raw.');
+      return await require('./factory.cjs').main(filtered,read);
+    }
     if(raw&&(args.includes('--json')||op==='batch'))fail('FLAGS','Use --raw only for a single result without --json.');
     if(op==='batch'||op==='request'){
       if(filtered.length>1||filtered[0]?.startsWith('--'))fail('USAGE','Supply one file or stdin.');

@@ -2,7 +2,16 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-012 · The Toolsmith** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-013 · The Factory** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Run a batch
+
+Open **AI handoff → Factory · Run a batch** to generate plans, compare agent outcomes and inspect the winning routes. Use **Benchmark** to compare serial and parallel results. The [Factory guide](FACTORY.md) covers browser previews, checkpoints, worker limits and both SDKs.
+
+```sh
+./level-edit factory run examples/factory.json --workers 4 --checkpoint run-42 --limit 5 > partial.json
+./level-edit factory run examples/factory.json --workers 2 --resume run-42 > complete.json
+```
 
 ## Build with the SDKs
 
@@ -17,7 +26,7 @@ python3 sdk/python/example.py
 
 ## Use Level-Edit from an AI agent
 
-Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.0.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
+Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.1.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
 
 ```sh
 bun cli/level-edit.cjs capabilities --compact
@@ -266,6 +275,8 @@ bun tests/combat.cjs
 bun tests/debrief.cjs
 bun tests/pathfinder.cjs
 bun tests/proving.cjs
+bun tests/factory.cjs
+python3 -S tests/factory.py
 bun tools/check.cjs --combat examples/cinder.plan.json examples/cinder.combat.json
 bun tools/check.cjs --balance examples/cinder.plan.json examples/cinder.combat.json
 bun tools/check.cjs --direct examples/cinder.plan.json standard > layout.json

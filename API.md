@@ -1,4 +1,4 @@
-# Level-Edit API 1.0.0 · CLI 2.0.0
+# Level-Edit API 1.0.0 · CLI 2.1.0
 
 Run locally from a checkout or the extracted AI kit. Bun 1.3.5 is the tested CLI runtime. No installation step, service, credentials or network connection is required once Bun is available. The standalone HTML exposes the same API through `globalThis.LevelEdit`. In the editor, open **AI handoff → API & SDKs · Try a request** to inspect your current source, edit a request and download either side of the exchange. Closing the dialog discards the experiment.
 
@@ -30,6 +30,10 @@ inspect();
 ```
 
 The public surface is `version`, `capabilities()` and asynchronous `run(request)`. Only pass JSON values. The input is snapshotted before any async work. Responses contain data, never live engine objects. No operation edits the input file, editor or supplied object. Browser hosts need Web Crypto (offline file, HTTPS or localhost). The engine runs on the calling thread, so use the CLI for long experiments.
+
+## Factory jobs
+
+[Factory CLI and SDKs](FACTORY.md) wrap the 21 API operations. Discover the separate job format in `capabilities.factory`. Use `factory run JOB` for ordered, resumable work or `factory benchmark JOB` for a serial and parallel comparison. A Factory run returns a result plus execution statistics.
 
 ## Wire contract
 

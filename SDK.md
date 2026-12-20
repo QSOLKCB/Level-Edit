@@ -2,6 +2,10 @@
 
 The JavaScript and Python clients share [Level-Edit API 1.0.0](API.md). They run offline on a checkout or an extracted AI kit. Keep the kit together so the clients can find the engine. No package installation, tokens or server are needed.
 
+## Batch generation and simulation
+
+Both clients expose [Factory jobs](FACTORY.md). Use `await client.factory(job, {workers: 4})` in JavaScript or `client.factory(job, workers=4)` in Python. Read `result.complete`, each row’s API reply and the ordered receipt. Execution timing lives under `stats`.
+
 ## Run matching examples
 
 From the project root with Bun 1.3.5 and Python 3.10 or newer on PATH, run these commands.

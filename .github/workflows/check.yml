@@ -31,6 +31,9 @@ jobs:
           bun tests/interface.cjs
           python3 tests/pipes.py
           python3 -S tests/sdk.py
+          timeout 75 bun tests/factory.cjs | tee "$RUNNER_TEMP/factory.log"
+          grep -q 'worker pause, resume' "$RUNNER_TEMP/factory.log"
+          python3 -S tests/factory.py
           ./level-edit capabilities --compact > /dev/null
           bun tools/check.cjs --review examples/bypass.plan.json examples/bypass.run.json
           bun tools/check.cjs --phaseone examples/cinder.plan.json > level-cinder.json
@@ -45,6 +48,9 @@ jobs:
             bun sdk/javascript/example.mjs > "$RUNNER_TEMP/js.json"
             python3 -S sdk/python/example.py > "$RUNNER_TEMP/py.json"
             cmp "$RUNNER_TEMP/js.json" "$RUNNER_TEMP/py.json"
+            ./level-edit factory run examples/factory.json --workers 2 --checkpoint run --limit 3 > "$RUNNER_TEMP/partial.json"
+            ./level-edit factory run examples/factory.json --workers 2 --resume run > "$RUNNER_TEMP/full.json"
+            python3 -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['stats']['reused']==3 and r['result']['complete']" "$RUNNER_TEMP/full.json"
           )
           git diff --exit-code -- src/samples.js
       - name: Test Chrome under /Level-Edit/ and offline
