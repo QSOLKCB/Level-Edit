@@ -214,7 +214,7 @@ summary{cursor:pointer}
 #dStats b{display:block;color:var(--a);font-size:20px}
 #directorSide p{font-size:12px}
 #dHint{min-height:36px}
-#roster{display:grid;gap:5px;max-height:clamp(150px,29vh,310px);overflow:auto;margin:8px 0}
+#roster{display:grid;gap:5px;max-height:clamp(150px,32vh,310px);overflow:auto;margin:8px 0}
 #roster button{display:flex;align-items:center;gap:8px;border-left:3px solid var(--tint);text-transform:capitalize}
 #roster span{margin-left:auto;text-transform:none}
 #dNotice{min-height:36px;color:var(--cool)}

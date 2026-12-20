@@ -9,5 +9,6 @@
 | LE-003 · The Architect | Implemented. Preserve named rooms, edit a plan with small patches and compare two versions visually. | Reject a patch made against an out-of-date map and undo a valid patch as one change. |
 | LE-004 · The Translator | Implemented. Export a checked route and open it in PhaseOne Relay Lab. | Compare spawn position, corridor clearance and gate order in the target simulation with the source map. |
 | LE-005 · The Playtester | Implemented. Compare recorded walks with the shortest route or a designer’s pinned plan. | Show where a player backtracked or took an unplanned shortcut without sending telemetry off-device. |
+| LE-006 · The Director | Implemented. Author robot encounters, patrols and triggered ambushes with local suggestions or an AI brief. | Compare difficulty and cover across a route, validate a returned layout and replay its drones in the offline walkthrough. |
 
 Keep each level readable as data, keep the checker usable without a browser and preserve an offline path for humans and agents.

@@ -75,9 +75,15 @@ with sync_playwright() as p:
         layout=json.loads(f.value.path().read_text())
         assert layout['zones']==[[22,4,2,2]]
         assert layout['units'][0]['path']==[[2,2],[3,2],[4,2],[5,2]]
+        page.click('#roster button:first-child')
+        page.select_option('#dWake','1')
+        assert 'Z1' in page.inner_text('#roster')
+        page.click('#roster button:last-child')
         page.click('#removeUnit')
+        assert 'Z1' not in page.inner_text('#roster')
         assert '0 zones' in page.inner_text('#rosterTitle')
         page.click('#dirUndo')
+        assert 'Z1' in page.inner_text('#roster')
         page.click('#dirAI')
         page.click('#copyD')
         assert 'le-director/1' in page.input_value('#dText') and 'Compiled map' in page.input_value('#dText')
@@ -98,6 +104,18 @@ with sync_playwright() as p:
             page.keyboard.press(k)
         assert '6 steps' in page.inner_text('#hud')
         capture('drones')
+        assert page.evaluate('currentPlayer.triggers')==[6]
+        # Face east at (16,12). N E N E E E E E crosses ambush 2.
+        for k in 'awawwwww':
+            page.keyboard.press(k)
+        assert page.evaluate('currentPlayer.triggers')==[6,14]
+        page.keyboard.press('s')
+        page.keyboard.press('w')
+        assert page.evaluate('currentPlayer.triggers')==[6,14]
+        page.click('#restart')
+        assert page.evaluate('currentPlayer.triggers')==[]
+        for k in 'wwwweww':
+            page.keyboard.press(k)
         page.click('#back')
         page.click('#director')
         page.select_option('#dirRoute','last')

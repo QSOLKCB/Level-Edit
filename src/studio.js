@@ -12,8 +12,9 @@ const Studio=(()=>{
     if(!match(map))return null;
     const {kit,layout}=applied;
     const point=[p.pos%kit.g.w,Math.floor(p.pos/kit.g.w)];
-    return {...kit.sample(layout,point,p.steps,p.mask),bots:layout.units.map(u=>({
-      at:Director.pose(u,p.steps),kind:u.kind,tint:colours[u.kind]}))};
+    p.triggers=Director.enter(layout,point,p.steps,p.triggers||[]);
+    return {...kit.sample(layout,point,p.steps,p.mask,p.triggers),bots:layout.units.map(u=>({
+      at:Director.pose(u,p.steps,p.triggers),kind:u.kind,tint:colours[u.kind]})).filter(bot=>bot.at)};
   }
   function notice(text,bad=false){el('dNotice').textContent=text;el('dNotice').className=bad?'bad':'';}
   function stop(){clearInterval(timer);timer=null;el('dirGo').textContent='▶ Replay';}
@@ -31,7 +32,7 @@ const Studio=(()=>{
     const s=Math.min((w-36)/g.w,(h-32)/g.h);
     box={s,x:(w-s*g.w)/2+6,y:(h-s*g.h)/2+6};
     Art.board(c,g,box,[]);
-    const grid=ctx.grid(data,t,f.mask);
+    const grid=ctx.grid(data,t,f.mask,f.triggers);
     c.save();c.translate(box.x,box.y);c.scale(s,s);
     grid.forEach((row,y)=>row.forEach((cell,x)=>{
       if(!cell)return;
@@ -51,14 +52,17 @@ const Studio=(()=>{
     });
     for(let p=0;p<g.cells.length;p++)if(Art.labels[g.cells[p]])Art.icon(c,g.cells[p],p%g.w,Math.floor(p/g.w),1);
     data.units.forEach((unit,i)=>{
-      const [x,y]=Director.pose(unit,t),col=colours[unit.kind];
+      const position=Director.pose(unit,t,f.triggers);
+      const [x,y]=position||unit.path[0],col=colours[unit.kind];
+      c.save();
+      if(!position)c.globalAlpha=.5;
       line(unit.path,'#0b1723',.23);line(unit.path,col,.12);
       for(const [a,b] of unit.path){c.fillStyle=col;c.fillRect(a+.38,b+.38,.24,.24);}
       if(f.seen.includes(i+1))line([[x,y],f.at],'#ffdcd1',.055,[.1,.12]);
       c.beginPath();c.arc(x+.5,y+.5,.42,0,2*Math.PI);
       c.fillStyle=col;c.fill();c.lineWidth=.09;c.strokeStyle=active===i?'white':'#0a1017';c.stroke();
       c.fillStyle='#131920';c.font='bold .58px monospace';c.textAlign='center';c.textBaseline='middle';
-      c.fillText(i+1,x+.5,y+.53);
+      c.fillText(i+1,x+.5,y+.53);c.restore();
     });
     const [x,y]=f.at;
     c.beginPath();c.arc(x+.5,y+.5,.26,0,2*Math.PI);
@@ -93,7 +97,20 @@ const Studio=(()=>{
       zone:'Tap opposite corners on clear floor. Each tile inside the amber boundary adds 25 pressure.'
     }[mode];
   }
+  function wakeControl(){
+    const unit=data.units[active];
+    el('dWakeBox').hidden=!unit||!data.zones.length;
+    el('dWake').replaceChildren(new Option('At spawn','0'),...data.zones.map((_,i)=>new Option('Ambush '+(i+1),i+1)));
+    el('dWake').value=unit?.wake||0;
+  }
+  el('dWake').onchange=()=>{
+    const next=cp(data),zone=+el('dWake').value;
+    if(zone)next.units[active].wake=zone;
+    else delete next.units[active].wake;
+    stage(next,active);
+  };
   function roster(){
+    wakeControl();
     const list=el('roster');list.replaceChildren();
     el('removeUnit').disabled=active<0;
     el('rosterTitle').textContent=data.units.length+' enemies · '+data.zones.length+' zones';
@@ -102,13 +119,13 @@ const Studio=(()=>{
       b.style.setProperty('--tint',colours[v.kind||'zone']);
       b.setAttribute('aria-pressed',i===active);
       b.textContent=v.kind?(i+1)+' · '+v.kind:'Ambush '+(i+1-data.units.length);
-      s.textContent=v.kind?coord(v.path[0])+' · '+(v.path.length>1?v.path.length+' tiles':'Hold'):coord(v)+' · '+v[2]+'×'+v[3];
+      s.textContent=v.kind?(v.wake?'Z'+v.wake+' · ':'')+coord(v.path[0])+' · '+(v.path.length>1?v.path.length+' tiles':'Hold'):coord(v)+' · '+v[2]+'×'+v[3];
       b.append(s);list.append(b);
       b.onclick=()=>{
         stop();active=i;probe=v.kind?v.path.at(-1):v;
         if(!v.kind||mode!=='extend')brush('inspect');
         for(const [j,item] of Array.from(list.children).entries())item.setAttribute('aria-pressed',j===i);
-        el('removeUnit').disabled=false;paint();
+        el('removeUnit').disabled=false;wakeControl();paint();
       };
     });
   }
@@ -126,7 +143,7 @@ const Studio=(()=>{
     el('dirUndo').disabled=!history.length;
     roster();jump(peak?report.peak:+el('dirStep').value);
     notice(report.steps[0].seen.length?'Spawn exposed to '+report.steps[0].seen.length+' enemies. Move their starting positions.':
-      'Spawn clear · '+report.protectedSteps+' positions screened from all nearby enemies. Pressure estimates exposure, not damage.',!!report.steps[0].seen.length);
+      'Spawn clear · '+report.protectedSteps+' positions fully screened. Pressure estimates exposure.',!!report.steps[0].seen.length);
   }
   function stage(next,select=-1,peak=false){
     ctx.validate(next);
@@ -190,7 +207,14 @@ const Studio=(()=>{
   el('removeUnit').onclick=()=>{
     const next=cp(data);
     if(active<next.units.length)next.units.splice(active,1);
-    else next.zones.splice(active-next.units.length,1);
+    else {
+      const removed=active-next.units.length+1;
+      next.zones.splice(removed-1,1);
+      for(const u of next.units){
+        if(u.wake===removed)delete u.wake;
+        else if(u.wake>removed)u.wake--;
+      }
+    }
     brush('inspect');stage(next);
   };
   function apply(play){
@@ -202,7 +226,7 @@ const Studio=(()=>{
   el('dirSave').onclick=()=>download(name+'.director.json',data);
   el('dirReport').onclick=()=>{
     const step=+el('dirStep').value;
-    download(name+'.pressure.json',{...report,layout:data,step,grid:ctx.grid(data,step,report.steps[step].mask)});
+    download(name+'.pressure.json',{...report,layout:data,step,grid:ctx.grid(data,step,report.steps[step].mask,report.steps[step].triggers)});
   };
   function parse(text){
     if(new TextEncoder().encode(text).length>100000)throw Error('Keep encounter JSON below 100,000 bytes.');

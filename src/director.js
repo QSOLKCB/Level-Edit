@@ -31,7 +31,22 @@ const Director=(()=>{
     }
     return true;
   }
-  function pose(unit,step){
+  // A sleeping patrol starts at waypoint zero on first entry. An empty
+  // trigger table is specific to one walk and never written to the layout.
+  function enter(data,point,step,previous){
+    const zone=data.zones.findIndex(r=>inside(point,r));
+    if(zone<0||previous[zone]!=null)return previous;
+    const next=previous.slice();
+    while(next.length<=zone)next.push(null);
+    next[zone]=step;
+    return next;
+  }
+  function pose(unit,step,triggers=[]){
+    if(unit.wake){
+      const origin=triggers[unit.wake-1];
+      if(origin==null||step<origin)return null;
+      step-=origin;
+    }
     const last=unit.path.length-1;
     if(!last)return unit.path[0];
     const i=Math.floor(step/roles[unit.kind].period)%(2*last);
@@ -58,7 +73,10 @@ const Director=(()=>{
       const used=new Set(),covered=new Set();
       data.units.forEach((unit,i)=>{
         const tag='Enemy '+(i+1);
-        check(fields(unit,['kind','path'])&&typeof unit.kind==='string'&&Object.hasOwn(roles,unit.kind),'ROLE',tag+' needs a runner, sentry or heavy role.');
+        const wake=unit&&Object.hasOwn(unit,'wake');
+        check(fields(unit,wake?['kind','path','wake']:['kind','path'])&&typeof unit.kind==='string'&&Object.hasOwn(roles,unit.kind),'ROLE',tag+' needs a runner, sentry or heavy role.');
+        if(wake)check(Number.isInteger(unit.wake)&&unit.wake>=1&&unit.wake<=data.zones.length,
+          'WAKE',tag+' needs a valid ambush zone number.');
         check(Array.isArray(unit.path)&&unit.path.length>=1&&unit.path.length<=32,'PATH',tag+' needs 1–32 patrol cells.');
         unit.path.forEach((p,j)=>{
           check(tuple(p,2)&&legal(p),'FLOOR',tag+' cell '+(j+1)+' needs reachable plain floor at least 3 tiles from spawn.');
@@ -89,11 +107,12 @@ const Director=(()=>{
       }
       return list;
     }
-    function sample(data,point,step,mask){
+    function sample(data,point,step,mask,triggers=[]){
       const seen=[],blocked=[];
       let score=0;
       data.units.forEach((unit,i)=>{
-        const p=pose(unit,step),{range,power}=roles[unit.kind];
+        const p=pose(unit,step,triggers),{range,power}=roles[unit.kind];
+        if(!p)return;
         const d2=(p[0]-point[0])**2+(p[1]-point[1])**2;
         if(d2>range*range)return;
         if(!clear(g,p,point,mask)){blocked.push(i+1);return;}
@@ -108,8 +127,11 @@ const Director=(()=>{
       validate(data);
       let peak=0,total=0,exposed=0,protectedSteps=0;
       const entries=[],steps=frames(route);
+      let triggers=[];
       steps.forEach((p,i)=>{
-        Object.assign(p,sample(data,p.at,i,p.mask));
+        triggers=enter(data,p.at,i,triggers);
+        p.triggers=triggers;
+        Object.assign(p,sample(data,p.at,i,p.mask,triggers));
         if(p.zone&&steps[i-1]?.zone!==p.zone)entries.push({step:i,zone:p.zone});
         if(p.score>steps[peak].score)peak=i;
         total+=p.score;
@@ -118,8 +140,8 @@ const Director=(()=>{
       });
       return {format:'le-pressure/1',base,route,peak,mean:Math.round(total/steps.length),exposed,protectedSteps,entries,steps};
     }
-    function grid(data,step,mask){
-      const cells=Array.from(g.cells,(t,i)=>L.blocked(t,mask,g.need)?null:sample(data,xy(i),step,mask));
+    function grid(data,step,mask,triggers=[]){
+      const cells=Array.from(g.cells,(t,i)=>L.blocked(t,mask,g.need)?null:sample(data,xy(i),step,mask,triggers));
       return map.rows.map((_,y)=>cells.slice(y*g.w,(y+1)*g.w));
     }
     // Distribute encounters along the solution. Prefer off-route positions
@@ -171,6 +193,12 @@ const Director=(()=>{
         const w=legal([x+1,y])?2:1,h=legal([x,y+1])&&legal([x+w-1,y+1])?2:1;
         data.zones.push([x,y,w,h]);
       }
+      // Stage one nearby stationary defender for a delayed reveal where possible.
+      for(const [i,zone] of data.zones.entries()){
+        const at=walk.find(f=>inside(f.at,zone));
+        const u=data.units.find(u=>u.path.length===1&&distance(u.path[0],at.at)<=3&&clear(g,u.path[0],at.at,at.mask));
+        if(u){u.wake=i+1;break;}
+      }
       return validate(data);
     }
     function brief(data,goal){
@@ -180,12 +208,13 @@ const Director=(()=>{
         'Up to 12 units, each {"kind":"runner","path":[[x,y],[x+1,y]]} with literal integers. Roles and stats '+JSON.stringify(roles)+'.',
         'Zero-based X east, Y south. Each path uses 1–32 unique cardinally adjacent cells. No shared tracks. One cell holds position. Patrols bounce, moving every period player steps.',
         'Up to 8 disjoint ambush zones [x,y,width,height], each adds 25 pressure inside. Zones may cover tracks. All path and zone cells must be reachable plain dots at Manhattan distance >=3 from S.',
+        'Optional unit field wake is the 1-based zone number that reveals this unit and starts its patrol on first entry. Omit for always active.',
         'Avoid spawn exposure. Walls, magma, closed gates and locked exit block sight, even on corners. Each visible unit contributes half to full power within its radius. Cap total at 100.',
         'Shortest route '+r.route+' | peak '+r.steps[r.peak].score+' at step '+r.peak+' | mean '+r.mean,
         'Compiled map '+JSON.stringify(map),'Current proposal '+JSON.stringify(data)].join('\n');
     }
     return {map,g,base,route:result.route,validate,analyse,grid,sample,suggest,brief};
   }
-  return {prepare,pose,roles,clear};
+  return {prepare,pose,roles,clear,enter};
 })();
 if(typeof module!=='undefined')module.exports=Director;

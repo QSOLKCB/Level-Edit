@@ -24,9 +24,9 @@ async function main(){
   assert.deepEqual(s.analyse(layout,'NS').steps.at(-1).at,[14,16]);
   assert.throws(()=>s.analyse(layout,'W'.repeat(30)),code('ROUTE'));
   for(const [step,f] of r.steps.entries()){
-    const grid=s.grid(layout,step,f.mask);
+    const grid=s.grid(layout,step,f.mask,f.triggers);
     const v=grid[f.at[1]][f.at[0]];
-    assert.deepEqual({...v,at:f.at,mask:f.mask},f);
+    assert.deepEqual({...v,at:f.at,mask:f.mask,triggers:f.triggers},f);
   }
   for(const [kind,{period}] of Object.entries(D.roles)){
     const path=[[1,1],[2,1],[3,1]],u={kind,path};
@@ -37,12 +37,13 @@ async function main(){
   }
   const unit=path=>({kind:'runner',path});
   for(const [change,c] of [
+    [{units:[{kind:'runner',path:[[2,2]],wake:3}]},'WAKE'],
     [{other:0},'FORMAT'],[{base:'wrong'},'STALE'],[{units:Array(13).fill({})},'LIMIT'],
     [{units:[{kind:'constructor',path:[[2,2]]}]},'ROLE'],[{units:[unit([])]},'PATH'],
     [{units:[unit([[14,15]])]},'FLOOR'],[{units:[unit([[3,3]])]},'FLOOR'],
     [{units:[unit([[2,2],[3,4]])]},'JUMP'],[{units:[unit([[2,2]]),unit([[2,2]])]},'CONFLICT'],
-    [{zones:[[2,2,2,2]]},'ZONE'],[{zones:[[2,2,1,1],[2,2,1,1]]},'OVERLAP'],
-    [{zones:[[2,2,1e9,1]]},'ZONE'],[{zones:[[2.1,2,1,1]]},'ZONE']
+    [{units:[],zones:[[2,2,2,2]]},'ZONE'],[{units:[],zones:[[2,2,1,1],[2,2,1,1]]},'OVERLAP'],
+    [{units:[],zones:[[2,2,1e9,1]]},'ZONE'],[{units:[],zones:[[2.1,2,1,1]]},'ZONE']
   ])assert.throws(()=>s.validate({...layout,...change}),code(c));
   const narrow=await D.prepare({format:'le/1',name:'Tiny',rows:['#####','#S.E#','#####']});
   assert.equal(narrow.suggest().units.length,0);
@@ -55,6 +56,16 @@ async function main(){
   assert.equal(gate.grid(defender,0,0)[1][4],null);
   const tiny=await D.prepare({format:'le/1',name:'Test',rows:['#########','#S.....E#','#.......#','#########']});
   const crowd={...layout,base:tiny.base,zones:[[5,1,2,1]],units:[[5,1],[5,2],[6,1]].map(p=>({kind:'heavy',path:[p]}))};
+  const sleeper={kind:'runner',path:[[5,2],[6,2]],wake:2};
+  const surprise=tiny.analyse({...crowd,zones:[[4,2,1,1],[5,1,1,1]],units:[sleeper]},'EEEEEWEE');
+  assert.equal(D.pose(sleeper,3,surprise.steps[3].triggers),null);
+  assert.deepEqual(surprise.steps[4].triggers,[null,4]);
+  assert.deepEqual(D.pose(sleeper,4,surprise.steps[4].triggers),[5,2]);
+  assert.deepEqual(D.pose(sleeper,5,surprise.steps[5].triggers),[6,2]);
+  assert.equal(surprise.steps[6].triggers[1],4);
+  assert.deepEqual(surprise.entries,[{step:4,zone:2},{step:6,zone:2}]);
+  assert.deepEqual(surprise.steps[3].seen,[]);
+  assert.deepEqual(surprise.steps[4].seen,[1]);
   const peak=tiny.analyse(crowd);
   assert.equal(peak.steps[4].score,100);
   assert.deepEqual(peak.entries,[{step:4,zone:1}]);
