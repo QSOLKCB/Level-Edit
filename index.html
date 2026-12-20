@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>Level Edit · The Combat Lab · QSOL-IMC</title>
+<title>Level Edit · The Debrief · QSOL-IMC</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
   <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="currentColor"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LEVEL<span>EDIT</span></div>
-  <span class="tag">LE–007</span>
+  <span class="tag">LE–008</span>
   <div class="spacer"></div>
   <button id="examples">Maps ▾</button>
   <button id="import">Import JSON</button>
@@ -43,6 +43,7 @@
       <div id="issues"></div>
       <button id="director" class="wide accent">Director · Encounters</button>
       <button id="combat" class="wide primary">Combat Lab · Fight</button>
+      <button id="openDebrief" class="wide accent">Debrief · AI replays</button>
       <button id="runs" class="wide">Review runs</button>
       <button id="translate" class="wide accent">PhaseOne &nbsp; ↗</button>
       <button id="plan" class="subtle">Save plan ↓</button>
@@ -150,6 +151,8 @@
   </div>
   <div class="dbar">
     <span id="labSource"></span><span class="spacer"></span>
+    <button id="restoreFight" hidden>Restore original</button>
+    <button id="reviewFight" class="accent">Debrief</button>
     <button id="guide" aria-pressed="true">Route hints</button><button id="resetLab">Restart</button><button id="loadLab">Open run</button><button id="saveLab">Save run ↓</button>
     <input id="labFile" type="file" accept=".json,application/json" hidden>
   </div>
@@ -185,6 +188,58 @@
       <div class="dbar"><select id="goal" aria-label="Target AI clear rate"><option value="90">Light · 90%</option><option value="65" selected>Standard · 65%</option><option value="35">Intense · 35%</option></select><button id="tune" class="accent">Simulate</button></div>
       <div id="analysis" aria-live="polite"></div>
       <div class="dbar"><button id="acceptTune" class="accent" hidden>Apply &amp; restart</button><button id="saveTune" hidden>Report ↓</button><button id="stockTune" hidden>Reset tuning</button></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="debrief" aria-labelledby="dbTitle">
+  <div class="dialogtop">
+    <div><small>LE–008 &nbsp; / &nbsp; THE DEBRIEF</small><h2 id="dbTitle"></h2></div>
+    <button id="dbClose">Back to lab</button>
+  </div>
+  <div class="dbar">
+    <select id="dbRun" aria-label="Choose combat recording"></select>
+    <button id="dbSave">Save run ↓</button><button id="dbReport">Report ↓</button>
+    <span class="spacer"></span><span id="dbTune"></span>
+  </div>
+  <div id="dbGrid">
+    <div>
+      <div id="dbStage">
+        <div class="dbar">
+          <span class="dbKey">● Player</span><span>◇ Drone</span><span class="dbHot">■ HP lost</span>
+          <span class="spacer"></span>
+          <button id="dbHeat" aria-pressed="false">24-run heat</button>
+        </div>
+        <canvas id="dbMap" width="1240" height="748" aria-label="North-up replay. Select a damage tile to see its first hit."></canvas>
+        <div id="dbLegend"></div>
+      </div>
+      <div class="dbar" id="dbTransport">
+        <button id="dbPlay">▶ Replay</button>
+        <button id="dbPrev" aria-label="Previous turn">←</button>
+        <b id="dbTurn"></b>
+        <button id="dbNext" aria-label="Next turn">→</button>
+        <span class="spacer"></span><button id="dbHit">Next hit</button>
+      </div>
+      <canvas id="dbGraph" width="1240" height="112" aria-label="Health over time. Orange bars mark damage. Green bars mark repairs."></canvas>
+      <input id="dbRange" type="range" min="0" max="0" value="0" aria-label="Inspect combat turn">
+    </div>
+    <div id="dbSide">
+      <div class="dbCard">
+        <small id="dbPos"></small>
+        <div id="dbHealth"><b id="dbHP"></b><span id="dbAmmo"></span></div>
+        <div id="dbEvent" role="status"></div>
+        <div id="dbTotals"></div>
+        <button id="dbResume" class="primary wide">Play from here</button>
+        <p id="dbNote"></p>
+      </div>
+      <div class="dbCard">
+        <small>LOCAL AI &nbsp; / &nbsp; SHORTEST ROUTE</small>
+        <div id="dbRate" role="status"></div>
+        <div id="dbStyles"></div>
+      </div>
+      <div class="dbCard">
+        <small id="dbScope">DAMAGE BY TILE</small>
+        <div id="dbTiles"></div>
+      </div>
     </div>
   </div>
 </dialog>
@@ -285,6 +340,8 @@
 <script src="src/director.js"></script>
 <script src="src/studio.js"></script>
 <script src="src/combat.js"></script>
+<script src="src/debrief.js"></script>
+<script src="src/replay.js"></script>
 <script src="src/gear.js"></script>
 <script src="src/lab.js"></script>
 <script src="src/editor.js"></script>

@@ -35,7 +35,7 @@ const Combat=(()=>{
     const clear=b=>b?.hp>0&&b.at&&D.clear(g,xy(p.pos),b.at,p.mask);
     const dist=b=>sq(xy(p.pos),b.at);
     const targets=()=>bots.filter(clear).sort((a,b)=>dist(a)-dist(b)||a.id-b.id);
-    function enemies(){
+    function enemies(hits){
       const point=xy(p.pos);
       p.triggers=D.enter(layout,point,p.turn,p.triggers);
       for(const b of bots){
@@ -58,6 +58,8 @@ const Combat=(()=>{
           if(--b.charge===0){
             if(b.kind!=='heavy'||b.lock===p.pos){
               const hit=Math.round(spec.damage*settings.power/100);
+              // Attribute only HP actually removed, including a capped final hit.
+              hits.push({unit:b.id+1,damage:Math.min(p.hp,hit)});
               p.hp=Math.max(0,p.hp-hit);
               p.events.push(b.kind+' −'+hit+' HP');
               if(!p.hp){p.status='lost';return;}
@@ -86,14 +88,15 @@ const Combat=(()=>{
     function step(cmd){
       check(p.status==='live','Run ended. Restart to play again.');
       check(typeof cmd==='string'&&/^(?:[NESW.rq]|[stx][0-9ab])$/.test(cmd),'Unknown combat action.');
-      let event='Hold position';
+      const hits=[];
+      let healed=0,event='Hold position';
       if(L.compass.includes(cmd)){
         const n=L.move(g,p.pos,p.mask,L.compass.indexOf(cmd));
         check(n,'Path blocked. Check walls, gates and relays.');
         check(!occupied(n.pos),'Drone blocking the tile. Fire or pulse.');
         event='Moved '+cmd;
         if(n.mask!==p.mask){
-          p.hp=Math.min(100,p.hp+25);
+          healed=Math.min(25,100-p.hp);p.hp+=healed;
           p.ammo.forEach((a,i)=>a.reserve+=weapons[i].size);
           event='Relay online · repaired and resupplied';
         }
@@ -114,20 +117,25 @@ const Combat=(()=>{
         if(!b.hp){p.kills++;b.charge=0;event=b.kind+' down';}
       }
       p.events=[event];p.turn++;p.log+=cmd;
-      if(p.status==='live')enemies();
+      if(p.status==='live')enemies(hits);
       if(p.turn>=limit&&p.status==='live')p.status='limit';
+      return {healed,hits};
     }
     function save(){return {format:'le-combat/1',layout,settings,actions:p.log};}
     return {g,p,bots,layout,settings,step,targets,occupied,dist,save};
   }
-  function replay(kit,file){
+  function replay(kit,file,observe){
     check(sameKeys(file,['format','layout','settings','actions'])&&file.format==='le-combat/1'&&
       typeof file.actions==='string'&&file.actions.length<=limit*2,'Invalid le-combat/1 recording.');
     const match=start(kit,file.layout,file.settings);
+    observe?.(match,'',{healed:0,hits:[]});
     for(let i=0;i<file.actions.length;){
       const n='stx'.includes(file.actions[i])?2:1;
-      try{match.step(file.actions.slice(i,i+n));}
+      const cmd=file.actions.slice(i,i+n);
+      let outcome;
+      try{outcome=match.step(cmd);}
       catch(e){check(false,'Turn '+(match.p.turn+1)+' · '+e.message);}
+      observe?.(match,cmd,outcome);
       i+=n;
     }
     return match;

@@ -289,3 +289,46 @@ summary{cursor:pointer}
  #labTitle{font-size:16px}
  #lab .spacer{display:none}
 }
+
+/* Combat replay and the held-out comparison group */
+#debrief{max-width:min(96vw,1160px);max-height:96dvh}
+#dbTitle{overflow-wrap:anywhere}
+#debrief small,#dbTurn,#dbTune,#dbLegend,#dbStyles,#dbAmmo,#dbTotals,#dbTiles{font:12px/1.5 var(--mono)}
+#debrief small{color:var(--a);letter-spacing:1.4px;font-weight:bold}
+#debrief button{padding:8px 11px;font-size:12px}
+#dbRun{font-size:14px;max-width:100%;padding:9px 12px}
+#dbGrid{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:16px}
+#dbStage,.dbCard{border:1px solid #304250;border-radius:9px;background:#0b141d;overflow:hidden}
+#dbStage .dbar{background:#192836;margin:0;padding:6px 10px;gap:13px;font-size:12px}
+.dbKey{color:var(--cool)}.dbHot{color:#ff907b}
+#dbMap,#dbGraph{width:100%;display:block;cursor:pointer}
+#dbMap{max-width:76vh;margin:auto}
+#dbGraph{height:55px;background:#0b141d;border-radius:6px}
+#dbLegend{padding:6px 12px;border-top:1px solid #304250}
+#dbTune,#dbLegend,#dbTotals,#dbTiles,#dbAmmo{color:#b2c3d2}
+#dbRange{width:100%;margin:8px 0 0;accent-color:var(--a)}
+#dbTurn{font-weight:700;font-size:14px}
+#dbSide{display:grid;align-content:start;gap:10px;min-width:0}
+.dbCard{padding:14px}
+#dbHealth,#dbStyles>div,#dbTiles button{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#dbHealth{margin:6px 0;flex-wrap:wrap}
+#dbHP,#dbRate{font:700 23px var(--mono)}
+#dbEvent{min-height:40px;font-weight:600;line-height:1.45}
+#dbTotals{padding-top:7px;border-top:1px solid var(--line)}
+#dbNote{font-size:12px;margin:7px 0 0}
+#dbRate{margin:7px 0}
+#dbStyles>div{margin-top:4px}
+#dbStyles progress{width:54%;height:8px;accent-color:var(--cool)}
+#dbTiles{display:grid;gap:5px;margin-top:8px;max-height:150px;overflow:auto}
+#dbTiles button{width:100%;font-weight:400;border-left:3px solid #fc8065}
+#dbTiles b{color:#ffac90}
+@media(max-width:850px){
+ #dbGrid{grid-template-columns:100%;gap:10px}
+ #dbMap{max-width:none}
+ #debrief{padding:10px}
+ #debrief button{padding:7px}
+ #dbStage .dbar,#dbTransport{gap:6px}
+ #dbTune{width:100%}
+ #dbTurn{font-size:12px}
+ #dbStage .dbar{font-size:11px}
+}
