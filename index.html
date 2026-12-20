@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1218">
+<title>Level Edit · QSOL-IMC</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="currentColor"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LEVEL<span>EDIT</span></div>
+  <span class="tag">LE–001</span>
+  <div class="spacer"></div>
+  <button id="examples">Maps ▾</button>
+  <button id="import">Import JSON</button>
+  <button id="export">Export <span aria-hidden="true">↓</span></button>
+  <button class="primary" id="play">▶ &nbsp; Playtest</button>
+</header>
+<main>
+  <div class="workspace">
+    <div class="mapbar">
+      <input id="name" aria-label="Level name" maxlength="52" spellcheck="false">
+      <span id="dimensions"></span><div class="spacer"></div>
+      <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+      <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+      <button id="route" aria-pressed="true">◇ &nbsp; Route</button>
+    </div>
+    <div class="drawing">
+      <div class="tools" id="tools" aria-label="Tile brushes"></div>
+      <div id="board">
+        <canvas id="map" aria-label="Tile map. Select a brush and paint interior cells."></canvas>
+      </div>
+    </div>
+    <div class="foot"><span id="pos">X — &nbsp; Y —</span><span id="brush">Wall</span><span class="spacer"></span><span>Drag to paint · Right-click for floor</span></div>
+  </div>
+  <aside>
+    <section>
+      <div class="caption">01 &nbsp; / &nbsp; Validation</div>
+      <h2 id="status" aria-live="polite"></h2>
+      <div id="metrics"></div>
+      <div id="issues"></div>
+      <button id="report" class="subtle">Save check report ↓</button>
+    </section>
+    <section>
+      <div class="caption">02 &nbsp; / &nbsp; Objectives</div>
+      <div id="objectives"></div>
+    </section>
+    <section>
+      <div class="caption">03 &nbsp; / &nbsp; AI handoff</div>
+      <p>Describe a change. Copy the map and rules to your AI, then review its JSON here.</p>
+      <textarea id="request" rows="3" maxlength="2000" aria-label="Design request">Add a shortcut that opens after the first relay. Keep both wings accessible.</textarea>
+      <button class="accent wide" id="prompt">Copy AI brief</button>
+      <button class="wide" id="edit">Review / paste JSON</button>
+    </section>
+    <div class="notice"><i></i> Offline · No model connected</div>
+  </aside>
+</main>
+<dialog id="source">
+  <form method="dialog" class="dialogtop"><h2 id="dialogTitle">Level JSON</h2><button aria-label="Close">✕</button></form>
+  <p id="explain"></p>
+  <textarea id="json" rows="14" aria-label="JSON or AI brief" spellcheck="false" maxlength="100000"></textarea>
+  <div id="feedback" aria-live="polite"></div>
+  <div class="row"><button id="copy">Copy text</button><button id="file">Choose file</button><div class="spacer"></div><button class="primary" id="apply">Apply map</button></div>
+  <input id="picker" type="file" accept=".json,application/json" hidden>
+</dialog>
+<dialog id="maps">
+  <form method="dialog" class="dialogtop"><h2>Choose a map</h2><button aria-label="Close">✕</button></form>
+  <p>Switch maps with undo available.</p>
+  <div id="samples"></div>
+  <button class="wide" id="blank">＋ Empty room &nbsp; / &nbsp; 21 × 15</button>
+</dialog>
+<dialog id="game">
+  <div class="dialogtop"><h2 id="playName"></h2><div class="spacer"></div><button id="restart">Restart</button><button id="back">Back to edit</button></div>
+  <div id="screen">
+    <canvas id="view" width="800" height="450" aria-label="First-person walkthrough"></canvas>
+    <div id="hud"></div><div id="banner" hidden></div>
+  </div>
+  <div class="pad" id="pad">
+    <button data-key="q" aria-label="Turn left">↶</button><button data-key="a" aria-label="Step left">←</button>
+    <button data-key="w" aria-label="Step forward">↑</button><button data-key="s" aria-label="Step backward">↓</button>
+    <button data-key="d" aria-label="Step right">→</button><button data-key="e" aria-label="Turn right">↷</button>
+    <button id="auto">Run route</button>
+  </div>
+  <p>WASD step · Q / E or ← / → turn · R restart · Esc exit</p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="src/engine.js"></script>
+<script src="src/samples.js"></script>
+<script src="src/art.js"></script>
+<script src="src/editor.js"></script>
+</body></html>
