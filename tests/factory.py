@@ -24,6 +24,14 @@ def rejected(job, **options):
     raise AssertionError('Invalid job or checkpoint accepted')
 
 
+regular = client.factory(example)
+assert regular['stats']['workers'] == 1
+benchmark = client.factory(example, benchmark=True)
+assert benchmark['stats']['parallel']['workers'] == 2
+assert benchmark['stats']['matched'] and benchmark['result'] == regular['result']
+assert client.factory(example, benchmark=True, workers=3)['stats']['parallel']['workers'] == 3
+rejected(example, benchmark=True, workers=1)
+
 with TemporaryDirectory() as temp:
     checkpoint = Path(temp)/'saved'
     first = client.factory(example, workers=2, limit=5, checkpoint=checkpoint)
@@ -36,7 +44,7 @@ with TemporaryDirectory() as temp:
     (checkpoint/'.1234.tmp').write_text('incomplete')
     resumed = client.factory(example, resume=checkpoint, workers=3)
     assert resumed['stats']['reused'] == 4
-    assert resumed['result'] == client.factory(example)['result']
+    assert resumed['result'] == regular['result']
     assert client.factory(example, resume=checkpoint)['stats']['executed'] == 0
     row = checkpoint/'3.json'
     data = json.loads(row.read_bytes())

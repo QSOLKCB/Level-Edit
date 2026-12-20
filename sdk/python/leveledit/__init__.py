@@ -95,15 +95,15 @@ class Client:
             raise TransportError("Unexpected API version, response, ordering or process exit.")
         return rows
 
-    def factory(self, job: Document, *, workers: int = 1, limit: int | None = None,
+    def factory(self, job: Document, *, workers: int | None = None, limit: int | None = None,
                 checkpoint: str | os.PathLike | None = None,
                 resume: str | os.PathLike | None = None, benchmark: bool = False) -> Document:
-        """Execute one offline Factory job. Preserve rejected rows and execution statistics."""
+        """Run an offline job. The CLI defaults to one worker for runs and two for benchmarks."""
         if not self.runtime:
             raise TransportError("Install Bun or specify a local runtime.")
-        args = [self.runtime, _CLI, "factory", "benchmark" if benchmark else "run",
-                "-", "--workers", str(workers)]
-        for flag, value in (("--limit", limit), ("--checkpoint", checkpoint), ("--resume", resume)):
+        args = [self.runtime, _CLI, "factory", "benchmark" if benchmark else "run", "-"]
+        for flag, value in (("--workers", workers), ("--limit", limit),
+                            ("--checkpoint", checkpoint), ("--resume", resume)):
             if value is not None:
                 args.extend([flag, str(value)])
         payload = _encode(job)
