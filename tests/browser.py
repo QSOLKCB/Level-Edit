@@ -1,6 +1,9 @@
 """End-to-end offline coverage. Uses Python Playwright with the runner's Chrome."""
 import json
 import base64
+import subprocess
+import sys
+import zipfile
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from tempfile import TemporaryDirectory
@@ -153,6 +156,30 @@ with sync_playwright() as p:
         assert '6 steps' in page.inner_text('#banner')
         page.click('#back')
 
+    def paired_launch():
+        # Test the actual offline link in an isolated copy. The game itself has
+        # its own Chrome workflow, so no cross-repository fetch is needed here.
+        with TemporaryDirectory() as folder:
+            kit=Path(folder)
+            for name in ('tools','src','examples'):
+                shutil.copytree(root/name,kit/name)
+            for name in ('index.html','LICENSE','README.md','AGENTS.md','ROADMAP.md'):
+                shutil.copy(root/name,kit/name)
+            stub=kit/'target.html'
+            stub.write_text('<title>Offline destination</title>')
+            subprocess.run([sys.executable,kit/'tools/pack.py','--relay',stub],check=True)
+            with zipfile.ZipFile(kit/'build/Level-Edit-PhaseOne.zip') as z:
+                z.extractall(kit/'pair')
+            load(kit/'pair/Level-Edit.html')
+            page.click('#translate')
+            with page.context.expect_page() as event:
+                page.click('#launch')
+            target=event.value
+            target.wait_for_load_state()
+            assert target.url.startswith((kit/'pair/PhaseOne-Relay-Lab.html').as_uri()+'#le=')
+            assert json.loads(base64.b64decode(target.url.split('#le=')[1]))['name']=='Cinder Exchange'
+            target.close()
+
     def project_path():
         with TemporaryDirectory() as folder:
             site=Path(folder)/'Level-Edit'
@@ -179,6 +206,7 @@ with sync_playwright() as p:
                     worker.join()
     try:
         project_path()
+        paired_launch()
         load('index.html')
         load('build/Level-Edit.html')
         architect()
