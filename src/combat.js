@@ -50,9 +50,11 @@ const Combat=(()=>{
           }
           continue;
         }
-        const sees=dist(b)<=role.range**2&&clear(b);
+        const distance2=dist(b);
+        const sees=distance2<=role.range**2&&clear(b);
+        const canAttack=sees&&(b.kind!=='runner'||distance2===1);
         if(b.charge){
-          if(!sees){b.charge=0;continue;}
+          if(!canAttack){b.charge=0;continue;}
           if(--b.charge===0){
             if(b.kind!=='heavy'||b.lock===p.pos){
               const hit=Math.round(spec.damage*settings.power/100);
@@ -66,9 +68,9 @@ const Combat=(()=>{
         }
         if(b.rest){b.rest--;continue;}
         if(sees){
-          if(b.kind==='runner'&&dist(b)>1){
+          if(!canAttack){
             const next=L.directions.map((_,d)=>L.move(g,index(b.at),p.mask,d))
-              .filter(n=>n&&n.pos!==g.exit&&!occupied(n.pos)&&sq(point,xy(n.pos))<dist(b))
+              .filter(n=>n&&n.pos!==g.exit&&!occupied(n.pos)&&sq(point,xy(n.pos))<distance2)
               .sort((a,c)=>sq(point,xy(a.pos))-sq(point,xy(c.pos)))[0];
             if(next)b.at=xy(next.pos);
           }else{b.charge=spec.delay;b.lock=p.pos;}

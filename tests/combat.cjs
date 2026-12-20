@@ -33,6 +33,19 @@ function layout(kit,units,zones=[]){return {format:'le-director/1',base:kit.base
   for(const delta of [{settings:{power:0,armour:90}},{settings:{power:100,armour:80,x:1}},
     {actions:'s'},{actions:fixture.actions+'.'},{format:'le-run/1'},{actions:['W']},{hp:99},
     {layout:{...l,base:'x'.repeat(64)}}])assert.throws(()=>C.replay(k,{...fixture,...delta}));
+  // A runner can see a retreating player but can only hit at contact.
+  const lane=await plan(['#########','#S.....E#','#########']);
+  const runner=layout(lane,[{kind:'runner',path:[[4,1]]}]);
+  for(const [action,hp] of [['W',100],['.',84]]){
+    const fight=C.start(lane,runner);
+    fight.step('E');fight.step('.');
+    assert.equal(fight.bots[0].charge,1);
+    fight.step(action);
+    assert.equal(fight.p.hp,hp);
+    assert.equal(fight.bots[0].charge,0);
+    assert.deepEqual(fight.bots[0].at,[3,1]);
+    assert.equal(C.replay(lane,fight.save()).p.hp,hp);
+  }
   const hall=await plan(['##########','#S.aA...E#','##########']);
   const sentry={kind:'sentry',path:[[6,1]]};
   const gate=C.start(hall,layout(hall,[sentry]));
@@ -66,12 +79,12 @@ function layout(kit,units,zones=[]){return {format:'le-director/1',base:kit.base
   for(let i=0;i<8192;i++)empty.step('.');
   assert.equal(empty.p.status,'limit');assert.throws(()=>empty.step('.'));
   const report=C.balance(k,l);
-  assert.equal(report.before.wins,10);assert.equal(report.after.wins,15);assert.ok(report.improved);
+  assert.equal(report.before.wins,10);assert.equal(report.after.wins,18);assert.ok(report.improved);
   assert.deepEqual(C.balance(k,l),report);
   assert.equal(report.trials,1488);assert.equal(report.search.length,60);
-  assert.deepEqual(report.after.settings,{power:90,armour:80});
-  assert.equal(C.balance(k,l,C.defaults,90).after.wins,23);
-  assert.ok(!C.balance(k,l,C.defaults,35).improved);
+  assert.deepEqual(report.after.settings,{power:60,armour:120});
+  assert.equal(C.balance(k,l,C.defaults,90).after.wins,21);
+  assert.equal(C.balance(k,l,C.defaults,35).after.wins,9);
   assert.equal(C.balance(hall,empty.layout).improved,false);
   assert.throws(()=>C.balance(k,l,C.defaults,90.5));
   for(let seed=0;seed<1000;seed++){
