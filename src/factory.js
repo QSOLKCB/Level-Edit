@@ -184,7 +184,6 @@ const LevelFactory=(()=>{
           slots[index]=row;
           done++;
           onProgress?.({done,total,index});
-          if(!node&&!lane&&cursor<queue.length)await new Promise(resolve=>setTimeout(resolve,0));
         }
       }catch(e){stopped=true;throw e;}
     }

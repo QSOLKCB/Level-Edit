@@ -629,9 +629,21 @@ with sync_playwright() as p:
         page.select_option('#fxMode','simulate')
         page.fill('#fxCount','10')
         page.fill('#fxAgents','10')
-        page.evaluate("()=>{document.querySelector('#fxRun').click();document.querySelector('#fxPause').click()}")
+        # Pause on a completed row. Clicking immediately can stop before the job digest is ready.
+        page.evaluate("""()=>{
+            const state=document.querySelector('#fxState');
+            const observer=new MutationObserver(()=>{
+                if(state.textContent.startsWith('Running')){
+                    observer.disconnect();
+                    document.querySelector('#fxPause').click();
+                }
+            });
+            observer.observe(state,{childList:true});
+            document.querySelector('#fxRun').click();
+        }""")
         page.wait_for_function("document.querySelector('#fxRun').innerText==='Resume'",timeout=20000)
         partial=download('#fxReport')
+        assert 0 < len(partial['result']['rows']) < 10
         page.click('#fxRun')
         page.wait_for_selector('#fxReport:enabled',timeout=20000)
         completed=download('#fxReport')
