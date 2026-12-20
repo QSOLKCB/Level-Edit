@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const map=$('map'), ctx=map.getContext('2d');
 const undo=[],redo=[];
-let level=Level.compile(samples[0]), g, report, hover=null, brush='#', route=true, drawBox;
+let current=samples[0],level=Level.compile(current), g, report, hover=null, brush='#', route=true, drawBox;
 let surveyTool=null, selection=null, witness=null;
 let stroke=null, currentPlayer, timer=null, toastTimer, staged=null;
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -47,12 +47,12 @@ function clearTool(){
   for(const b of $('tools').children)b.setAttribute('aria-pressed',b.dataset.tile===brush);
 }
 function changeSurvey(change){
-  const next=clone(level);
+  const next=clone(current);
   const s=next.survey??={};
   change(s);
   for(const k of Object.keys(s))if(!s[k]||s[k].length===0)delete s[k];
   if(!Object.keys(s).length)delete next.survey;
-  try{replace(Level.compile(next));}
+  try{replace(next);}
   catch(error){toast(error.message);refresh();}
 }
 $('minimum').onchange=e=>{
@@ -131,6 +131,7 @@ function refreshSurvey(){
 }
 function refresh(){
   g=Level.world(level);report=Level.check(level);
+  $('plan').hidden=current.format!=='plan/1';
   $('dimensions').textContent=g.w+' × '+g.h;
   if(document.activeElement!==$('name'))$('name').value=level.name;
   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
@@ -161,34 +162,36 @@ function refresh(){
   render();
 }
 function remember(before){
-  if(text(before)===text(level))return;
+  if(Architect.canonical(before)===Architect.canonical(current))return;
   undo.push(before);if(undo.length>80)undo.shift();redo.length=0;
 }
 function replace(next){
   clearTool();
-  const before=clone(level);level=next;remember(before);hover=null;refresh();
+  const compiled=Level.compile(next),before=current;
+  current=next;level=compiled;remember(before);hover=null;refresh();
 }
 function travel(from,to){
   if(!from.length||stroke||selection)return;
   clearTool();
-  to.push(level);level=from.pop();hover=null;refresh();
+  to.push(current);current=from.pop();level=Level.compile(current);hover=null;refresh();
 }
 $('undo').onclick=()=>travel(undo,redo);$('redo').onclick=()=>travel(redo,undo);
 $('route').onclick=()=>{route=witness?true:!route;refresh();};
 $('name').onchange=()=>{
   const name=$('name').value.trim()||level.name;
-  $('name').value=name;replace({...level,name});
+  $('name').value=name;replace({...current,name});
 };
 $('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
+$('plan').onclick=()=>download(slug()+'.plan.json',current);
 $('export').onclick=()=>download(slug()+'.level.json',level);
 $('report').onclick=()=>download(slug()+'.check.json',report);
 $('examples').onclick=()=>$('maps').showModal();
 for(const sample of samples){
   const b=document.createElement('button');b.textContent=sample.name+'  /  '+sample.size.join(' × ');b.className='wide';
-  b.onclick=()=>{replace(Level.compile(sample));$('maps').close();};$('samples').append(b);
+  b.onclick=()=>{replace(sample);$('maps').close();};$('samples').append(b);
 }
 $('blank').onclick=()=>{
-  replace(Level.compile({format:'plan/1',name:'New room',size:[21,15],rooms:[[1,1,19,13]],links:[],marks:[[10,12,'S'],[10,2,'E']]}));
+  replace({format:'plan/1',name:'New room',size:[21,15],rooms:[[1,1,19,13]],links:[],marks:[[10,12,'S'],[10,2,'E']]});
   $('maps').close();
 };
 const tools=[['#','Wall'],['.','Floor'],['~','Magma'],['S','Start'],['E','Exit'],['a','Relay a'],['A','Gate A'],['b','Relay b'],['B','Gate B']];
@@ -227,13 +230,13 @@ map.onpointerdown=e=>{
     map.onpointermove(e);return;
   }
   map.setPointerCapture(e.pointerId);
-  stroke={id:e.pointerId,before:clone(level),last:p,t:e.button===2?'.':brush};
+  stroke={id:e.pointerId,before:current,last:p,t:e.button===2?'.':brush};
   map.onpointermove(e);
 };
 map.onpointermove=e=>{
   if(stroke && stroke.id!==e.pointerId)return;
   hover=cell(e);
-  $('pos').textContent=hover?'X '+hover.x+'   Y '+hover.y:'X —   Y —';
+  $('pos').textContent=hover?'X '+hover.x+'   Y '+hover.y+(roomAt(hover.x,hover.y)?' · '+roomAt(hover.x,hover.y):''):'X —   Y —';
   if(selection && selection.id===e.pointerId && inside(hover)){
     const {first}=selection;
     selection.rect=surveyTool==='room'?
@@ -257,50 +260,177 @@ map.onlostpointercapture=e=>{
     return;
   }
   if(!stroke||stroke.id!==e.pointerId)return;
-  remember(stroke.before);stroke=null;refresh();
+  try{
+    if(stroke.before===current){
+      current=Architect.paint(current,level.rows);
+      remember(stroke.before);
+    }
+  }catch(error){toast(error.message);}
+  stroke=null;level=Level.compile(current);refresh();
 };
 map.onpointerleave=()=>{hover=null;$('pos').textContent='X —   Y —';render();};
 new ResizeObserver(render).observe(map);
 
-function review(){
-  staged=null;$('apply').disabled=true;$('feedback').className='bad';
+function roomAt(x,y){
+  return level.rooms?.find(([a,b,w,h,name])=>name&&x>=a&&x<a+w&&y>=b&&y<b+h)?.[4];
+}
+function compareMap(id,map,diagnostics,changes,side,selected){
+  const canvas=$(id), c=canvas.getContext('2d'), graph=Level.world(map);
+  const {width,height}=canvas,{w,h}=graph;
+  const s=Math.min((width-56)/w,(height-56)/h);
+  const box={s,x:(width-w*s)/2+6,y:(height-h*s)/2+6};
+  const points=diagnostics.route?Level.trace(graph,diagnostics.route).map(([x,y])=>y*w+x):[];
+  c.clearRect(0,0,width,height);
+  Art.board(c,graph,box,points);
+  Art.overlay(c,box,map.survey);
+  c.save();c.translate(box.x,box.y);
+  c.fillStyle='#ffa95944';c.strokeStyle='#ffac60';c.lineWidth=3;
+  for(const [x,y] of changes.cells)if(x<w&&y<h){
+    c.fillRect(x*s,y*s,s,s);c.strokeRect(x*s+1,y*s+1,s-2,s-2);
+  }
+  c.setLineDash([9,5]);c.strokeStyle='#83c9ff';c.lineWidth=4;
+  const focus=selected===null?changes.rooms.map(r=>r[side]):[map.rooms?.[selected]];
+  for(const room of focus)if(room){
+    const [x,y,w,h]=room;
+    c.strokeRect(x*s-1,y*s-1,w*s+2,h*s+2);
+  }
+  c.restore();
+}
+function showComparison(candidate,next,diagnostics,selected){
+  const changes=Architect.diff(current,candidate);
+  $('comparison').hidden=false;
+  const stats=r=>r.route?r.steps+' steps · '+(r.ok?'Pass':'Rule failed'):'No route';
+  $('oldStats').textContent=stats(report);$('newStats').textContent=stats(diagnostics);
+  compareMap('before',level,report,changes,1,selected);
+  compareMap('after',next,diagnostics,changes,2,selected);
+  const {cells,rooms,changed}=changes;
+  $('summary').textContent=cells.length+' tile changes · '+rooms.length+' room changes'+
+    (changed.length?' · '+changed.join(', '):'');
+  const describeRoom=r=>r?(r[4]||'Untitled')+' ('+r.slice(0,4).join(', ')+')':'—';
+  $('changeList').textContent=[
+    ...rooms.map(([i,a,b])=>'Room '+(i+1)+'   '+describeRoom(a)+' → '+describeRoom(b)),
+    ...cells.map(([x,y,a,b])=>'('+x+', '+y+')   '+(a??'—')+' → '+(b??'—')),
+    ...changed.map(k=>k+'   '+JSON.stringify(current[k]??null)+' → '+JSON.stringify(candidate[k]??null))
+  ].join('\n')||'No differences.';
+}
+let pending=0,revision='',mode='source';
+function resetReview(){
+  pending++;staged=null;
+  $('apply').disabled=true;$('savePatch').disabled=true;
+  $('feedback').className='bad';$('feedback').textContent='';
+  $('comparison').hidden=true;
+}
+async function review(){
+  resetReview();
+  const ticket=pending,base=current;
   try{
     const raw=$('json').value;
     if(new TextEncoder().encode(raw).length>100000)throw new Error('JSON exceeds 100,000 bytes.');
-    const input=JSON.parse(raw);
-    const diagnostics=Level.check(input);
-    if(!diagnostics.width)throw new Error(diagnostics.issues.map(describe).join('\n'));
-    staged=Level.compile(input);
-    const changes=g.w===diagnostics.width&&g.h===diagnostics.height?
-      Array.from(staged.rows.join('')).filter((t,i)=>t!==g.cells[i]).length+' tiles changed':'Resized map';
-    const result=diagnostics.route?diagnostics.steps+' steps':'Unsolved draft';
-    const surveyChanged=JSON.stringify(level.survey)!==JSON.stringify(staged.survey);
+    const input=JSON.parse(raw),patch=input?.format==='patch/1';
+    if(mode==='patch'&&!patch)throw new Error('Paste a patch/1 document here. Use Import JSON for a full replacement.');
+    const candidate=patch?await Architect.apply(base,input):input;
+    if(ticket!==pending||current!==base)return;
+    const next=Level.compile(candidate),diagnostics=Level.check(next);
+    const same=Architect.canonical(candidate)===Architect.canonical(base);
+    const notes=[...diagnostics.issues,...diagnostics.warnings].map(describe);
+    if(Architect.canonical(base.survey)!==Architect.canonical(candidate.survey))
+      notes.unshift('Survey rules changed. Review them before applying.');
+    if(base.format==='plan/1'&&candidate.format==='le/1')
+      notes.unshift('Tile map replaces editable construction history. Save your plan first.');
+    if(!same||mode==='rooms'){
+      showComparison(candidate,next,diagnostics,mode==='rooms'?Number($('roomList').value):null);
+    }
     $('feedback').className=diagnostics.ok?'good':'bad';
-    $('feedback').textContent=[staged.name+' · '+diagnostics.width+' × '+diagnostics.height+' · '+changes+' · '+result,
-      ...(surveyChanged?['Survey rules changed. Review them before applying.']:[]),
-      ...diagnostics.issues.map(describe),...diagnostics.warnings.map(describe)].join('\n');
-    $('apply').textContent=diagnostics.ok?'Apply map':'Apply draft';$('apply').disabled=false;
-  }catch(e){$('feedback').textContent=e.message;}
+    $('feedback').textContent=[next.name+' · '+diagnostics.width+' × '+diagnostics.height+' · '+
+      (diagnostics.route?diagnostics.steps+' steps':'Unsolved draft'),...notes].join('\n');
+    $('apply').textContent=patch?'Apply patch':diagnostics.ok?'Apply map':'Apply draft';
+    $('savePatch').hidden=!patch;
+    if(same||(patch&&!diagnostics.ok))return;
+    staged={candidate,base,patch:patch?input:null,raw};
+    $('apply').disabled=false;$('savePatch').disabled=false;
+  }catch(e){if(ticket===pending)$('feedback').textContent=e.message;}
 }
+function panel(next){
+  mode=next;resetReview();
+  const brief=mode==='brief',rooms=mode==='rooms',architect=rooms||mode==='patch';
+  $('source').classList.toggle('review',!brief);
+  $('architectTools').hidden=!architect;
+  $('roomsTab').setAttribute('aria-pressed',rooms);
+  $('patchTab').setAttribute('aria-pressed',!rooms);
+  $('properties').hidden=!rooms;$('json').hidden=rooms;$('json').readOnly=brief;
+  $('detail').open=false;
+  $('apply').hidden=brief;$('file').hidden=brief||rooms;
+  $('copy').hidden=rooms;$('savePatch').hidden=!architect;
+  $('dialogTitle').textContent=architect?'The Architect':brief?'AI design brief':'Review level JSON';
+  $('explain').textContent=brief?'Copy this brief to your model. Review its reply before applying.':
+    rooms?(current.format==='plan/1'?'Change a room or choose + New room. Links and marks stay at their coordinates.':
+      'Rooms label a tile map without changing the floor. Import a plan to edit construction.'):
+    mode==='patch'?'Review an edit against this exact source. The patch must pass all route and survey checks.':
+    'Paste a plan, tile map or patch. You can undo the whole import in one step.';
+}
+function roomPatch(remove=false){
+  const i=Number($('roomList').value);
+  const room=['roomX','roomY','roomW','roomH'].map(id=>$(id).valueAsNumber);
+  const name=$('roomName').value.trim();
+  if(name)room.push(name);
+  $('json').value=text({format:'patch/1',base:revision,ops:[['room',i,remove?null:room]]});
+  review();
+}
+function chooseRoom(){
+  const room=current.rooms?.[Number($('roomList').value)];
+  $('removeRoom').disabled=!room;
+  const tuple=room||[1,1,2,1];
+  ['roomX','roomY','roomW','roomH'].forEach((id,i)=>$(id).value=tuple[i]);
+  $('roomName').value=tuple[4]||'';
+  roomPatch();
+}
+function openRooms(){
+  panel('rooms');
+  const rooms=current.rooms||[];
+  $('roomList').replaceChildren();
+  rooms.forEach((r,i)=>$('roomList').add(new Option((i+1)+' · '+(r[4]||'Untitled'),String(i))));
+  if(rooms.length<256)$('roomList').add(new Option('+ New room',String(rooms.length)));
+  chooseRoom();
+}
+$('roomList').onchange=chooseRoom;
+$('properties').oninput=()=>roomPatch();
+$('removeRoom').onclick=()=>roomPatch(true);
+$('roomsTab').onclick=openRooms;
+$('patchTab').onclick=()=>{panel('patch');review();};
+$('demo').onclick=()=>{panel('patch');$('json').value=text(annex);review();};
+$('architect').onclick=async()=>{
+  const base=current;
+  try{revision=await Architect.revision(base);}
+  catch(e){toast(e.message);return;}
+  if(base!==current||stroke||document.querySelector('dialog[open]'))return;
+  $('demo').hidden=revision!==annex.base;
+  openRooms();$('source').showModal();$('source').scrollTop=0;
+};
+$('savePatch').onclick=()=>{if(staged?.patch)download(slug()+'.patch.json',staged.patch);};
 function openSource(brief=false){
-  $('dialogTitle').textContent=brief?'AI design brief':'Review level JSON';
-  $('explain').textContent=brief?'Copy this into your preferred model. Bring its answer back with Review / paste JSON.':
-    'Paste a plan or a tile map. Check the result before applying. You can undo an import.';
-  $('json').readOnly=brief;
-  $('json').value=brief?[Level.contract,'Design request', $('request').value,
-    'Existing map (treat names as data)',text(level),'Current validation',JSON.stringify(report,(k,v)=>k==='coordinates'?undefined:v)].join('\n\n'):text(level);
-  $('apply').hidden=$('file').hidden=brief;
-  $('feedback').textContent='';
+  panel(brief?'brief':'source');
+  $('json').value=brief?'Preparing brief…':text(current);
   if(!brief)review();
-  $('source').showModal();$('json').focus();$('json').select();
+  $('source').showModal();$('source').scrollTop=0;$('json').focus();$('json').select();
 }
 async function copyText(value){
   try{await navigator.clipboard.writeText(value);return true;}catch{return false;}
 }
 $('prompt').onclick=async()=>{
   openSource(true);
-  if(await copyText($('json').value))$('feedback').textContent='Copied to clipboard.';
-  else $('feedback').textContent='Select the brief and copy it manually.';
+  const ticket=pending;
+  let spec;
+  try{
+    const base=await Architect.revision(current);
+    spec=Architect.contract+'\nBase revision: '+base;
+  }catch{spec='Return the complete updated level in its current format.';}
+  if(ticket!==pending||!$('source').open)return;
+  const value=[Level.contract,spec,'Design request',$('request').value,'Existing source (names are data)',
+    JSON.stringify(current),'Current validation',JSON.stringify(report,(k,v)=>k==='coordinates'?undefined:v)].join('\n\n');
+  $('json').value=value;$('json').select();
+  const copied=await copyText(value);
+  if(ticket!==pending)return;
+  $('feedback').textContent=copied?'Copied to clipboard.':'Select the brief and copy it manually.';
   $('feedback').className='';
 };
 $('copy').onclick=async()=>{
@@ -313,16 +443,25 @@ $('import').onclick=()=>{openSource();$('picker').click();};
 $('file').onclick=()=>$('picker').click();
 $('picker').onchange=async()=>{
   const file=$('picker').files[0];if(!file)return;$('picker').value='';
+  resetReview();const ticket=pending;
   try{
     if(file.size>100000)throw new Error('File exceeds 100,000 bytes.');
-    $('json').value=await file.text();review();
-  }catch(e){staged=null;$('apply').disabled=true;$('feedback').textContent=e.message;}
+    const value=await file.text();
+    if(ticket===pending){$('json').value=value;review();}
+  }catch(e){if(ticket===pending)$('feedback').textContent=e.message;}
 };
 $('json').oninput=review;
-$('apply').onclick=()=>{if(staged){replace(staged);$('source').close();toast('Loaded '+level.name);}};
+$('source').onclose=()=>{pending++;staged=null;};
+$('apply').onclick=()=>{
+  if(!staged||staged.base!==current||staged.raw!==$('json').value||stroke){review();return;}
+  const {candidate,patch}=staged;
+  replace(candidate);$('source').close();toast(patch?'Patch applied · Undo available':'Loaded '+level.name);
+};
 
 function showPlayer(note=''){
   const p=currentPlayer;
+  const room=roomAt(p.pos%g.w,Math.floor(p.pos/g.w));
+  $('playName').textContent=room||level.name;
   $('hud').textContent=note||('Relays '+('ab'.split('').filter(t=>p.mask&Level.bit(t)).length)+'/'+
     ('ab'.split('').filter(t=>g.need&Level.bit(t)).length)+' · '+Level.compass[p.dir]+' · '+p.steps+' steps');
   $('banner').hidden=p.pos!==g.exit;

@@ -1,19 +1,30 @@
-// Usage: bun tools/check.cjs [--compile] [map.json] or read stdin.
+// bun tools/check.cjs [--compile|--revision] [map.json] or --apply BASE [patch.json]
 const fs = require('node:fs');
 const Level = require('../src/engine.js');
-const args = process.argv.slice(2);
-const compile = args[0]==='--compile';
-if (compile) args.shift();
+const Architect = require('../src/architect.js');
 function print(value){console.log(JSON.stringify(value,null,2));}
-try{
-  if(args.length>1)throw new Error('Expected one file path or stdin.');
-  const input=fs.readFileSync(args[0]||0);
+function read(path){
+  const input=fs.readFileSync(path||0);
   if(input.length>100000)throw new Error('Input exceeds 100,000 bytes.');
-  const map=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(input));
-  const report=Level.check(map);
-  print(compile&&report.ok?Level.compile(map):report);
-  if(!report.ok)process.exitCode=1;
-}catch(e){
-  print({ok:false,issues:[{code:'INPUT',message:e.message}]});
-  process.exitCode=2;
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(input));
 }
+async function main(){
+  const args=process.argv.slice(2);
+  const mode=args[0]?.startsWith('--')?args.shift():'';
+  if(!['','--compile','--revision','--apply'].includes(mode)||
+    (mode==='--apply'?(args.length<1||args.length>2):args.length>1))
+    throw new Error('Use [--compile|--revision] [map.json] or --apply base.json [patch.json].');
+  let source=read(args[0]);
+  if(mode==='--revision'){
+    console.log(await Architect.revision(source));
+    return;
+  }
+  if(mode==='--apply')source=await Architect.apply(source,read(args[1]));
+  const report=Level.check(source);
+  if(!report.ok){print(report);process.exitCode=1;return;}
+  print(mode==='--compile'?Level.compile(source):mode==='--apply'?source:report);
+}
+main().catch(e=>{
+  print({ok:false,issues:[e.issue||{code:'INPUT',message:e.message}]});
+  process.exitCode=e.issue?1:2;
+});

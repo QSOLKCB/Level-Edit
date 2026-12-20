@@ -95,3 +95,32 @@ dialog::backdrop{background:#04090fc9}
 #normal{font-size:12px;width:100%;padding:6px 0}
 @media(min-width:1100px){main{grid-template-columns:minmax(0,1fr) 324px}section{padding:17px 21px}}
 @media(max-width:760px){#checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:0 10px}}
+
+/* The Architect */
+[hidden]{display:none!important}
+#plan{color:var(--cool);margin-right:17px}
+#source{max-height:94dvh;overflow:auto}
+#source.review{max-width:min(95vw,1080px)}
+.review #json{height:clamp(95px,17vh,210px)}
+#source .actions{flex-wrap:wrap}
+.tabs{margin-bottom:14px}
+#properties{display:grid;grid-template-columns:1.15fr 1.1fr repeat(4,72px) auto;gap:10px;align-items:end;margin-bottom:14px}
+#properties label{display:grid;gap:6px;min-width:0;font:12px var(--mono);color:var(--muted)}
+#properties input,#properties select{font:14px system-ui;color:var(--text);background:#0c141c;border:1px solid #405161;border-radius:6px;padding:8px;width:100%;min-width:0;height:39px}
+#removeRoom{color:#ffae99}
+#panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{margin:0;border:1px solid #324556;border-radius:8px;overflow:hidden;background:radial-gradient(ellipse,#20303d,#0b131c)}
+figcaption{display:flex;justify-content:space-between;background:#1c2a37;padding:10px 14px;gap:8px;align-items:center}
+figcaption b{font-size:14px}figcaption span{font:12px var(--mono);color:var(--muted)}
+figure+figure{border-color:#367769}figure+figure figcaption{background:#193735;color:var(--cool)}
+figure canvas{width:100%;display:block}
+#legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:10px 0}
+#legend span:before{content:"";display:inline-block;border:2px solid var(--a);width:8px;height:8px;margin-right:6px;vertical-align:-1px}
+#legend span:nth-child(2):before{border-color:#83c9ff;border-style:dashed}
+#legend span:last-child:before{border-color:var(--cool);height:0;width:12px;vertical-align:3px}
+#detail{border-top:1px solid var(--line);padding:9px 0;font-size:13px}
+#changeList{padding:6px 12px;max-height:130px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 var(--mono);color:var(--muted)}
+summary{cursor:pointer}
+#source.review .actions{position:sticky;bottom:-20px;background:#141e29;padding:10px 0}
+@media(max-width:900px){#properties{grid-template-columns:repeat(4,1fr)}#properties label:nth-child(-n+2){grid-column:span 2}#removeRoom{grid-column:span 2}}
+@media(max-width:760px){#architect,#route{padding:7px;font-size:11px}#undo,#redo{padding:3px 6px}.mapbar{gap:5px}#name{flex:1;width:0}#panes{grid-template-columns:1fr}#legend{gap:7px;font-size:10px}#source.review .actions{bottom:-12px}.actions button{padding:8px}#plan{display:block}.tabs{gap:5px}.tabs button{padding:7px}}
