@@ -47,6 +47,13 @@ with sync_playwright() as p:
         with page.expect_download() as event:
             page.click('#savePatch')
         assert json.loads(event.value.path().read_text())==json.loads(patch)
+        invalid=json.loads(patch)
+        invalid['ops']=[['tile',14,16,'#']]
+        page.fill('#json',json.dumps(invalid))
+        page.wait_for_function("document.querySelector('#feedback').textContent.includes('Resolve the failed checks')")
+        assert page.is_disabled('#apply')
+        page.fill('#json',patch)
+        page.wait_for_selector('#apply:enabled')
         page.click('#apply')
         assert '72' in page.inner_text('#metrics')
         page.click('#edit')
@@ -92,6 +99,12 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#status').innerText.includes('passed')")
         assert page.is_hidden('#trace')
         assert '20' in page.inner_text('#metrics')
+        with page.expect_download() as event:
+            page.click('#plan')
+        painted=json.loads(event.value.path().read_text())
+        assert painted['rooms'][2][4]=='Valve house'
+        assert [9,5,'#'] in painted['marks']
+        assert painted['links']==json.loads((root/'examples/bypass.plan.json').read_text())['links']
         page.fill('#minimum','21')
         page.press('#minimum','Enter')
         assert 'Rule failed' in page.inner_text('#status')
@@ -205,6 +218,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':390,'height':844})
         page.wait_for_function("document.documentElement.scrollWidth<=390")
         page.wait_for_selector('#toast',state='hidden')
+        assert page.evaluate("document.querySelector('#name').scrollWidth<=document.querySelector('#name').clientWidth")
         capture('mobile')
         page.click('#architect')
         page.click('#demo')

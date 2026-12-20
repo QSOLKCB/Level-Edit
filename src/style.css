@@ -101,7 +101,7 @@ dialog::backdrop{background:#04090fc9}
 #plan{color:var(--cool);margin-right:17px}
 #source{max-height:94dvh;overflow:auto}
 #source.review{max-width:min(95vw,1080px)}
-.review #json{height:clamp(95px,17vh,210px)}
+.review #json{height:clamp(90px,13vh,180px)}
 #source .actions{flex-wrap:wrap}
 .tabs{margin-bottom:14px}
 #properties{display:grid;grid-template-columns:1.15fr 1.1fr repeat(4,72px) auto;gap:10px;align-items:end;margin-bottom:14px}
@@ -121,6 +121,27 @@ figure canvas{width:100%;display:block}
 #detail{border-top:1px solid var(--line);padding:9px 0;font-size:13px}
 #changeList{padding:6px 12px;max-height:130px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 var(--mono);color:var(--muted)}
 summary{cursor:pointer}
-#source.review .actions{position:sticky;bottom:-20px;background:#141e29;padding:10px 0}
+#source.review .actions{padding:4px 0}
+#source.review #feedback{padding:8px 0}
+#playName{overflow-wrap:anywhere}
+#pos{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44%}
+#brush,#hint{flex-shrink:0}
+@media(max-height:840px) and (min-width:761px){
+  #source.review:not(:has(#properties:not([hidden]))) #panes{max-width:88vh;margin:auto}
+  #source.review{padding:14px}
+}
+@media(max-width:540px){
+  .workspace{grid-template-rows:86px auto 32px}
+  .mapbar{display:grid;grid-template-columns:1fr auto auto auto;gap:0 6px;padding:3px 10px 7px}
+  .mapbar #name{grid-column:1/4;width:100%}
+  .mapbar #dimensions{display:block;text-align:center}
+  .mapbar .spacer{display:none}
+  .mapbar #architect,.mapbar #route{font-size:12px}
+  #source .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #source .actions .spacer{display:none}
+  #source .actions .primary{grid-column:-2/-1}
+  #legend{justify-content:space-between}
+  #pos{max-width:70%}
+}
 @media(max-width:900px){#properties{grid-template-columns:repeat(4,1fr)}#properties label:nth-child(-n+2){grid-column:span 2}#removeRoom{grid-column:span 2}}
-@media(max-width:760px){#architect,#route{padding:7px;font-size:11px}#undo,#redo{padding:3px 6px}.mapbar{gap:5px}#name{flex:1;width:0}#panes{grid-template-columns:1fr}#legend{gap:7px;font-size:10px}#source.review .actions{bottom:-12px}.actions button{padding:8px}#plan{display:block}.tabs{gap:5px}.tabs button{padding:7px}}
+@media(max-width:760px){#architect,#route{padding:7px;font-size:11px}#undo,#redo{padding:3px 6px}.mapbar{gap:5px}#name{flex:1;width:0}#panes{grid-template-columns:1fr}#legend{gap:7px;font-size:10px}.actions button{padding:8px}#plan{display:block}.tabs{gap:5px}.tabs button{padding:7px}}

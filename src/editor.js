@@ -178,7 +178,7 @@ function travel(from,to){
 $('undo').onclick=()=>travel(undo,redo);$('redo').onclick=()=>travel(redo,undo);
 $('route').onclick=()=>{route=witness?true:!route;refresh();};
 $('name').onchange=()=>{
-  const name=$('name').value.trim()||level.name;
+  const name=$('name').value.trim().replace(/[\x00-\x1f]/g,'').trim()||level.name;
   $('name').value=name;replace({...current,name});
 };
 $('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
@@ -304,7 +304,8 @@ function showComparison(candidate,next,diagnostics,selected){
   compareMap('before',level,report,changes,1,selected);
   compareMap('after',next,diagnostics,changes,2,selected);
   const {cells,rooms,changed}=changes;
-  $('summary').textContent=cells.length+' tile changes · '+rooms.length+' room changes'+
+  const count=(n,what)=>n+' '+what+' change'+(n===1?'':'s');
+  $('summary').textContent=count(cells.length,'tile')+' · '+count(rooms.length,'room')+
     (changed.length?' · '+changed.join(', '):'');
   const describeRoom=r=>r?(r[4]||'Untitled')+' ('+r.slice(0,4).join(', ')+')':'—';
   $('changeList').textContent=[
@@ -343,6 +344,7 @@ async function review(){
     $('feedback').className=diagnostics.ok?'good':'bad';
     $('feedback').textContent=[next.name+' · '+diagnostics.width+' × '+diagnostics.height+' · '+
       (diagnostics.route?diagnostics.steps+' steps':'Unsolved draft'),...notes].join('\n');
+    if(patch&&!diagnostics.ok)$('feedback').textContent+='\nResolve the failed checks before applying this patch.';
     $('apply').textContent=patch?'Apply patch':diagnostics.ok?'Apply map':'Apply draft';
     $('savePatch').hidden=!patch;
     if(same||(patch&&!diagnostics.ok))return;
@@ -368,12 +370,16 @@ function panel(next){
     mode==='patch'?'Review an edit against this exact source. The patch must pass all route and survey checks.':
     'Paste a plan, tile map or patch. You can undo the whole import in one step.';
 }
+function patchText(patch){
+  return '{\n  "format": "patch/1",\n  "base": '+JSON.stringify(patch.base)+',\n  "ops": [\n    '+
+    patch.ops.map(op=>JSON.stringify(op)).join(',\n    ')+'\n  ]\n}';
+}
 function roomPatch(remove=false){
   const i=Number($('roomList').value);
   const room=['roomX','roomY','roomW','roomH'].map(id=>$(id).valueAsNumber);
   const name=$('roomName').value.trim();
   if(name)room.push(name);
-  $('json').value=text({format:'patch/1',base:revision,ops:[['room',i,remove?null:room]]});
+  $('json').value=patchText({base:revision,ops:[['room',i,remove?null:room]]});
   review();
 }
 function chooseRoom(){
@@ -397,7 +403,7 @@ $('properties').oninput=()=>roomPatch();
 $('removeRoom').onclick=()=>roomPatch(true);
 $('roomsTab').onclick=openRooms;
 $('patchTab').onclick=()=>{panel('patch');review();};
-$('demo').onclick=()=>{panel('patch');$('json').value=text(annex);review();};
+$('demo').onclick=()=>{panel('patch');$('json').value=patchText(annex);review();};
 $('architect').onclick=async()=>{
   const base=current;
   try{revision=await Architect.revision(base);}
