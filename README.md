@@ -16,7 +16,7 @@ Open **Debrief · AI replays** on Cinder Exchange to inspect a fight immediately
 
 ### Try the turn-six dodge
 
-On Cinder Exchange, open **Combat Lab · Fight**, then **Open run** and choose [cinder.combat.json](examples/cinder.combat.json). Open **Debrief** and press **Next hit**. At turn 6, a reload costs 44 HP from heavy #3. Step back to turn 5, choose **Play from here** and press **D**. The eastward move avoids the hit. Compare 100 HP with the original 56 HP, then restore the original to see its completed run.
+On Cinder Exchange, open **Combat Lab · Fight**, then **Open run** and choose [cinder.combat.json](examples/cinder.combat.json). Open **Debrief** and press **Next hit**. At turn 6, a Swift shot deals 24 damage to heavy #3, which hits back for 44 HP. Step back to turn 5, choose **Play from here** and press **D**. The eastward move avoids the hit. Compare 100 HP with the original 56 HP, then restore the original to see its completed run.
 
 You can reproduce the review and save the same five-turn prefix from the CLI.
 
