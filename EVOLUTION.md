@@ -6,8 +6,9 @@ Compare alternative encounters for the same floor plan. Starting from a Director
 
 1. Select **Evolution · Compare layouts** or **Evolve** inside Director to include unsaved patrol edits. The first run starts automatically.
 2. Compare the draft and the shortlist. A diamond marks a layout on the held-out Pareto frontier. Select a row and then a route to inspect its patrols. Numbers identify drones at their initial path positions, including dormant drones. Amber marks edited units.
-3. Download the full report or the selected Director layout. **Stage in Director** copies a candidate to the draft as one undoable edit. Review it before applying it to the lab. Closing the comparison or cancelling the search leaves the draft alone.
-4. Adjust the target clear percentage, desired share of stationary turns, first seed or generation budget. Select **Evolve** to rerun. Change the seed for a fresh experiment after making choices based on the results.
+3. Pick a route and a replay seed. By default the first agent whose outcome changed is selected, or the first seed if all results agree. **Draft run** and **Trial run** save the paired fights. Use **Combat Lab → Open run** on the same map to inspect either recording in Debrief.
+4. Download the full report or the selected Director layout. **Stage in Director** copies a candidate to the draft as one undoable edit. Review it before applying it to the lab. Closing the comparison or cancelling the search leaves the draft alone.
+5. Adjust the target clear percentage, desired share of stationary turns, first seed or generation budget. Select **Evolve** to rerun. Change the seed for a fresh experiment after making choices based on the results.
 
 The default Cinder run tests 25 layouts over four routes and executes 1,176 fights. Validation uses seeds 10042–10065. Each entry in the final column shows clears out of 24, in the order shortest, reverse relays, low exposure and outer route.
 

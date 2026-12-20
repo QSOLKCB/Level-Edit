@@ -498,6 +498,8 @@ summary{cursor:pointer}
 #evRoutes button{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:12px;padding:8px}
 #evRoutes span{font:12px var(--mono)}
 #evolution .dbar{margin:0}
+#evolution #evReplay{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+#evAgent{max-width:100%}
 @media(max-width:900px){
   #evGrid{grid-template-columns:100%}
   #evControls{grid-template-columns:repeat(3,minmax(0,1fr))}

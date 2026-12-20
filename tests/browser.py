@@ -615,6 +615,17 @@ with sync_playwright() as p:
         assert 'Outer route' in page.inner_text('#evRoute')
         chosen=next(r['layout'] for r in report['finalists'] if r['id']==20)
         assert download('#evSave')==chosen
+        assert page.locator('#evAgent option').count()==24
+        seed=int(page.input_value('#evAgent'))
+        pos=seed-report['validation']['first']
+        trial=next(r for r in report['finalists'] if r['id']==20)
+        for row,button in [(report['finalists'][0],'#evBefore'),(trial,'#evAfter')]:
+            fight=download(button)
+            assert fight['layout']==row['layout']
+            request=dict(api='1.0.0',op='combat',map=original,combat=fight)
+            command=[*cli[:2],'request','-','--raw']
+            replay=json.loads(subprocess.check_output(command,input=json.dumps(request).encode()))
+            assert replay['player']['status']==row['validation']['rows'][-1]['outcomes'][pos]
         capture(tag+'-evolution')
         page.set_viewport_size({'width':390,'height':844})
         assert page.eval_on_selector('#evolution','d=>d.scrollWidth<=d.clientWidth')
@@ -779,8 +790,10 @@ with sync_playwright() as p:
             kit=Path(folder)
             for name in ('tools','src','examples','cli','schemas','sdk'):
                 shutil.copytree(root/name,kit/name)
-            for name in ('index.html','LICENSE','README.md','AGENTS.md','ROADMAP.md','API.md','SDK.md','FACTORY.md','level-edit'):
+            for name in ('index.html','LICENSE','level-edit'):
                 shutil.copy(root/name,kit/name)
+            for guide in root.glob('*.md'):
+                shutil.copy(guide,kit/guide.name)
             stub=kit/'target.html'
             stub.write_text('<title>Offline destination</title>')
             subprocess.run([sys.executable,kit/'tools/pack.py','--relay',stub],check=True)

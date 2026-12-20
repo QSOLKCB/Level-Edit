@@ -33,6 +33,14 @@ const EvolutionUI=(()=>{
       [...routes.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
       el('Route').textContent=paths[i].label+' · '+paths[i].route.length+' steps';
       draw(kit.g,paths[i].route,item);
+      const a=before[i].outcomes,b=item.validation.rows[i].outcomes;
+      const agent=el('Agent');
+      agent.replaceChildren(...a.map((outcome,j)=>{
+        const seed=(validation.first+j)>>>0;
+        return new Option(seed+' · '+outcome+' → '+b[j],String(seed));
+      }));
+      agent.selectedIndex=Math.max(0,a.findIndex((outcome,j)=>outcome!==b[j]));
+      el('After').disabled=!item.id;
     }
     function select(row,button){
       item=row;
@@ -61,7 +69,7 @@ const EvolutionUI=(()=>{
       label.dataset.front=row.frontier;b.append(label);
       for(const k of ['difficultyGap','paceGap','diversity']){
         const cell=document.createElement('span');
-        cell.textContent=pct(row.validation[k]);
+        cell.textContent=k==='diversity'?pct(row.validation[k]):(row.validation[k]/100).toFixed(1)+' pp';
         cell.style.setProperty('--score',row.validation[k]/100+'%');
         b.append(cell);
       }
@@ -70,6 +78,13 @@ const EvolutionUI=(()=>{
     el('Status').textContent=evaluated+' layouts · '+simulations+' simulations · '+validation.count+
       ' held-out seeds per route · Clears show draft → selection';
     el('Output').hidden=false;
+    function recording(row){
+      const context={...kit,route:paths[route].route},seed=+el('Agent').value;
+      const fight=Combat.simulate(context,row.layout,report.settings,seed);
+      download(name+'-'+row.id+'-route'+route+'-'+seed+'.combat.json',fight.save());
+    }
+    el('Before').onclick=()=>recording(finalists[0]);
+    el('After').onclick=()=>recording(item);
     el('Report').onclick=()=>download(name+'.evolution.json',report,true);
     el('Save').onclick=()=>download(name+'-'+item.id+'.director.json',item.layout);
     el('Stage').onclick=()=>{
