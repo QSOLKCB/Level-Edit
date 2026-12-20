@@ -51,12 +51,27 @@ function layout(kit,units,zones=[]){return {format:'le-director/1',base:kit.base
   const cover=await plan(['#########','#S.....E#','#.#######','#########']);
   const guard=C.start(cover,layout(cover,[sentry]));
   guard.step('.');guard.step('S');assert.equal(guard.p.hp,100);assert.throws(()=>guard.step('t0'));
+  // Exercise an empty magazine, failed shots, replenishment and retreat.
+  const ammo=C.start(cover,layout(cover,[{kind:'heavy',path:[[6,1]]}]),{power:50,armour:200});
+  for(let i=0;i<6;i++)ammo.step('s0');
+  assert.equal(ammo.p.ammo[0].mag,0);
+  assert.throws(()=>ammo.step('s0'),/Empty/);
+  assert.equal(ammo.p.turn,6);ammo.step('r');
+  assert.deepEqual(ammo.p.ammo[0],{mag:6,reserve:6});
+  const patrol=C.start(cover,layout(cover,[{kind:'runner',path:[[6,1],[5,1]]}]));
+  patrol.step('.');assert.deepEqual(patrol.bots[0].at,[5,1]);
+  patrol.step('.');assert.deepEqual(patrol.bots[0].at,[4,1]);
+  patrol.step('S');assert.deepEqual(patrol.bots[0].at,[4,1]);
   const empty=C.start(hall,layout(hall,[]));
   for(let i=0;i<8192;i++)empty.step('.');
   assert.equal(empty.p.status,'limit');assert.throws(()=>empty.step('.'));
   const report=C.balance(k,l);
-  assert.equal(report.before.wins,10);assert.equal(report.after.wins,12);assert.ok(report.improved);
+  assert.equal(report.before.wins,10);assert.equal(report.after.wins,15);assert.ok(report.improved);
   assert.deepEqual(C.balance(k,l),report);
+  assert.equal(report.trials,1488);assert.equal(report.search.length,60);
+  assert.deepEqual(report.after.settings,{power:90,armour:80});
+  assert.equal(C.balance(k,l,C.defaults,90).after.wins,23);
+  assert.ok(!C.balance(k,l,C.defaults,35).improved);
   assert.equal(C.balance(hall,empty.layout).improved,false);
   assert.throws(()=>C.balance(k,l,C.defaults,90.5));
   for(let seed=0;seed<1000;seed++){

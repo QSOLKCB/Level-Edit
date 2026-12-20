@@ -155,11 +155,13 @@ const Combat=(()=>{
     }
     return battle;
   }
-  function balance(kit,layout,settings=defaults,goal=65){
+  // Yield between batches so the browser can keep playing or cancel a search.
+  function* search(kit,layout,settings=defaults,goal=65){
     check([35,65,90].includes(goal),'Choose 35, 65 or 90 percent.');
-    function trial(config,first,count){
+    function* trial(config,first,count=24){
       let wins=0,hp=0,spent=0,timeouts=0;
       for(let i=first;i<first+count;i++){
+        if((i-first)%4===0)yield;
         const {p}=simulate(kit,layout,config,i);
         if(p.status==='won')wins++;
         if(p.status==='limit')timeouts++;
@@ -168,17 +170,23 @@ const Combat=(()=>{
       return {settings:config,count,wins,timeouts,rate:Math.round(100*wins/count),hp:Math.round(hp/count),shots:Math.round(spent/count)};
     }
     // Minimise absolute clear-rate error. Prefer the smallest intervention on ties.
-    const diff=r=>Math.abs(goal-r.rate);
+    const diff=r=>Math.abs(goal*r.count-100*r.wins);
     const cost=r=>Math.abs(settings.power-r.settings.power)+Math.abs(settings.armour-r.settings.armour);
-    const pool=[trial(settings,1,12)];
-    for(const power of [60,100,140,180,200])for(const armour of [70,100,135,170,200]){
-      if(power!==settings.power||armour!==settings.armour)pool.push(trial({power,armour},1,12));
+    const pool=[yield* trial(settings,1)];
+    for(const power of [50,60,70,80,90,100,120,150,175,200])for(const armour of [60,80,100,120,150,200]){
+      if(power!==settings.power||armour!==settings.armour)pool.push(yield* trial({power,armour},1));
     }
     pool.sort((a,b)=>diff(a)-diff(b)||cost(a)-cost(b));
-    const before=trial(settings,101,24),after=trial(pool[0].settings,101,24);
-    return {format:'le-balance/1',layout,goal,trials:pool.length*12+48,before,after,
+    const before=yield* trial(settings,101),after=yield* trial(pool[0].settings,101);
+    return {format:'le-balance/1',layout,goal,trials:pool.length*24+48,before,after,
       improved:!before.timeouts&&!after.timeouts&&diff(after)<diff(before),search:pool};
   }
-  return {start,replay,simulate,balance,weapons,types,defaults,fire,reload};
+  function balance(...args){
+    const work=search(...args);
+    let batch;
+    do{batch=work.next();}while(!batch.done);
+    return batch.value;
+  }
+  return {start,replay,simulate,balance,search,weapons,types,defaults,fire,reload};
 })();
 if(typeof module!=='undefined')module.exports=Combat;

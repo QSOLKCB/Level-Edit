@@ -51,8 +51,12 @@ with sync_playwright() as p:
         assert 'TURN 4' in page.inner_text('#round') and 'hit in 1' in page.inner_text('#contacts')
         page.click('#tune')
         page.wait_for_selector('#acceptTune')
-        assert '10 → 12' in page.inner_text('#analysis')
+        assert '10 → 15' in page.inner_text('#analysis')
         capture('combat')
+        with page.expect_download() as balance:
+            page.click('#saveTune')
+        report=json.loads(Path(balance.value.path()).read_text())
+        assert report['trials']==1488 and report['after']['settings']=={'power':90,'armour':80}
         page.keyboard.press('2')
         page.click('#battle')
         assert '1 DOWN' in page.inner_text('#round') and '3 / 4' in page.inner_text('#rounds')
@@ -63,7 +67,7 @@ with sync_playwright() as p:
         run=json.loads(Path(event.value.path()).read_text())
         assert run['actions']=='NNNNt3q'
         page.click('#acceptTune')
-        assert '70%' in page.inner_text('#currentTune') and 'TURN 0' in page.inner_text('#round')
+        assert '80%' in page.inner_text('#currentTune') and 'TURN 0' in page.inner_text('#round')
         page.set_input_files('#labFile',event.value.path())
         page.wait_for_function("document.querySelector('#life').innerText==='56 HP'")
         page.set_input_files('#labFile',root/'examples/cinder.plan.json')
@@ -85,6 +89,7 @@ with sync_playwright() as p:
             page.click('#commands [data-lab=w]')
         page.click('#commands [data-lab=f]')
         assert page.eval_on_selector('#lab','d=>d.scrollWidth<=d.clientWidth')
+        assert 'hit in 1' in page.text_content('#incoming')
         capture('mobile-combat')
         page.click('#labClose')
         page.set_viewport_size({'width':1440,'height':900})

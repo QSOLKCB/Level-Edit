@@ -251,6 +251,7 @@ summary{cursor:pointer}
 #weapon,#mission,#result,#arena:after{position:absolute;pointer-events:none}
 #weapon{inset:0}
 #mission{top:4%;left:2%;color:#fff;padding:6px 10px;background:#07111add;border-left:3px solid var(--a);font-size:clamp(9px,1.1vw,14px)}
+#incoming{position:absolute;z-index:1;bottom:4%;left:2%;background:#2a1119ed;color:#ffd8d0;pointer-events:none;padding:5px 9px;border-left:3px solid #ff7764;font:700 clamp(10px,1.1vw,14px) var(--mono);text-transform:uppercase}
 #result:not([hidden]){inset:0;display:grid;place-items:center;background:#07111a99;font-weight:850;letter-spacing:2px;font-size:clamp(18px,3vw,36px)}
 #arena:after{content:"";inset:0;box-shadow:inset 0 -28px 65px #03111d66}
 #vitals{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;background:#07111a;border-top:1px solid #57727d;gap:8px}

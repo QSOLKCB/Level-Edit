@@ -3,7 +3,7 @@ const Lab=(()=>{
   const el=id=>document.getElementById(id),dialog=el('lab'),canvas=el('battle');
   const C=Combat,compass=Level.compass,tints={runner:'#88e8ff',sentry:'#ffdeb0',heavy:'#ff96ce'};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let kit,game,source,slot,dir,lock,report,download,name,timer,epoch=0;
+  let kit,game,source,slot,dir,lock,report,download,name,timer,epoch=0,searchId=0;
   function message(text,error=false){
     el('labFeedback').textContent=text;el('labFeedback').className=error?'bad':'good';
   }
@@ -62,6 +62,9 @@ const Lab=(()=>{
       list.append(button);
     }
     if(!targets.length)list.textContent='No clear targets · '+(layout.units.length-p.kills)+' remaining';
+    const threat=targets.filter(u=>u.charge).sort((a,b)=>a.charge-b.charge)[0];
+    el('incoming').hidden=!live||!threat;
+    if(threat)el('incoming').textContent=threat.kind+' · hit in '+threat.charge+(alerts.length>1?'  +'+(alerts.length-1):'');
     el('danger').textContent=alerts[0]||'◆ marks your target in any direction. Lock to face it. Movement follows the compass heading.';
     el('danger').className=alerts.length?'bad':'';
     el('currentTune').textContent='Power '+settings.power+'% · Armour '+settings.armour+'%';
@@ -150,16 +153,29 @@ const Lab=(()=>{
     }catch(error){if(id===epoch)message(error.message,true);}
   };
   function clearReport(){
-    report=null;el('acceptTune').hidden=el('saveTune').hidden=true;
+    searchId++;report=null;el('acceptTune').hidden=el('saveTune').hidden=true;
     el('analysis').textContent='Compare three local AI play styles on the shortest route. The target is a simulated clear rate.';
   }
   el('goal').onchange=clearReport;
   el('tune').onclick=()=>{
-    stop();const id=epoch,goal=el('goal').value;
-    clearReport();el('analysis').textContent='Running simulations…';
-    setTimeout(()=>{
-      if(id!==epoch||!dialog.open||goal!==el('goal').value)return;
-      report=C.balance(kit,game.layout,game.settings,+el('goal').value);
+    stop();clearReport();
+    const id=searchId,work=C.search(kit,game.layout,game.settings,+el('goal').value);
+    let runs=0;
+    function advance(){
+      if(id!==searchId||!dialog.open)return;
+      const until=performance.now()+12;
+      let batch;
+      do{
+        batch=work.next();
+        if(batch.done)break;
+        runs+=4;
+      }while(performance.now()<until);
+      if(!batch.done){
+        el('analysis').textContent='Simulating · '+runs+' runs';
+        requestAnimationFrame(advance);
+        return;
+      }
+      report=batch.value;
       const {before,after,trials,improved}=report,{power,armour}=after.settings;
       const title=document.createElement('strong');
       title.textContent=before.rate+'% → '+after.rate+'% cleared';
@@ -167,7 +183,8 @@ const Lab=(()=>{
         before.wins+' → '+after.wins+' of 24 paired tests · '+before.hp+' → '+after.hp+' avg HP',
         document.createElement('br'),trials+' simulations · '+(improved?'Try power '+power+'% and armour '+armour+'%.':'No verified improvement. Keep current values.'));
       el('acceptTune').hidden=!improved;el('saveTune').hidden=false;
-    },20);
+    }
+    advance();
   };
   el('saveTune').onclick=()=>download(name+'.balance.json',report);
   function tune(settings){clearReport();reset(C.start(kit,game.layout,settings));}
