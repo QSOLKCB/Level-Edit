@@ -1,0 +1,49 @@
+name: Verify current Pages entry
+on:
+  push:
+    branches: [le-002/the-surveyor]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      publish: ${{ steps.status.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - id: status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api repos/QSOLKCB/Level-Edit/pages --jq .build_type)
+          echo "Publication source $mode"
+          if curl -fsSL https://qsolkcb.github.io/Level-Edit/ -o /tmp/live && grep -q 'Level Edit' /tmp/live; then
+            echo "Editor already published"
+          elif [ "$mode" = workflow ]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.status.outputs.publish == 'true'
+        run: |
+          node tests/engine.cjs
+          python3 tools/build.py
+          mkdir site
+          cp build/Level-Edit.html site/index.html
+      - if: steps.status.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  publish:
+    needs: check
+    if: needs.check.outputs.publish == 'true'
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/deploy-pages@v4
+      - run: curl -fsSL --retry 5 --retry-all-errors https://qsolkcb.github.io/Level-Edit/ | grep -F 'Level Edit'
