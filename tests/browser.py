@@ -595,14 +595,46 @@ with sync_playwright() as p:
         assert '6 steps' in page.inner_text('#banner')
         page.click('#back')
 
+    def interface():
+        page.click('#openApi')
+        assert page.input_value('#apiExample')=='inspect'
+        def download(button):
+            with page.expect_download() as f:
+                page.click(button)
+            return f.value.path().read_bytes()
+        payload=download('#apiSave')
+        assert json.loads(payload)['map']==json.loads((root/'examples/cinder.plan.json').read_text())
+        page.click('#apiRun')
+        page.wait_for_selector('#apiResult:enabled')
+        reply=json.loads(download('#apiResult'))
+        assert reply['result']['steps']==76
+        assert reply==json.loads(subprocess.check_output([shutil.which('bun') or 'node',root/'cli/level-edit.cjs','request'],input=payload))
+        assert json.loads(page.input_value('#apiOutput'))==reply
+        capture('interface')
+        page.fill('#apiInput','{')
+        assert page.is_disabled('#apiResult')
+        page.click('#apiRun')
+        assert 'valid JSON' in page.inner_text('#apiState')
+        page.select_option('#apiExample','simulate')
+        page.click('#apiRun')
+        page.wait_for_selector('#apiResult:enabled')
+        assert json.loads(page.input_value('#apiOutput'))['result']['agents']==24
+        page.set_viewport_size({'width':390,'height':844})
+        assert page.eval_on_selector('#apiPanel','d=>d.scrollWidth<=d.clientWidth')
+        capture('mobile-interface')
+        page.set_viewport_size({'width':1440,'height':900})
+        page.keyboard.press('Escape')
+        page.wait_for_selector('#apiPanel',state='hidden')
+        assert json.loads(download('#plan'))==json.loads(payload)['map']
+
     def paired_launch():
         # Test the actual offline link in an isolated copy. The game itself has
         # its own Chrome workflow, so no cross-repository fetch is needed here.
         with TemporaryDirectory() as folder:
             kit=Path(folder)
-            for name in ('tools','src','examples'):
+            for name in ('tools','src','examples','cli','schemas'):
                 shutil.copytree(root/name,kit/name)
-            for name in ('index.html','LICENSE','README.md','AGENTS.md','ROADMAP.md'):
+            for name in ('index.html','LICENSE','README.md','AGENTS.md','ROADMAP.md','API.md','level-edit'):
                 shutil.copy(root/name,kit/name)
             stub=kit/'target.html'
             stub.write_text('<title>Offline destination</title>')
@@ -638,6 +670,7 @@ with sync_playwright() as p:
                     assert all(url.startswith(origin) for url in requests),requests
                     page.context.set_offline(True)
                     requests.clear()
+                    interface()
                     architect()
                     survey()
                     page.context.set_offline(False)
@@ -656,6 +689,7 @@ with sync_playwright() as p:
         paired_launch()
         load('index.html')
         load('build/Level-Edit.html')
+        interface()
         architect()
         survey()
         load('build/Level-Edit.html')

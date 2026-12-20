@@ -416,3 +416,11 @@ summary{cursor:pointer}
  #pgTransport .spacer,#pgTools .spacer{display:none}
  #pgSummary strong{font-size:12px}
 }
+
+#apiPanel{max-width:min(94vw,820px)}
+#apiPanel textarea,#apiPanel code,#apiState{font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+#apiPanel .caption{margin:0;color:var(--a)}
+#apiPanel p{font-size:13px;color:var(--muted);line-height:1.5}
+#apiPanel .dbar button{padding:7px 10px}
+#apiPanel #apiRun,#apiResult{margin-left:auto}
+#apiPanel code{color:var(--cool)}
