@@ -1,0 +1,2 @@
+{"api":"1.0.0","id":"one","op":"validate","map":{"format":"le/1","name":"First relay","rows":["#######","#S.aAE#","#######"]}}
+{"api":"1.0.0","id":"two","op":"simulate","agents":24,"seed":42,"map":{"format":"plan/1","name":"Service loop","size":[13,7],"rooms":[[1,1,5,5],[7,1,5,5]],"links":[[5,3,7,3]],"marks":[[4,4,"S"],[1,1,"a"],[6,3,"A"],[11,3,"E"]]}}

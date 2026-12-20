@@ -13,6 +13,8 @@ root=Path(__file__).resolve().parents[1]
 subprocess.run([sys.executable,root/'tools/build.py'],check=True)
 items=['build/Level-Edit.html','AGENTS.md','LICENSE','src/engine.js','src/architect.js','src/translator.js','src/playtester.js','src/director.js','src/combat.js','src/debrief.js','src/pathfinder.js','src/proving.js','examples/cinder.combat.json','examples/cinder.director.json','examples/bypass.run.json','examples/annex.patch.json','tools/check.cjs',
        'examples/cinder.plan.json','examples/lock.plan.json','examples/bypass.plan.json']
+items+=['API.md','level-edit','cli/level-edit.cjs','src/api.js','src/contracts.js',
+        'schemas/request.json','schemas/response.json','examples/requests.jsonl']
 out=root/'build'/('Level-Edit-PhaseOne.zip' if relay else 'Level-Edit-AI-Kit.zip')
 if relay:
     items.append('README.md')
@@ -21,7 +23,10 @@ if relay:
 with zipfile.ZipFile(out,'w') as z:
     sums=[]
     def add(name,data):
-        z.writestr(zipfile.ZipInfo(name),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+        entry=zipfile.ZipInfo(name)
+        entry.create_system=3
+        entry.external_attr=(0o100755 if name=='level-edit' else 0o100644)<<16
+        z.writestr(entry,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
     for item in items:
         name=item.removeprefix('build/')
         data=(relay if name=='PhaseOne-Relay-Lab.html' else root/item).read_bytes()

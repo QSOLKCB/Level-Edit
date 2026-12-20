@@ -28,12 +28,17 @@ jobs:
           bun tests/debrief.cjs
           bun tests/pathfinder.cjs
           bun tests/proving.cjs
+          bun tests/interface.cjs
+          python3 tests/pipes.py
+          ./level-edit capabilities --compact > /dev/null
           bun tools/check.cjs --review examples/bypass.plan.json examples/bypass.run.json
           bun tools/check.cjs --phaseone examples/cinder.plan.json > level-cinder.json
           echo "868453dd34e6caff4be2a349b34ae2b0dfe3af77d85528ca2a224dc32bbe55b7  level-cinder.json" | sha256sum -c -
           bun tools/check.cjs examples/cinder.plan.json
           bun tools/check.cjs --compile examples/lock.plan.json | bun tools/check.cjs
           python3 tools/pack.py
+          unzip -q build/Level-Edit-AI-Kit.zip -d "$RUNNER_TEMP/kit"
+          (cd "$RUNNER_TEMP/kit" && sha256sum -c SHA256SUMS && ./level-edit batch examples/requests.jsonl)
           git diff --exit-code -- src/samples.js
       - name: Test Chrome under /Level-Edit/ and offline
         run: |

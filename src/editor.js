@@ -12,9 +12,9 @@ function toast(msg){
   $('toast').textContent=msg;$('toast').hidden=false;
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2800);
 }
-function download(name,value){
+function download(name,value,compact=false){
   const anchor=document.createElement('a');
-  anchor.href=URL.createObjectURL(new Blob([text(value)+'\n'],{type:'application/json'}));
+  anchor.href=URL.createObjectURL(new Blob([(compact?JSON.stringify(value):text(value))+'\n'],{type:'application/json'}));
   anchor.download=name;document.body.appendChild(anchor);anchor.click();anchor.remove();
   setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
 }
@@ -557,3 +557,58 @@ document.addEventListener('keydown',e=>{
   else if(/^[1-9]$/.test(e.key))select(tools[Number(e.key)-1][0]);
 });
 refresh();select('#');
+
+// The public API works on snapshots. No editor bindings are exposed through requests.
+(()=>{
+  const panel=$('apiPanel'),input=$('apiInput'),state=$('apiState');
+  let ticket=0;
+  function status(message,kind=''){
+    state.textContent=message;
+    state.className=kind;
+  }
+  function reset(){
+    ticket++;
+    $('apiOutput').value='';
+    $('apiResult').disabled=true;
+    $('apiRun').disabled=false;
+    status('API '+LevelEdit.version+' · Ready');
+  }
+  function example(){
+    const op=$('apiExample').value,q={api:LevelEdit.version,op};
+    if(op==='schema')q.name='request';
+    else if(op!=='capabilities')q.map=clone(current);
+    if(op==='simulate')Object.assign(q,{agents:24,seed:1});
+    input.value=JSON.stringify(q,null,2);
+    reset();
+  }
+  function read(){
+    if(new TextEncoder().encode(input.value).length>LevelEdit.capabilities().limits.requestBytes){
+      status('Request exceeds the byte limit.','bad');return;
+    }
+    try{return JSON.parse(input.value);}
+    catch{status('Enter a valid JSON request.','bad');}
+  }
+  $('openApi').onclick=()=>{
+    $('apiExample').value='inspect';example();panel.showModal();panel.scrollTop=0;
+  };
+  input.oninput=reset;
+  $('apiReset').onclick=$('apiExample').onchange=example;
+  $('apiSave').onclick=()=>{
+    const q=read();
+    if(q!==undefined)download('request.json',q,true);
+  };
+  $('apiRun').onclick=async()=>{
+    reset();
+    const q=read(),id=ticket;
+    if(q===undefined)return;
+    $('apiRun').disabled=true;status('Running…');
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    if(id!==ticket||!panel.open)return;
+    const response=await LevelEdit.run(q);
+    if(id!==ticket||!panel.open)return;
+    $('apiOutput').value=text(response);
+    status(response.ok?'OK · '+response.op+' · '+response.receipt.slice(0,12):response.issues[0].code,response.ok?'good':'bad');
+    $('apiResult').onclick=()=>download('response.json',response);
+    $('apiRun').disabled=$('apiResult').disabled=false;
+  };
+})();

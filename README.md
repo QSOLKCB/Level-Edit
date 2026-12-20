@@ -2,7 +2,20 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-010 · The Proving Ground** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-011 · The Interface** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Use Level-Edit from an AI agent
+
+Open **AI handoff → API & CLI · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.0.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
+
+```sh
+bun cli/level-edit.cjs capabilities --compact
+bun cli/level-edit.cjs inspect examples/cinder.plan.json
+bun cli/level-edit.cjs batch examples/requests.jsonl
+bun cli/level-edit.cjs request request.json  # downloaded from the editor
+```
+
+Successful requests include a reproducible SHA-256 receipt. Compare it across the editor, CLI and JavaScript API. The original checker and its output formats remain available.
 
 ## Test an encounter change
 
