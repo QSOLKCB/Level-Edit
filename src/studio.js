@@ -269,5 +269,6 @@ const Studio=(()=>{
     el('dirTitle').textContent=map.name+' · Encounter preview';
     brush('inspect');dialog.showModal();dialog.scrollTop=0;layer(false);update(true);
   }
-  return {open,match,frame};
+  el('dirFight').onclick=()=>{apply(false);el('combat').click();};
+  return {open,match,frame,layout:map=>match(map)?applied.layout:null};
 })();

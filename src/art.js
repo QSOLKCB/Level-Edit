@@ -148,7 +148,7 @@ const Art = (() => {
   }
   function firstPerson(c,g,player,encounter){
     const {w,h,cells,need}=g,{pos,mask,dir}=player;
-    const x=pos%w+.5,y=Math.floor(pos/w)+.5,[dx,dy]=Level.directions[dir];
+    const x=pos%w+.5,y=Math.floor(pos/w)+.5,[dx,dy]=player.aim||Level.directions[dir];
     const W=800,H=450, focal=450,depth=new Float32Array(W);
     const shade=c.createLinearGradient(0,0,0,H);
     for(const [k,col] of [[0,'#283642'],[.5,'#08121d'],[1,'#506475']])shade.addColorStop(k,col);
@@ -195,6 +195,18 @@ const Art = (() => {
         for(let k=Math.max(0,Math.ceil(left));k<Math.min(W,left+size);k++){
           if(depth[k]>d)c.drawImage(img,Math.floor((k-left)*128/size),0,1,128,k,(H-size)/2,1,size);
         }
+        if(encounter.combat&&u>=0&&u<W&&d<depth[Math.floor(u)]){
+          const y=Math.max(16,(H-size)/2-10),x=u-30;
+          rect(c,'#07111bee',x-2,y-3,64,10);
+          rect(c,bot.charge?'#ff645b':bot.tint,x,y,60*bot.hp/bot.max,4);
+          if(bot.selected){
+            const r=Math.min(90,Math.max(24,size*.47));
+            for(const i of [-1,1])for(const j of [-1,1]){
+              const a=u+i*r,b=H/2+j*r;
+              line(c,'#ffbb6d',3,[[a-i*11,b],[a,b],[a,b-j*11]]);
+            }
+          }
+        }
         continue;
       }
       const s=focal*.49/d;
@@ -210,12 +222,12 @@ const Art = (() => {
       rect(c,col,left+p%w*unit,20+Math.floor(p/w)*unit,unit-.4,unit-.4);
     }
     for(const {at:[i,j],tint} of encounter?.bots||[])rect(c,tint,left+i*unit,20+j*unit,unit,unit);
-    if(encounter){
+    if(encounter&&!encounter.combat){
       const label='Pressure '+encounter.score+' / 100 · '+encounter.seen.length+' watching'+(encounter.zone?' · AMBUSH '+encounter.zone:'');
       rect(c,'#07101be8',14,H-47,Math.max(250,label.length*8+22),32);
       c.fillStyle=encounter.zone?'#ffc079':'#dceff6';c.font='bold 13px monospace';c.fillText(label,25,H-26);
     }
-    c.save();c.translate(left+x*unit,20+y*unit);c.rotate(dir*Math.PI/2);
+    c.save();c.translate(left+x*unit,20+y*unit);c.rotate(Math.atan2(dx,-dy));
     c.beginPath();c.moveTo(0,-8);c.lineTo(-5,5);c.lineTo(0,3);c.lineTo(5,5);c.closePath();
     c.strokeStyle='#132433';c.lineWidth=2;c.stroke();c.fillStyle='#fff';c.fill();c.restore();
   }

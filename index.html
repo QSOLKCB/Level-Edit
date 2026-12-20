@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>Level Edit · The Director · QSOL-IMC</title>
+<title>Level Edit · The Combat Lab · QSOL-IMC</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
   <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="currentColor"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LEVEL<span>EDIT</span></div>
-  <span class="tag">LE–006</span>
+  <span class="tag">LE–007</span>
   <div class="spacer"></div>
   <button id="examples">Maps ▾</button>
   <button id="import">Import JSON</button>
@@ -42,6 +42,7 @@
       <div id="metrics"></div>
       <div id="issues"></div>
       <button id="director" class="wide accent">Director · Encounters</button>
+      <button id="combat" class="wide primary">Combat Lab · Fight</button>
       <button id="runs" class="wide">Review runs</button>
       <button id="translate" class="wide accent">PhaseOne &nbsp; ↗</button>
       <button id="plan" class="subtle">Save plan ↓</button>
@@ -142,6 +143,51 @@
   <p id="recording"></p>
   <p>WASD step · Q / E or ← / → turn · R restart · Esc exit</p>
 </dialog>
+<dialog id="lab" aria-labelledby="labTitle">
+  <div class="dialogtop">
+    <div><small>LE–007 &nbsp; / &nbsp; THE COMBAT LAB</small><h2 id="labTitle"></h2></div>
+    <button id="labClose" aria-label="Close combat lab">✕</button>
+  </div>
+  <div class="dbar">
+    <span id="labSource"></span><span class="spacer"></span>
+    <button id="resetLab">Restart</button><button id="loadLab">Open run</button><button id="saveLab">Save run ↓</button>
+    <input id="labFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <div id="labGrid">
+    <div>
+      <div id="arena">
+        <canvas id="battle" width="800" height="450" aria-label="First-person encounter with north-up radar. Click to fire."></canvas>
+        <img id="weapon" alt="" draggable="false">
+        <div id="mission"></div><div id="result" hidden></div>
+      </div>
+      <div id="vitals"><div><b id="life"></b><progress id="lifeBar" value="100" max="100" aria-label="Health"></progress></div><span id="round"></span><b id="rounds"></b></div>
+      <div id="feedback" role="status"></div>
+      <div id="commands">
+        <div class="padLab">
+          <button data-key="q">Q ↶</button><button data-key="w">W ↑</button><button data-key="e">E ↷</button>
+          <button data-key="a">A ←</button><button data-key="s">S ↓</button><button data-key="d">D →</button>
+        </div>
+        <div class="padLab">
+          <button class="primary" data-key=" " id="labFire">Fire</button><button data-key="r">R Reload</button><button data-key="f">F Lock</button>
+          <button data-key="x">X Pulse</button><button data-key=".">. Wait</button><button id="demo">AI run</button>
+        </div>
+      </div>
+      <p>WASD move · Q/E turn · Space or click fires at the marked drone · F cycles targets · X pulses an adjacent tile. A move, shot, pulse, reload or wait costs one turn.</p>
+    </div>
+    <div id="labSide">
+      <small>01 &nbsp; / &nbsp; LOADOUT</small>
+      <div id="slots"><button data-key="1" id="swift"></button><button data-key="2" id="tern"></button></div>
+      <small>02 &nbsp; / &nbsp; CONTACTS</small>
+      <div id="contacts"></div>
+      <p id="danger"></p>
+      <small>03 &nbsp; / &nbsp; AI BALANCE</small>
+      <div id="currentTune"></div>
+      <div class="dbar"><select id="goal" aria-label="Target AI clear rate"><option value="90">Light · 90%</option><option value="65" selected>Standard · 65%</option><option value="35">Intense · 35%</option></select><button id="tune" class="accent">Simulate</button></div>
+      <div id="analysis" aria-live="polite"></div>
+      <div class="dbar"><button id="acceptTune" class="accent" hidden>Apply &amp; restart</button><button id="saveTune" hidden>Report ↓</button><button id="stockTune" hidden>Reset tuning</button></div>
+    </div>
+  </div>
+</dialog>
 <dialog id="directorBox" aria-labelledby="dirTitle">
   <form method="dialog" class="dialogtop">
     <div><small>LE–006 &nbsp; / &nbsp; THE DIRECTOR</small><h2 id="dirTitle">Encounter studio</h2></div>
@@ -178,7 +224,7 @@
       <div id="roster"></div>
       <label class="dbar" id="dWakeBox" hidden>Activate selected enemy <select id="dWake"></select></label>
       <p id="dNotice" role="status"></p>
-      <div class="dbar"><button class="primary" id="dirApply">Apply &amp; walk →</button><button id="dirUse">Apply</button></div>
+      <div class="dbar"><button class="primary" id="dirApply">Apply &amp; walk →</button><button class="accent" id="dirFight">Apply &amp; fight</button><button id="dirUse">Apply</button></div>
       <p>Apply to preview in this map’s walkthrough. Save the separate layout before closing the tab.</p>
     </div>
   </div>
@@ -238,5 +284,8 @@
 <script src="src/runs.js"></script>
 <script src="src/director.js"></script>
 <script src="src/studio.js"></script>
+<script src="src/combat.js"></script>
+<script src="src/gear.js"></script>
+<script src="src/lab.js"></script>
 <script src="src/editor.js"></script>
 </body></html>

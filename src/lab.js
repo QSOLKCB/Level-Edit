@@ -1,0 +1,178 @@
+// QSOL-IMC · Apache-2.0. The simulation owns all accepted actions.
+const Lab=(()=>{
+  const el=id=>document.getElementById(id),dialog=el('lab'),canvas=el('battle');
+  const C=Combat,compass=Level.compass,tints={runner:'#88e8ff',sentry:'#ffdeb0',heavy:'#ff96ce'};
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let kit,game,source,slot,dir,lock,report,download,name,timer,epoch=0;
+  function message(text,error=false){
+    el('feedback').textContent=text;el('feedback').className=error?'bad':'good';
+  }
+  function stop(){
+    clearInterval(timer);timer=null;el('demo').textContent='AI run';
+  }
+  function reset(next=C.start(kit,game.layout,game.settings)){
+    stop();epoch++;game=next;lock=null;slot=0;dir=compass.indexOf(kit.route[0]);
+    render();
+  }
+  function label(button,text,info,pressed){
+    const span=document.createElement('span');span.textContent=info;
+    button.replaceChildren(text,span);button.setAttribute('aria-pressed',pressed);
+  }
+  function target(){
+    const visible=game.targets();
+    return visible.find(b=>b.id===lock)||visible[0];
+  }
+  function render(){
+    const {p,g,bots,settings,layout,dist}=game,b=target(),live=p.status==='live';
+    const view={pos:p.pos,dir,mask:p.mask};
+    if(b&&lock===b.id){
+      const r=Math.sqrt(dist(b));
+      view.aim=[(b.at[0]-p.pos%g.w)/r,(b.at[1]-Math.floor(p.pos/g.w))/r];
+    }else lock=null;
+    Art.firstPerson(canvas.getContext('2d'),g,view,{combat:true,bots:bots.filter(u=>u.hp&&u.at)
+      .map(u=>({...u,tint:tints[u.kind],selected:u===b}))});
+    const w=C.weapons[slot],a=p.ammo[slot];
+    const image=slot?Gear.tern:Gear.swift;
+    if(el('weapon').getAttribute('src')!==image)el('weapon').src=image;
+    el('labSource').textContent=source+' · '+layout.units.length+' drones · '+layout.zones.length+' zones';
+    el('mission').textContent=(p.mask===g.need?'EXIT OPEN':'RELAY '+['a','b'].filter(t=>Level.bit(t)&g.need&~p.mask).join(' + '))+'  /  '+compass[dir]+' ↑';
+    el('round').textContent='TURN '+p.turn+' · '+p.kills+' DOWN';
+    el('life').textContent=p.hp+' HP';el('life').className=p.hp<=30?'bad':'good';el('lifeBar').value=p.hp;
+    el('rounds').textContent=w.name+'  '+a.mag+' / '+a.reserve;
+    el('result').hidden=live;
+    el('result').textContent=({won:'EXIT REACHED',lost:'SIGNAL LOST',limit:'TURN LIMIT'})[p.status]||'';
+    el('result').className=p.status==='won'?'good':'bad';
+    C.weapons.forEach((weapon,i)=>label(el(i?'tern':'swift'),(i+1)+'   '+weapon.name,
+      weapon.damage+' dmg · '+weapon.range+' tiles · '+p.ammo[i].mag+'/'+p.ammo[i].reserve,i===slot));
+    const list=el('contacts'),targets=game.targets();
+    list.replaceChildren();
+    const alerts=[];
+    for(const u of targets){
+      const button=document.createElement('button');
+      const state=u.charge?'hit in '+u.charge:dist(u)>w.range**2?'far':Math.sqrt(dist(u)).toFixed(1)+' t';
+      label(button,(u===b?'◆ ':'')+u.kind+' '+(u.id+1),u.hp+' HP · '+state,u.id===lock);
+      button.onclick=()=>{stop();lock=u.id;render();};
+      if(u.charge){
+        button.classList.add('bad');
+        alerts.push(u.kind==='heavy'?'Heavy targets a tile. Move away.':u.kind==='runner'?'Runner closing. Step back or fire.':'Sentry tracking. Break sight or fire.');
+      }
+      list.append(button);
+    }
+    if(!targets.length)list.textContent='No clear targets · '+(layout.units.length-p.kills)+' remaining';
+    el('danger').textContent=alerts[0]||'◆ marks your target in any direction. Lock to face it. Movement follows the compass heading.';
+    el('danger').className=alerts.length?'bad':'';
+    el('currentTune').textContent='Power '+settings.power+'% · Armour '+settings.armour+'%';
+    el('stockTune').hidden=settings.power===100&&settings.armour===100;
+    message(p.events.join('  /  ')||(layout.units.length?'Activate relays for HP and ammo. Reach the exit.':'Empty layout. Add units in Director to fight.'));
+  }
+  function control(key){
+    if(game.p.status!=='live')return;
+    const b=target();
+    if(key==='f'){
+      const choices=game.targets();
+      if(!b)return message('No clear target.');
+      lock=choices[(choices.findIndex(u=>u.id===lock)+1)%choices.length].id;
+    }else if(key==='q'||key==='e'){
+      dir=(dir+(key==='q'?3:1))%4;lock=null;
+    }else if(key==='1'||key==='2')slot=+key-1;
+    else{
+      let cmd=key;
+      if(key===' '||key==='x'){
+        if(!b)return message('No clear target. Move until the drone is in sight.');
+        cmd=C.fire(key==='x'?2:slot,b.id);
+      }else if(key==='r')cmd=C.reload(slot);
+      else if('wdsa'.includes(key))cmd=compass[('wdsa'.indexOf(key)+dir)%4];
+      try{play(cmd);}catch(error){message(error.message,true);}
+      return;
+    }
+    render();
+  }
+  function play(cmd){
+    const hp=game.p.hp;
+    game.step(cmd);
+    if(cmd.length===2){
+      lock=parseInt(cmd[1],12);
+      if(cmd[0]!=='x')slot=Number(cmd[0]==='t');
+    }else if(cmd==='r'||cmd==='q')slot=Number(cmd==='q');
+    else if(compass.includes(cmd))lock=null;
+    render();
+    if(!reduced.matches){
+      if(cmd.length===2)el('weapon').animate([{transform:'translate(0,5%) rotate(-3deg)',filter:'brightness(1.65)'},{transform:'none'}],170);
+      if(game.p.hp<hp)canvas.animate([{filter:'sepia(1) saturate(5) hue-rotate(-40deg)'},{filter:'none'}],320);
+    }
+  }
+  dialog.addEventListener('click',e=>{
+    const key=e.target.closest('[data-key]')?.dataset.key;
+    if(key){stop();control(key);}
+  });
+  canvas.onclick=()=>{stop();control(' ');};
+  dialog.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input'))return;
+    const k=e.key.toLowerCase();
+    if(k.length===1&&'wasdqefrx12. '.includes(k)){
+      e.preventDefault();if(!e.repeat){stop();control(k);}
+    }
+  });
+  el('demo').onclick=()=>{
+    if(timer){stop();return;}
+    const log=C.simulate(kit,game.layout,game.settings,3).p.log;
+    reset();let i=0;
+    el('demo').textContent='Take over';
+    timer=setInterval(()=>{
+      const cmd=log.slice(i,i+('stx'.includes(log[i])?2:1));
+      if(compass.includes(cmd))dir=compass.indexOf(cmd);
+      play(cmd);i+=cmd.length;
+      if(i===log.length)stop();
+    },240);
+  };
+  el('resetLab').onclick=()=>reset();
+  el('labClose').onclick=()=>dialog.close();
+  dialog.onclose=()=>{stop();epoch++;};
+  el('saveLab').onclick=()=>{stop();download(name+'.combat.json',game.save());};
+  el('loadLab').onclick=()=>{stop();el('labFile').click();};
+  el('labFile').onchange=async()=>{
+    const file=el('labFile').files[0],id=epoch,old=game.p.turn;
+    el('labFile').value='';
+    if(!file)return;
+    try{
+      if(file.size>100000)throw Error('File exceeds 100,000 bytes.');
+      const input=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      if(id!==epoch||!dialog.open||game.p.turn!==old)return;
+      const next=C.replay(kit,JSON.parse(input));
+      source='Imported run';clearReport();reset(next);
+    }catch(error){if(id===epoch)message(error.message,true);}
+  };
+  function clearReport(){
+    report=null;el('acceptTune').hidden=el('saveTune').hidden=true;
+    el('analysis').textContent='Compare three local AI play styles on the shortest route. The target is a simulated clear rate.';
+  }
+  el('goal').onchange=clearReport;
+  el('tune').onclick=()=>{
+    stop();const id=epoch;
+    clearReport();el('analysis').textContent='Testing loadouts…';
+    setTimeout(()=>{
+      if(id!==epoch||!dialog.open)return;
+      report=C.balance(kit,game.layout,game.settings,+el('goal').value);
+      const {before,after,trials,improved}=report,{power,armour}=after.settings;
+      const title=document.createElement('strong');
+      title.textContent=before.rate+'% → '+after.rate+'% cleared';
+      el('analysis').replaceChildren(title,document.createElement('br'),
+        before.wins+' → '+after.wins+' of 24 paired tests · '+before.hp+' → '+after.hp+' avg HP',
+        document.createElement('br'),trials+' simulations · '+(improved?'Try power '+power+'% and armour '+armour+'%.':'No verified improvement. Keep current values.'));
+      el('acceptTune').hidden=!improved;el('saveTune').hidden=false;
+    },20);
+  };
+  el('saveTune').onclick=()=>download(name+'.balance.json',report);
+  function tune(settings){clearReport();reset(C.start(kit,game.layout,settings));}
+  el('acceptTune').onclick=()=>tune(report.after.settings);
+  el('stockTune').onclick=()=>tune(C.defaults);
+  async function open(map,layout,save,slug,current){
+    const next=await Director.prepare(map);
+    if(!current()||document.querySelector('dialog[open]'))return;
+    kit=next;source=layout?'Applied Director':'Standard preview';name=slug;download=save;
+    el('labTitle').textContent=map.name;
+    el('goal').value='65';clearReport();reset(C.start(kit,layout||kit.suggest()));
+    dialog.showModal();dialog.scrollTop=0;
+  }
+  return {open};
+})();
