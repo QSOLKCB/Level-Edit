@@ -139,7 +139,7 @@ const Lab=(()=>{
     },240);
   }
   function backup(){
-    if(!original)original={file:game.save(),source,slot,dir,lock,plan};
+    if(!original)original={file:game.save(),source,slot,dir,lock,plan,guide:el('guide').getAttribute('aria-pressed')};
   }
   function paths(){
     stop();epoch++;
@@ -168,6 +168,9 @@ const Lab=(()=>{
   el('restoreFight').onclick=()=>{
     if(!original)return;
     const saved=original;
+    // Restore hides the focused button. Keep movement keys inside the lab.
+    el('planFight').focus({preventScroll:true});
+    el('guide').setAttribute('aria-pressed',saved.guide);
     original=null;plan=saved.plan;source=saved.source;clearReport();reset(C.replay(kit,saved.file));
     slot=saved.slot;dir=saved.dir;lock=saved.lock;render();
   };

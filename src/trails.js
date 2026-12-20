@@ -26,6 +26,10 @@ const Trails=(()=>{
       for(const {at:[u,v]} of review.steps)c.lineTo(u*s,v*s);
       c.lineWidth=9;c.strokeStyle='#33190dcc';c.stroke();
       c.lineWidth=4;c.strokeStyle='#ffc272';c.stroke();
+      for(let p=0;p<g.cells.length;p++){
+        const t=g.cells[p];
+        if(Art.labels[t])Art.icon(c,t,(p%g.w-.5)*s,(Math.floor(p/g.w)-.5)*s,s);
+      }
       if(report.mark){
         const {mode,at:[u,v]}=report.mark;
         c.lineWidth=3;c.strokeStyle=mode==='via'?'#fff099':'#ff7f8e';
@@ -59,7 +63,7 @@ const Trails=(()=>{
       const {cautious,balanced,rushing}=row.clears,stats=el('Stats');
       const heading=document.createElement('strong');
       heading.textContent=row===report.routes[0]?'Shortest route baseline':
-        '+'+row.gained+' gained · −'+row.lost+' lost';
+        row.gained+' gained · '+row.lost+' lost';
       stats.replaceChildren(heading);
       for(const line of [
         'Paired clears vs shortest · '+(row.steps-report.routes[0].steps)+' extra steps',
