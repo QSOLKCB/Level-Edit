@@ -12,55 +12,64 @@ const samples = [
         10,
         1,
         9,
-        4
+        4,
+        "Exit gallery"
       ],
       [
         2,
         2,
         5,
-        4
+        4,
+        "Relay West"
       ],
       [
         22,
         2,
         5,
-        4
+        4,
+        "Relay East"
       ],
       [
         10,
         7,
         9,
-        6
+        6,
+        "Exchange"
       ],
       [
         1,
         8,
         6,
-        6
+        6,
+        "Pump hall"
       ],
       [
         22,
         8,
         6,
-        6
+        6,
+        "Kiln hall"
       ],
       [
         11,
         15,
         7,
-        3
+        3,
+        "Intake"
       ],
       [
         3,
         15,
         5,
-        2
+        2,
+        "West sump"
       ],
       [
         21,
         15,
         5,
-        2
+        2,
+        "East sump"
       ]
     ],
     "links": [
@@ -303,31 +312,36 @@ const samples = [
         1,
         1,
         5,
-        3
+        3,
+        "Relay A"
       ],
       [
         1,
         6,
         5,
-        4
+        4,
+        "Lower bend"
       ],
       [
         7,
         1,
         3,
-        9
+        9,
+        "Spine"
       ],
       [
         11,
         1,
         5,
-        3
+        3,
+        "Relay B"
       ],
       [
         11,
         6,
         5,
-        4
+        4,
+        "Outfall"
       ]
     ],
     "links": [
@@ -416,25 +430,29 @@ const samples = [
         1,
         4,
         5,
-        4
+        4,
+        "Intake"
       ],
       [
         13,
         4,
         5,
-        4
+        4,
+        "Outlet"
       ],
       [
         7,
         1,
         5,
-        2
+        2,
+        "Valve house"
       ],
       [
         7,
         7,
         5,
-        3
+        3,
+        "Drain"
       ]
     ],
     "links": [
@@ -526,3 +544,4 @@ const samples = [
     }
   }
 ];
+const annex = {"format": "patch/1", "base": "d9ae7ffc237b63e366ae694439dadc06eba9e5def09a576d791d075e2b750612", "ops": [["room", 9, [7, 6, 3, 3, "Pump annex"]], ["tile", 8, 7, "~"]]};

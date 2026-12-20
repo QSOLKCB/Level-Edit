@@ -9,10 +9,10 @@ const Level = (() => {
 Use {"format":"le/1","name":"...","rows":["#####","#S.E#","#####"]} for a tile map.
 Or use {"format":"plan/1","name":"...","size":[9,7],"rooms":[[1,1,3,5],[5,1,3,5]],"links":[[3,3,5,3]],"marks":[[1,3,"S"],[3,1,"a"],[4,3,"A"],[7,3,"E"]]}.
 Coordinates are zero-based x east, y south. Width 5–48, height 3–32. Keep the outside ring solid #. Name 1–52 characters.
-Plans start solid. Rooms [x,y,width,height] carve floor, then links [x1,y1,x2,y2] carve straight horizontal or vertical lines including both ends. Use multiple links for bends. Finally marks [x,y,tile] override distinct interior cells. All arrays are required, up to 256 entries each.
+Plans start solid. Rooms [x,y,width,height] or [x,y,width,height,"Unique name"] carve floor, then links [x1,y1,x2,y2] carve straight horizontal or vertical lines including both ends. Use multiple links for bends. Finally marks [x,y,tile] override distinct interior cells. All arrays are required, up to 256 entries each.
 # wall, . floor, ~ impassable magma, exactly one S start and E exit. Optional a and b are unique relays. A and B are gates, each needs its matching relay. Multiple gates allowed.
 Walk one cardinal cell at a time. Stepping on a relay permanently opens its gates. E blocks passage until every placed relay is active. Allow backtracking. Give a valid route to E. Avoid isolated floor and unintended shortcuts. No external references or scripts.
-Both formats accept "survey":{"minSteps":20,"optionalRooms":[[1,1,2,2]],"checkpoints":[[4,3]]}. Preserve the existing survey unless explicitly asked to change it. All keys are optional. Minimum 0–6144 applies to the shortest solution. Each optional rectangle must be reachable and individually skippable. Every solution must cross each checkpoint, in any order. Use up to eight interior rectangles and eight interior points, no duplicates. Fix failing routes by editing tiles, not by weakening rules.`;
+On le/1, rooms are annotations only. Keep existing names (1–32 characters). Both formats accept "survey":{"minSteps":20,"optionalRooms":[[1,1,2,2]],"checkpoints":[[4,3]]}. Preserve the existing survey unless explicitly asked to change it. All keys are optional. Minimum 0–6144 applies to the shortest solution. Each optional rectangle must be reachable and individually skippable. Every solution must cross each checkpoint, in any order. Use up to eight interior rectangles and eight interior points, no duplicates. Fix failing routes by editing tiles, not by weakening rules.`;
 
   function requireThat(condition, code, message, details = {}) {
     if (!condition) throw Object.assign(new Error(message), {issue:{code,message,...details}});
@@ -22,7 +22,7 @@ Both formats accept "survey":{"minSteps":20,"optionalRooms":[[1,1,2,2]],"checkpo
     const {format,name} = input;
     const plan = format === 'plan/1';
     requireThat(plan || format === 'le/1','FORMAT','Use le/1 or plan/1.');
-    const fields = plan ? ['format','name','size','rooms','links','marks'] : ['format','name','rows'];
+    const fields = plan ? ['format','name','size','rooms','links','marks'] : ['format','name','rows','rooms'];
     fields.push('survey');
     for (const key of Object.keys(input)) requireThat(fields.includes(key),'FIELD','Unknown field: '+key.slice(0,50));
     requireThat(typeof name === 'string' && name.trim() && name.length <= 52 && !/[\x00-\x1f]/.test(name),
@@ -34,6 +34,25 @@ Both formats accept "survey":{"minSteps":20,"optionalRooms":[[1,1,2,2]],"checkpo
     requireThat(integer(w) && integer(h) && w>=5 && w<=48 && h>=3 && h<=32,
       'SIZE','Width must be 5–48 and height 3–32.');
     const interior = (x,y) => integer(x) && integer(y) && x>0 && x<w-1 && y>0 && y<h-1;
+    // Compiled maps retain the named regions as annotations. Only plans carve floors.
+    const names=new Set();
+    if(Object.hasOwn(input,'rooms')){
+      requireThat(Array.isArray(input.rooms)&&input.rooms.length<=256,'LIST','Use up to 256 rooms.');
+      input.rooms.forEach((room,i)=>{
+        const path='rooms['+i+']';
+        requireThat(Array.isArray(room)&&(room.length===4||room.length===5),'TUPLE',
+          'Expected [x,y,width,height] with an optional name at '+path,{path});
+        const [x,y,width,height,label]=room;
+        requireThat(interior(x,y)&&integer(width)&&integer(height)&&width>0&&height>0&&
+          interior(x+width-1,y+height-1),'BOUNDS',path+' must fit inside the border.',{path});
+        if(room.length===5){
+          requireThat(typeof label==='string'&&label.length>0&&label.length<=32&&label===label.trim()&&
+            !/[\x00-\x1f\x7f\u2028\u2029]/.test(label),'ROOM_NAME','Use a trimmed name of 1–32 characters at '+path,{path});
+          requireThat(!names.has(label.toLowerCase()),'ROOM_NAME','Duplicate room name at '+path,{path});
+          names.add(label.toLowerCase());
+        }
+      });
+    }
     let result = rows;
     if (plan) {
       const grid = Array.from({length:h},()=>Array(w).fill('#'));
@@ -43,7 +62,7 @@ Both formats accept "survey":{"minSteps":20,"optionalRooms":[[1,1,2,2]],"checkpo
         requireThat(Array.isArray(items) && items.length<=256,'LIST',field+' must be an array of up to 256 entries.');
         items.forEach((item,i)=>{
           const path = field+'['+i+']', mark = field==='marks';
-          requireThat(Array.isArray(item) && item.length===(mark?3:4),'TUPLE','Invalid tuple at '+path,{path});
+          requireThat(Array.isArray(item) && (field==='rooms'||item.length===(mark?3:4)),'TUPLE','Invalid tuple at '+path,{path});
           const [x,y,a,b] = item;
           requireThat(interior(x,y),'BOUNDS',path+' must start inside the border.',{path});
           if (mark) {
@@ -72,6 +91,7 @@ Both formats accept "survey":{"minSteps":20,"optionalRooms":[[1,1,2,2]],"checkpo
       }
     });
     const map={format:'le/1',name:name.trim(),rows:result.slice()};
+    if(input.rooms?.length)map.rooms=input.rooms.map(r=>r.slice());
     if(Object.hasOwn(input,'survey'))map.survey=validateSurvey(input.survey,interior);
     return map;
   }

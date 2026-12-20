@@ -2,7 +2,19 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-002 · The Surveyor** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-003 · The Architect** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Compare a change before you accept it
+
+Open **Cinder Exchange → Architect → Try annex**. The example patch adds a 3×3 room called Pump annex and places one magma tile inside it. The shortest route drops from 76 to 72 steps. Both versions pass the survey.
+
+1. Compare the two maps. Amber outlines mark changed tiles and blue dashes outline rooms. Expand the change count to see exact coordinates and before/after values.
+2. Choose **Save patch** for a portable edit, then **Apply patch**. Playtest the new route. The current room name appears in the walkthrough and when hovering over the editor grid.
+3. Import the saved patch again. The editor rejects it because it targets the original plan. **Undo** once to restore that plan, including all its rooms and rules. Redo restores both edits together.
+
+For your own design, select **Architect → Rooms**. Choose an existing room or **+ New room**. Adjust its name or rectangle. On a plan the rectangle carves floor, then links and marks are applied at their original coordinates. On an imported tile map the rectangle labels existing cells. In overlaps the first named room supplies the hover and playtest label. Switch to **Patch JSON** to edit multiple operations. Returning to **Rooms** starts a fresh single-room edit. Closing the dialog discards any unapplied edits.
+
+Use **Save plan** below Validation for an editable construction file. Normal painting updates only affected marks, with up to 256 marks per plan. **Export** produces the compiled tile map with room annotations and survey rules. It omits the corridor and mark instructions. Tile maps and source plans have different patch revisions.
 
 ## Find a forbidden shortcut
 
@@ -30,8 +42,8 @@ Open `index.html` from a checkout in a modern browser, or open the standalone `L
 
 1. Start in **Cinder Exchange**. Follow the dotted route, or turn it off to explore. Enter **Playtest** and step on both relays to unlock the exit. **Run route** walks the shortest solution from the start.
 2. Return to the map. Pick a brush or press 1–9. Drag to paint, right-click for floor and use Ctrl/Cmd+Z to undo. Placing the start, exit or a relay moves its existing marker. The outside wall is fixed.
-3. In **AI handoff**, describe a change and choose **Copy AI brief**. It prepares the request, format, current map and diagnostics. Paste the text into a model of your choice. The handoff sends no data automatically.
-4. Paste the returned JSON into **Review / paste JSON** or use **Import JSON**. Check the dimensions, changed tile count and diagnostics before applying. Structurally invalid input cannot replace the map. You can apply a well-formed but unsolved draft to repair it.
+3. In **AI handoff**, describe a change and choose **Copy AI brief**. It prepares the request, current source, revision, patch format and diagnostics. Paste the text into a model of your choice. The handoff sends no data automatically.
+4. Paste the returned JSON into **Review / paste JSON** or use **Import JSON**. Check the dimensions, changed tile count and diagnostics before applying. Structurally invalid input cannot replace the map. Patches must pass validation. You can still import a well-formed full map as a draft for repairs.
 5. **Export** saves the current tile map. Save a check report separately for the next design pass. Export before closing the tab. The working session is in memory.
 
 **Play controls** — W/S step forward and back, A/D strafe, Q/E or left/right turn by a quarter turn. R restarts, Esc returns to the editor. Touch controls sit below the view. Magma is an impassable barrier. The inset map keeps north at the top.
@@ -40,7 +52,7 @@ Open `index.html` from a checkout in a modern browser, or open the standalone `L
 
 [Authoring guide](AGENTS.md) · [Cinder Exchange](examples/cinder.plan.json) · [The Switchback](examples/lock.plan.json)
 
-The `plan/1` format lets an agent specify rectangular rooms, straight corridors and named tile types using coordinates. Compilation produces a `le/1` tile map with no executable code. Export preserves the tiles and survey rules. Keep the original plan separately to retain the room construction history. The shortest route uses N, E, S and W as absolute directions.
+The `plan/1` format lets an agent specify rectangular rooms, straight corridors and named tile types using coordinates. Compilation produces a `le/1` tile map with no executable code. Export preserves the tiles and survey rules. Save the plan for future construction edits. The shortest route uses N, E, S and W as absolute directions.
 
 Try this in **Review / paste JSON**. The relay sits west of the start and the player must return through the start to unlock the gate.
 
@@ -59,12 +71,15 @@ bun tools/check.cjs examples/cinder.plan.json
 bun tools/check.cjs --compile examples/lock.plan.json > switchback.level.json
 bun tests/engine.cjs
 bun tests/survey.cjs
+bun tests/architect.cjs
+bun tools/check.cjs --revision examples/cinder.plan.json
+bun tools/check.cjs --apply examples/cinder.plan.json examples/annex.patch.json > revised.plan.json
 python3 tools/pack.py
 ```
 
 The packer rebuilds the bundled examples, standalone HTML and a self-contained agent ZIP under 1,000,000 bytes in `build/`. It includes a checksum manifest. Only the editor, guide, examples, licence and validator are needed for an isolated design job.
 
-The two suites compare the solver and survey rules with independent searches on 2,000 seeded maps. The GitHub workflow also uses Python Playwright with Chrome under a local /Level-Edit/ prefix and offline and saves the standalone editor and screenshots as a workflow artifact. The check report uses exit code 0 for a solved level passing all rules, 1 for a rejected, unsolved or failing level and 2 for input or parsing errors.
+Tests compare the solver and survey rules with independent searches on 2,000 seeded maps and compare 1,000 generated edits against direct grid updates. The GitHub workflow exercises both a local `/Level-Edit/` site and the standalone file in Chrome. It saves screenshots, the editor and the AI kit as a workflow artifact. The check report uses exit code 0 for a solved level passing all rules, 1 for a rejected, unsolved or failing level and 2 for input or parsing errors.
 
 ## GitHub Pages
 
@@ -72,6 +87,6 @@ GitHub Pages serves the root of `main`. The root `index.html` loads its scripts 
 
 ## Scope
 
-The editor uses one floor, cardinal movement and two optional permanent relays. It supports 5–48 columns and 3–32 rows. There is no built-in language model. The JSON is game-neutral. A game-specific adapter would still need to define scale, collision and entity behaviour.
+The editor uses one floor, cardinal movement and two optional permanent relays. It supports 5–48 columns and 3–32 rows. Revision checks use Web Crypto, available on HTTPS, localhost and modern browsers opening the file directly. There is no built-in language model. The JSON is game-neutral. A game-specific adapter would still need to define scale, collision and entity behaviour.
 
 [Roadmap](ROADMAP.md) · QSOL-IMC · [Apache-2.0](LICENSE)

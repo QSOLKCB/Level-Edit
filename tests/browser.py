@@ -32,6 +32,54 @@ with sync_playwright() as p:
         s = min((r['width']-42)/w,(r['height']-42)/h)
         return (r['x']+r['width']/2+6+(x+.5-w/2)*s,
                 r['y']+r['height']/2+6+(y+.5-h/2)*s)
+    def architect():
+        page.click('#architect')
+        page.wait_for_selector('#properties')
+        assert 'Exit gallery' in page.inner_text('#roomList')
+        page.click('#demo')
+        page.wait_for_selector('#apply:enabled')
+        assert '9 tile changes' in page.inner_text('#summary')
+        assert '72 steps' in page.inner_text('#newStats')
+        assert '76 steps' in page.inner_text('#oldStats')
+        patch = page.input_value('#json')
+        assert json.loads(patch)==json.loads((root/'examples/annex.patch.json').read_text())
+        capture('architect')
+        with page.expect_download() as event:
+            page.click('#savePatch')
+        assert json.loads(event.value.path().read_text())==json.loads(patch)
+        invalid=json.loads(patch)
+        invalid['ops']=[['tile',14,16,'#']]
+        page.fill('#json',json.dumps(invalid))
+        page.wait_for_function("document.querySelector('#feedback').textContent.includes('Resolve the failed checks')")
+        assert page.is_disabled('#apply')
+        page.fill('#json',patch)
+        page.wait_for_selector('#apply:enabled')
+        page.click('#apply')
+        assert '72' in page.inner_text('#metrics')
+        page.click('#edit')
+        page.fill('#json',patch)
+        page.wait_for_function("document.querySelector('#feedback').textContent.includes('Stale')")
+        assert page.is_disabled('#apply')
+        page.keyboard.press('Escape')
+        page.click('#undo')
+        assert '76' in page.inner_text('#metrics')
+        with page.expect_download() as event:
+            page.click('#plan')
+        assert json.loads(event.value.path().read_text())==json.loads((root/'examples/cinder.plan.json').read_text())
+        page.click('#redo')
+        assert '72' in page.inner_text('#metrics')
+        page.click('#architect')
+        page.select_option('#roomList','9')
+        page.fill('#roomName','Annex East')
+        page.wait_for_selector('#apply:enabled')
+        assert '0 tile changes' in page.inner_text('#summary')
+        page.click('#apply')
+        with page.expect_download() as event:
+            page.click('#export')
+        assert json.loads(event.value.path().read_text())['rooms'][9][4]=='Annex East'
+        page.click('#undo')
+        page.click('#undo')
+        assert '76' in page.inner_text('#metrics')
     def survey():
         assert 'Survey passed' in page.inner_text('#status')
         page.click('#examples')
@@ -51,6 +99,12 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#status').innerText.includes('passed')")
         assert page.is_hidden('#trace')
         assert '20' in page.inner_text('#metrics')
+        with page.expect_download() as event:
+            page.click('#plan')
+        painted=json.loads(event.value.path().read_text())
+        assert painted['rooms'][2][4]=='Valve house'
+        assert [9,5,'#'] in painted['marks']
+        assert painted['links']==json.loads((root/'examples/bypass.plan.json').read_text())['links']
         page.fill('#minimum','21')
         page.press('#minimum','Enter')
         assert 'Rule failed' in page.inner_text('#status')
@@ -102,6 +156,7 @@ with sync_playwright() as p:
                     assert origin+'src/editor.js' in requests and origin+'src/style.css' in requests
                     assert all(url.startswith(origin) for url in requests),requests
                     page.context.set_offline(True)
+                    architect()
                     survey()
                     requests.clear()
                 finally:
@@ -111,6 +166,7 @@ with sync_playwright() as p:
         project_path()
         load('index.html')
         load('build/Level-Edit.html')
+        architect()
         survey()
         load('build/Level-Edit.html')
         capture('editor')
@@ -162,7 +218,14 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':390,'height':844})
         page.wait_for_function("document.documentElement.scrollWidth<=390")
         page.wait_for_selector('#toast',state='hidden')
+        assert page.evaluate("document.querySelector('#name').scrollWidth<=document.querySelector('#name').clientWidth")
         capture('mobile')
+        page.click('#architect')
+        page.click('#demo')
+        page.wait_for_selector('#apply:enabled')
+        assert page.evaluate("document.querySelector('#source').scrollWidth<=document.querySelector('#source').clientWidth")
+        capture('mobile-architect')
+        page.keyboard.press('Escape')
         page.click('#play')
         page.click('[data-key=w]')
         page.click('#back')

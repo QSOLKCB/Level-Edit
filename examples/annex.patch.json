@@ -1,0 +1,8 @@
+{
+  "format": "patch/1",
+  "base": "d9ae7ffc237b63e366ae694439dadc06eba9e5def09a576d791d075e2b750612",
+  "ops": [
+    ["room", 9, [7, 6, 3, 3, "Pump annex"]],
+    ["tile", 8, 7, "~"]
+  ]
+}
