@@ -1,5 +1,8 @@
 name: Level checks
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -8,9 +11,11 @@ jobs:
     timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.5
+      - name: Get Bun 1.3.5
+        run: |
+          curl -fsSL --retry 3 https://github.com/oven-sh/bun/releases/download/bun-v1.3.5/bun-linux-x64.zip -o "$RUNNER_TEMP/bun.zip"
+          unzip -q "$RUNNER_TEMP/bun.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/bun-linux-x64" >> "$GITHUB_PATH"
       - name: Verify solver, example plans and bundle
         run: |
           bun tests/engine.cjs
