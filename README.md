@@ -1,6 +1,28 @@
 # Level-Edit
 
-**LE-001 · The Cartographer** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+[**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
+
+**LE-002 · The Surveyor** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Find a forbidden shortcut
+
+Choose **Maps → Foundry Bypass**. The map is playable but fails its design brief. It takes 14 steps to finish instead of the requested 20, and a shortcut skips the amber checkpoint.
+
+1. Choose **Trace route** under the failed checkpoint. Step 7 of the highlighted route lands at **(9, 5)**. Scrub the slider or use its arrow keys to inspect the exact grid coordinates.
+2. Select **Wall** and paint that tile. The solution now takes 20 steps, crosses the checkpoint and leaves the blue room optional. Undo to reopen the shortcut.
+3. Select **Playtest → Run route** to replay the highlighted path. **Return to shortest route** clears the inspection.
+
+### Write a design brief
+
+| Survey control | What passes |
+| --- | --- |
+| **Minimum steps** | The shortest legal solution reaches the requested length. Clear it or use zero to disable. |
+| **+ Room** | Drag across an optional region. The player can enter at least one cell in it and can also finish without entering any of it. Each region is tested separately. |
+| **+ Checkpoint** | Click a required tile. No winning route may skip it, even a longer detour. The order of checkpoints is unrestricted. |
+
+Survey marks describe existing tiles and never change collision. Blue outlines mark optional regions. Amber squares mark checkpoints. Choose × to remove a rule or press Esc to cancel placement. Editing a rule participates in undo and redo.
+
+A failed rule keeps **Playtest** available whenever there is a legal route. The report identifies the rule and contains the failing route with coordinates. For an unreachable room the trace ends at the nearest reachable tile. When a room is unavoidable, the editor shows a crossing and independently checks that no route around the room exists.
 
 ## Try the two-wing puzzle
 
@@ -8,7 +30,7 @@ Open `index.html` from a checkout in a modern browser, or open the standalone `L
 
 1. Start in **Cinder Exchange**. Follow the dotted route, or turn it off to explore. Enter **Playtest** and step on both relays to unlock the exit. **Run route** walks the shortest solution from the start.
 2. Return to the map. Pick a brush or press 1–9. Drag to paint, right-click for floor and use Ctrl/Cmd+Z to undo. Placing the start, exit or a relay moves its existing marker. The outside wall is fixed.
-3. In **AI handoff**, describe a change and choose **Copy AI brief**. It prepares the request, format, current map and diagnostics. Paste the text into a model of your choice. The editor makes no network calls.
+3. In **AI handoff**, describe a change and choose **Copy AI brief**. It prepares the request, format, current map and diagnostics. Paste the text into a model of your choice. The handoff sends no data automatically.
 4. Paste the returned JSON into **Review / paste JSON** or use **Import JSON**. Check the dimensions, changed tile count and diagnostics before applying. Structurally invalid input cannot replace the map. You can apply a well-formed but unsolved draft to repair it.
 5. **Export** saves the current tile map. Save a check report separately for the next design pass. Export before closing the tab. The working session is in memory.
 
@@ -18,7 +40,7 @@ Open `index.html` from a checkout in a modern browser, or open the standalone `L
 
 [Authoring guide](AGENTS.md) · [Cinder Exchange](examples/cinder.plan.json) · [The Switchback](examples/lock.plan.json)
 
-The `plan/1` format lets an agent specify rectangular rooms, straight corridors and named tile types using coordinates. Compilation produces a `le/1` tile map with no executable code. Export preserves the tiles, not the original room construction history. The shortest route uses N, E, S and W as absolute directions.
+The `plan/1` format lets an agent specify rectangular rooms, straight corridors and named tile types using coordinates. Compilation produces a `le/1` tile map with no executable code. Export preserves the tiles and survey rules. Keep the original plan separately to retain the room construction history. The shortest route uses N, E, S and W as absolute directions.
 
 Try this in **Review / paste JSON**. The relay sits west of the start and the player must return through the start to unlock the gate.
 
@@ -36,15 +58,20 @@ From the repository root, use Python 3.10+ and Bun. Node.js 22+ can also run the
 bun tools/check.cjs examples/cinder.plan.json
 bun tools/check.cjs --compile examples/lock.plan.json > switchback.level.json
 bun tests/engine.cjs
+bun tests/survey.cjs
 python3 tools/pack.py
 ```
 
 The packer rebuilds the bundled examples, standalone HTML and a self-contained agent ZIP under 1,000,000 bytes in `build/`. It includes a checksum manifest. Only the editor, guide, examples, licence and validator are needed for an isolated design job.
 
-The tests compare the solver against an independent search on 1,000 seeded maps. The GitHub workflow also uses Python Playwright with Chrome offline and saves the standalone editor and screenshots as a workflow artifact. The check report uses exit code 0 for a solved level, 1 for a rejected or unsolved level and 2 for input or parsing errors.
+The two suites compare the solver and survey rules with independent searches on 2,000 seeded maps. The GitHub workflow also uses Python Playwright with Chrome under a local /Level-Edit/ prefix and offline and saves the standalone editor and screenshots as a workflow artifact. The check report uses exit code 0 for a solved level passing all rules, 1 for a rejected, unsolved or failing level and 2 for input or parsing errors.
+
+## GitHub Pages
+
+GitHub Pages serves the root of `main`. The root `index.html` loads its scripts and stylesheet using relative URLs. The `.nojekyll` marker keeps these files static. There is no second publisher in the test workflow. Keep `src/samples.js` committed after rebuilding the examples.
 
 ## Scope
 
-The first release candidate uses one floor, cardinal movement and two optional permanent relays. It supports 5–48 columns and 3–32 rows. There is no built-in language model. The JSON is game-neutral. A game-specific adapter would still need to define scale, collision and entity behaviour.
+The editor uses one floor, cardinal movement and two optional permanent relays. It supports 5–48 columns and 3–32 rows. There is no built-in language model. The JSON is game-neutral. A game-specific adapter would still need to define scale, collision and entity behaviour.
 
 [Roadmap](ROADMAP.md) · QSOL-IMC · [Apache-2.0](LICENSE)

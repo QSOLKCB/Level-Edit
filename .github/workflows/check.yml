@@ -19,11 +19,12 @@ jobs:
       - name: Verify solver, example plans and bundle
         run: |
           bun tests/engine.cjs
+          bun tests/survey.cjs
           bun tools/check.cjs examples/cinder.plan.json
           bun tools/check.cjs --compile examples/lock.plan.json | bun tools/check.cjs
-          python3 tools/build.py
+          python3 tools/pack.py
           git diff --exit-code -- src/samples.js
-      - name: Test Chrome offline
+      - name: Test Chrome under /Level-Edit/ and offline
         run: |
           python3 -m venv "$RUNNER_TEMP/check"
           "$RUNNER_TEMP/check/bin/python" -m pip install playwright==1.56.0

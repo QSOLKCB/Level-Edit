@@ -11,7 +11,8 @@ Or use {"format":"plan/1","name":"...","size":[9,7],"rooms":[[1,1,3,5],[5,1,3,5]
 Coordinates are zero-based x east, y south. Width 5–48, height 3–32. Keep the outside ring solid #. Name 1–52 characters.
 Plans start solid. Rooms [x,y,width,height] carve floor, then links [x1,y1,x2,y2] carve straight horizontal or vertical lines including both ends. Use multiple links for bends. Finally marks [x,y,tile] override distinct interior cells. All arrays are required, up to 256 entries each.
 # wall, . floor, ~ impassable magma, exactly one S start and E exit. Optional a and b are unique relays. A and B are gates, each needs its matching relay. Multiple gates allowed.
-Walk one cardinal cell at a time. Stepping on a relay permanently opens its gates. E blocks passage until every placed relay is active. Allow backtracking. Give a valid route to E. Avoid isolated floor and unintended shortcuts. No external references or scripts.`;
+Walk one cardinal cell at a time. Stepping on a relay permanently opens its gates. E blocks passage until every placed relay is active. Allow backtracking. Give a valid route to E. Avoid isolated floor and unintended shortcuts. No external references or scripts.
+Both formats accept "survey":{"minSteps":20,"optionalRooms":[[1,1,2,2]],"checkpoints":[[4,3]]}. Preserve the existing survey unless explicitly asked to change it. All keys are optional. Minimum 0–6144 applies to the shortest solution. Each optional rectangle must be reachable and individually skippable. Every solution must cross each checkpoint, in any order. Use up to eight interior rectangles and eight interior points, no duplicates. Fix failing routes by editing tiles, not by weakening rules.`;
 
   function requireThat(condition, code, message, details = {}) {
     if (!condition) throw Object.assign(new Error(message), {issue:{code,message,...details}});
@@ -22,6 +23,7 @@ Walk one cardinal cell at a time. Stepping on a relay permanently opens its gate
     const plan = format === 'plan/1';
     requireThat(plan || format === 'le/1','FORMAT','Use le/1 or plan/1.');
     const fields = plan ? ['format','name','size','rooms','links','marks'] : ['format','name','rows'];
+    fields.push('survey');
     for (const key of Object.keys(input)) requireThat(fields.includes(key),'FIELD','Unknown field: '+key.slice(0,50));
     requireThat(typeof name === 'string' && name.trim() && name.length <= 52 && !/[\x00-\x1f]/.test(name),
       'NAME','Use a name of 1–52 characters on one line.');
@@ -69,7 +71,9 @@ Walk one cardinal cell at a time. Stepping on a relay permanently opens its gate
         requireThat(interior(x,y) || row[x]==='#','BORDER','Close the border at '+x+', '+y+'.',{x,y});
       }
     });
-    return {format:'le/1',name:name.trim(),rows:result.slice()};
+    const map={format:'le/1',name:name.trim(),rows:result.slice()};
+    if(Object.hasOwn(input,'survey'))map.survey=validateSurvey(input.survey,interior);
+    return map;
   }
 
   function world(level) {
@@ -85,6 +89,125 @@ Walk one cardinal cell at a time. Stepping on a relay permanently opens its gate
     const [dx,dy]=directions[d], next=pos+dx+dy*g.w, t=g.cells[next];
     return blocked(t,mask,g.need) ? null : {pos:next,mask:mask|bit(t)};
   }
+  // Every rule is advisory to movement. Never make a map pass by blocking a shortcut.
+  function validateSurvey(value, interior) {
+    requireThat(value && typeof value==='object' && !Array.isArray(value),'SURVEY','Expected a survey object.');
+    const survey={};
+    for(const key of Object.keys(value)){
+      const field='survey.'+key, data=value[key];
+      if(key==='minSteps'){
+        requireThat(integer(data)&&data>=0&&data<=6144,'MIN_STEPS','Set a minimum from 0 to 6144.',{path:field});
+        survey.minSteps=data;
+        continue;
+      }
+      const room=key==='optionalRooms';
+      requireThat(room||key==='checkpoints','FIELD','Unknown survey rule: '+key.slice(0,50));
+      requireThat(Array.isArray(data)&&data.length<=8,'LIST',field+' needs up to eight entries.',{path:field});
+      const seen=new Set();
+      survey[key]=data.map((tuple,i)=>{
+        const path=field+'['+i+']';
+        requireThat(Array.isArray(tuple)&&tuple.length===(room?4:2)&&tuple.every(integer),
+          'TUPLE','Expected '+(room?'[x,y,width,height]':'[x,y]')+' at '+path,{path});
+        const [x,y,w=1,h=1]=tuple;
+        requireThat(w>0&&h>0&&interior(x,y)&&interior(x+w-1,y+h-1),'BOUNDS',path+' must fit inside the border.',{path});
+        requireThat(!seen.has(tuple.join()),'DUPLICATE','Duplicate rule at '+path,{path,x,y});
+        seen.add(tuple.join());
+        return tuple.slice();
+      });
+    }
+    return survey;
+  }
+
+  // Breadth-first search over (cell, relay mask). Exclusions affect one proof only.
+  function search(g,exclude=()=>false){
+    const {cells,start,exit}=g,n=cells.length;
+    const parent=new Int32Array(n*4).fill(-1),via=new Uint8Array(n*4);
+    const queue=[],visited=new Map();
+    if(!exclude(start)){
+      parent[start]=start;
+      queue.push(start);visited.set(start,start);
+    }
+    let end=-1;
+    for(let i=0;i<queue.length;i++){
+      const id=queue[i],pos=id%n,mask=Math.floor(id/n);
+      if(pos===exit){if(end<0)end=id;continue;}
+      for(let d=0;d<4;d++){
+        const next=move(g,pos,mask,d);
+        if(!next||exclude(next.pos))continue;
+        const key=next.pos+next.mask*n;
+        if(parent[key]!==-1)continue;
+        parent[key]=id;via[key]=d;queue.push(key);
+        if(!visited.has(next.pos))visited.set(next.pos,key);
+      }
+    }
+    function path(id){
+      if(id===-1)return null;
+      let s='';
+      for(;id!==start;id=parent[id])s=compass[via[id]]+s;
+      return s;
+    }
+    return {visited,explored:queue.length,route:path(end),path};
+  }
+
+  function trace(g,route){
+    let p=g.start;
+    const coords=[[p%g.w,Math.floor(p/g.w)]];
+    for(const dir of route){
+      const [dx,dy]=directions[compass.indexOf(dir)];
+      p+=dy*g.w+dx;
+      coords.push([p%g.w,Math.floor(p/g.w)]);
+    }
+    return coords;
+  }
+
+  function surveyLevel(g,rules,base,report){
+    const {w}=g;
+    const checks=report.checks=[];
+    function record(rule,path,code,message,extra={},route=null,kind='counterexample'){
+      const check={rule,path,ok:!code,message,...extra};
+      checks.push(check);
+      if(!code)return;
+      check.code=code;
+      if(route!==null)check.witness={kind,route,coordinates:trace(g,route)};
+      report.issues.push({code,message,path,check:checks.length-1,...extra});
+      report.ok=false;
+    }
+    if(rules.minSteps>0){
+      const short=report.steps<rules.minSteps;
+      record('minSteps','survey.minSteps',short?'TOO_SHORT':null,
+        short?'Exit reached in '+report.steps+' steps. Minimum is '+rules.minSteps+'.':
+          report.steps+' steps meets the minimum of '+rules.minSteps+'.',
+        {minSteps:rules.minSteps,steps:report.steps},short?base.route:null);
+    }
+    for(const [i,[x,y,width,height]] of (rules.optionalRooms||[]).entries()){
+      const path='survey.optionalRooms['+i+']',box={x,y,width,height};
+      const dist=p=>Math.max(x-p%w,0,p%w-(x+width-1))+
+        Math.max(y-Math.floor(p/w),0,Math.floor(p/w)-(y+height-1));
+      const inside=p=>dist(p)===0;
+      let nearest=g.start;
+      for(const p of base.visited.keys())if(dist(p)<dist(nearest))nearest=p;
+      if(!inside(nearest)){
+        record('optionalRooms',path,'ROOM_UNREACHABLE','No reachable tile inside this room. Trace stops at the nearest reachable cell.',
+          box,base.path(base.visited.get(nearest)),'nearest');
+        continue;
+      }
+      const around=search(g,inside);
+      if(around.route===null){
+        record('optionalRooms',path,'ROOM_REQUIRED','Every solution enters this room. Add a way around it.',
+          box,base.route,'required-crossing');
+      }else{
+        record('optionalRooms',path,null,'Reachable and skippable in '+around.route.length+' steps.',
+          {...box,skipSteps:around.route.length});
+      }
+    }
+    for(const [i,[x,y]] of (rules.checkpoints||[]).entries()){
+      const bypass=search(g,p=>p===y*w+x).route;
+      record('checkpoints','survey.checkpoints['+i+']',bypass===null?null:'BYPASS',
+        bypass===null?'Every solution visits this tile.':'A '+bypass.length+'-step route skips this tile.',
+        {x,y},bypass);
+    }
+  }
+
   function check(input) {
     let level;
     try { level=compile(input); }
@@ -103,34 +226,18 @@ Walk one cardinal cell at a time. Stepping on a relay permanently opens its gate
     const report={ok:false,width:w,height:h,issues,warnings,route:null};
     if(issues.length) return report;
 
-    // A position visited before unlocking a gate must be revisited with the new mask.
-    const n=cells.length, parent=new Int32Array(n*4).fill(-1), via=new Uint8Array(n*4);
-    const queue=[start], visited=new Set([start]);
-    parent[start]=start;
-    let end=-1;
-    for(let i=0;i<queue.length;i++){
-      const id=queue[i], pos=id%n, mask=Math.floor(id/n);
-      if(pos===exit){ if(end<0) end=id; continue; }
-      for(let d=0;d<4;d++){
-        const next=move(g,pos,mask,d);
-        if(!next) continue;
-        const key=next.pos+next.mask*n;
-        if(parent[key]!==-1) continue;
-        parent[key]=id; via[key]=d; queue.push(key); visited.add(next.pos);
-      }
-    }
-    report.exploredStates=queue.length;
+    const base=search(g),{visited}=base;
+    report.exploredStates=base.explored;
     report.reachableCells=visited.size;
     report.walkableCells=cells.replace(/[#~]/g,'').length;
     for(const t of 'ab'){
       const p=cells.indexOf(t);
       if(p>=0 && !visited.has(p)) issue('RELAY_BLOCKED','Reach '+t+' before opening '+t.toUpperCase()+'. Check walls and gates.',p);
     }
-    if(end<0) issue('EXIT_BLOCKED','No route to E with all relays active.',exit);
+    if(base.route===null) issue('EXIT_BLOCKED','No route to E with all relays active.',exit);
     else {
-      let s='';
-      for(let id=end;id!==start;id=parent[id]) s=compass[via[id]]+s;
-      report.route=s;report.steps=s.length;report.ok=true;
+      report.route=base.route;report.steps=base.route.length;report.ok=true;
+      if(level.survey)surveyLevel(g,level.survey,base,report);
     }
     const count=report.walkableCells-visited.size;
     if(count){
@@ -139,6 +246,6 @@ Walk one cardinal cell at a time. Stepping on a relay permanently opens its gate
     }
     return report;
   }
-  return {contract,compile,check,world,move,blocked,bit,compass,directions,tiles};
+  return {contract,compile,check,world,move,blocked,bit,compass,directions,tiles,trace};
 })();
 if(typeof module !== 'undefined') module.exports=Level;

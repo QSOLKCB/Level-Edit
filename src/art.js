@@ -43,7 +43,7 @@ const Art = (() => {
     c.textAlign='center';c.textBaseline='middle';c.fillStyle=gate?col:'#0a1521';
     c.font='bold 18px monospace';c.fillText(labels[t],0,.6);c.restore();
   }
-  function board(c,g,box,steps,hover,brush){
+  function board(c,g,box,steps,hover,brush,proof){
     const {x,y,s}=box,{w,h,cells}=g;
     c.save();c.translate(x,y);
     c.fillStyle='#8296a9';c.font='10px monospace';c.textAlign='center';c.textBaseline='middle';
@@ -71,8 +71,8 @@ const Art = (() => {
     if(steps.length){
       c.lineJoin='round';c.lineCap='round';
       const pts=steps.map(p=>[(p%w+.5)*s,(Math.floor(p/w)+.5)*s]);
-      line(c,'#0c3635da',s*.2,pts);
-      c.setLineDash([s*.21,s*.19]);line(c,'#89ffde',s*.088,pts);c.setLineDash([]);
+      line(c,proof?'#68252a':'#0c3635da',s*.2,pts);
+      c.setLineDash([s*.21,s*.19]);line(c,proof?'#ffac97':'#89ffde',s*.088,pts);c.setLineDash([]);
     }
     for(let p=0;p<cells.length;p++)icon(c,cells[p],p%w*s,Math.floor(p/w)*s,s);
     if(hover){
@@ -164,5 +164,29 @@ const Art = (() => {
     c.beginPath();c.moveTo(0,-8);c.lineTo(-5,5);c.lineTo(0,3);c.lineTo(5,5);c.closePath();
     c.strokeStyle='#132433';c.lineWidth=2;c.stroke();c.fillStyle='#fff';c.fill();c.restore();
   }
-  return {tile,icon,board,firstPerson,colours,labels};
+  function overlay(c,box,survey,selection,cursor){
+    const {x,y,s}=box;
+    c.save();c.translate(x,y);
+    function outline([i,j,w,h],col){
+      rect(c,col+'29',i*s,j*s,w*s,h*s);
+      c.strokeStyle=col;c.lineWidth=2;c.setLineDash([6,3]);
+      c.strokeRect(i*s+1,j*s+1,w*s-2,h*s-2);c.setLineDash([]);
+    }
+    for(const r of survey?.optionalRooms||[])outline(r,'#84deff');
+    for(const [i,j] of survey?.checkpoints||[]){
+      const a=i*s,b=j*s;
+      c.strokeStyle='#ffc16b';c.lineWidth=Math.max(1.5,s*.08);
+      c.strokeRect(a+1,b+1,s-2,s-2);
+      rect(c,'#ffc16b',a,b,s*.34,s*.2);
+    }
+    if(selection)outline(selection,'#fffffa');
+    if(cursor){
+      const [i,j]=cursor;
+      c.beginPath();c.arc((i+.5)*s,(j+.5)*s,s*.34,0,Math.PI*2);
+      c.strokeStyle='#fff';c.lineWidth=2;c.fillStyle='#fb624e';c.fill();c.stroke();
+    }
+    c.restore();
+  }
+
+  return {tile,icon,board,overlay,firstPerson,colours,labels};
 })();

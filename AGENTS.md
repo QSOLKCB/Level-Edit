@@ -15,7 +15,7 @@ Design one original, playable level that meets the user's brief. Return one plai
 }
 ```
 
-Use exactly the fields shown. Coordinates are zero-based with (0,0) at top left. X increases east, Y south. Name the level on one line, 1–52 UTF-16 units. Keep JSON under 100,000 UTF-8 bytes. Use 5–48 columns and 3–32 rows. Leave the outside ring solid. Include all three arrays even when empty, with at most 256 entries each.
+Use the fields shown and optionally add a survey. Coordinates are zero-based with (0,0) at top left. X increases east, Y south. Name the level on one line, 1–52 UTF-16 units. Keep JSON under 100,000 UTF-8 bytes. Use 5–48 columns and 3–32 rows. Leave the outside ring solid. Include all three arrays even when empty, with at most 256 entries each.
 
 1. Start with solid walls. Rooms [x,y,width,height] carve rectangular floors. Sizes are positive and coordinates are integers.
 2. Links [x1,y1,x2,y2] carve a straight horizontal or vertical corridor including both endpoints. For a bend, join two links.
@@ -36,6 +36,32 @@ For a small edit you can send the complete compiled grid directly. All rows have
 | `E` | Exactly one exit. Blocks passage until every placed relay is active. Reaching it ends the run. |
 | `a`, `b` | Zero or one of each relay. Step onto it to activate it permanently. |
 | `A`, `B` | Gates require the matching lower-case relay. One relay can unlock many gates. |
+
+## Survey rules for either format
+
+The optional top-level `survey` object persists through compilation and export. Preserve it when revising a map unless the designer explicitly asks you to change it. Repair violations by editing geometry.
+
+```json
+{
+  "format": "le/1",
+  "name": "Inspection bay",
+  "rows": ["#########", "#S.....E#", "###.#####", "##...####", "#########"],
+  "survey": {
+    "minSteps": 6,
+    "optionalRooms": [[2,3,3,1]],
+    "checkpoints": [[5,1]]
+  }
+}
+```
+
+- All three survey keys are optional. `minSteps` is an integer from 0 to 6144. Zero disables the minimum.
+- `optionalRooms` contains up to eight distinct [x,y,width,height] rectangles. Each must contain a reachable cell and permit at least one winning route avoiding the entire rectangle. Regions are tested independently. Marking a region never creates floor.
+- `checkpoints` contains up to eight distinct [x,y] tiles. Every solution must visit each one, without a prescribed order. If removing a tile from the search still permits a solution, the checker reports a forbidden bypass even when that route is longer.
+- Use integers, positive dimensions and positions inside the border. A checkpoint on a wall fails because every winning route avoids it.
+
+A playable level can have `ok:false` and still contain a `route`. Check `issues` and the matching `checks` entry before returning it. Failed rules contain a `witness` with a route and a coordinate pair per step including the start at index 0. The compact AI brief keeps the direction string and omits the coordinate array. Use the full report for coordinates. A `nearest` trace stops at the closest reachable cell by Manhattan distance. A `required-crossing` trace illustrates an unavoidable room. The exclusion search establishes necessity. If no solution exists, fix basic reachability first and rerun the survey.
+
+For a repair exercise, check `examples/bypass.plan.json`. It intentionally fails. Add [9,5,"#"] to its marks for a 20-step solution that passes all rules.
 
 ## Check and repair
 
