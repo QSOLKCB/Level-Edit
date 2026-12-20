@@ -24,7 +24,8 @@ scripts=[(root/'src'/f'{name}.js').read_text() for name in core]
 # Keep a copy of the worker source in the offline file. No importScripts over file://.
 worker='\n'.join([*scripts,(root/'src/factory-worker.js').read_text()])
 inline='<script type="text/plain" id="factorySource">'+worker.replace('</script',r'<\/script')+'</script>'
-(dest/'Level-Edit.html').write_text(page.replace('</body>',inline+'\n</body>'))
+# The editor checks for the embedded worker synchronously during startup.
+(dest/'Level-Edit.html').write_text(page.replace('<body>','<body>\n'+inline,1))
 # The standalone SDK can also create a worker with no paths or server.
 bundle='// QSOL-IMC · Apache-2.0\n(()=>{\nconst module=undefined;\nconst bundledWorker='+json.dumps(worker)+';\n'+'\n'.join([*scripts,sdk])+'\n})();\n'
 (dest/'LevelEditSDK.js').write_text(bundle)
