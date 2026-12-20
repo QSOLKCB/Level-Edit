@@ -2,7 +2,20 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-004 · The Translator** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-005 · The Playtester** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Review a walk
+
+Select **Review runs** under Validation. When there is no recording for this map, the panel shows a labelled **Foundry Bypass** example. It leaves the map you are editing untouched. A designer planned a 20-step walk through the valve house. The example player doubles back at (2, 6) and then crosses the central corridor. The detour adds two steps, the shortcut saves six, and the player reaches E in 16. The solver can finish in 14. The missed checkpoint at (9, 2) explains why this matters.
+
+1. Choose **Playtest** and walk with the keyboard or touch controls. **Review run** pauses automatic movement and opens a comparison. Esc closes the review so you can continue walking. Use **Back to edit → Review runs** to inspect the latest walk for the loaded map.
+2. Follow the dashed mint plan and solid amber trail. Pink rings mark a turn back, and crosses mark skipped checkpoints on completed runs. Select an event or scrub to a step for its coordinates and room. Difference is walked minus planned. Partial runs leave it blank.
+3. Finish a walk and choose **Use walk as plan**. Restart and try a different route. The pinned plan replaces the shortest route as the comparison for new walks on that map. **Use shortest** clears it. A selected survey witness still controls automatic playback.
+4. **Save run** writes a portable recording. **Save analysis** writes observations for a designer or AI. Reopen the matching plan or exported tile map and select **Review runs → Open run** to inspect the recording. A changed tile, map name, room or survey invalidates it.
+
+A shortcut is a shorter section between matching positions with identical relay inventories. Two routes of equal length can differ without either being a shortcut. Backtracks mark an immediate reversal, including necessary returns after a relay pickup. They do not automatically count as wasted steps.
+
+Only accepted moves are recorded. The editor keeps the latest walk and one pinned plan in memory. Save a run before making a new one or closing the tab. There is no recording upload, persistent tracking, clock or player identifier. The recorder covers the editor's grid walkthrough. PhaseOne has its own separate simulation.
 
 ## Walk your design in PhaseOne
 
@@ -49,7 +62,7 @@ A failed rule keeps **Playtest** available whenever there is a legal route. The 
 
 Open `index.html` from a checkout in a modern browser, or open the standalone `Level-Edit.html` after building. No game engine, API key, package install or local server is required.
 
-1. Start in **Cinder Exchange**. Follow the dotted route, or turn it off to explore. Enter **Playtest** and step on both relays to unlock the exit. **Run route** walks the shortest solution from the start.
+1. Start in **Cinder Exchange**. Follow the dotted route, or turn it off to explore. Enter **Playtest** and step on both relays to unlock the exit. **Run route** follows the shortest solution by default.
 2. Return to the map. Pick a brush or press 1–9. Drag to paint, right-click for floor and use Ctrl/Cmd+Z to undo. Placing the start, exit or a relay moves its existing marker. The outside wall is fixed.
 3. In **AI handoff**, describe a change and choose **Copy AI brief**. It prepares the request, current source, revision, patch format and diagnostics. Paste the text into a model of your choice. The handoff sends no data automatically.
 4. Paste the returned JSON into **Review / paste JSON** or use **Import JSON**. Check the dimensions, changed tile count and diagnostics before applying. Structurally invalid input cannot replace the map. Patches must pass validation. You can still import a well-formed full map as a draft for repairs.
@@ -82,6 +95,8 @@ bun tests/engine.cjs
 bun tests/survey.cjs
 bun tests/architect.cjs
 bun tests/translator.cjs
+bun tests/playtester.cjs
+bun tools/check.cjs --review examples/bypass.plan.json examples/bypass.run.json
 bun tools/check.cjs --revision examples/cinder.plan.json
 bun tools/check.cjs --apply examples/cinder.plan.json examples/annex.patch.json > revised.plan.json
 python3 tools/pack.py
@@ -91,7 +106,7 @@ The packer rebuilds the bundled examples, standalone HTML and a self-contained a
 
 For a paired offline kit, run `python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html` with your trusted PhaseOne build. Extract **all** of build/Level-Edit-PhaseOne.zip into one directory and open Level-Edit.html. The PhaseOne button in this edition opens the adjacent player file. Both programs work offline. To test both checkouts after building PhaseOne, run `node tests/phaseone.mjs ../PhaseOne` from the editor root.
 
-Tests compare the solver and survey rules with independent searches on 2,000 seeded maps and compare 1,000 generated edits against direct grid updates. The GitHub workflow exercises both a local `/Level-Edit/` site and the standalone file in Chrome. It saves screenshots, the editor and the AI kit as a workflow artifact. The check report uses exit code 0 for a solved level passing all rules, 1 for a rejected, unsolved or failing level and 2 for input or parsing errors.
+Tests compare the solver and survey rules with independent searches on 2,000 seeded maps and compare 1,000 generated edits against direct grid updates. The Playtester adds 1,000 comparisons of paired walks plus replay and invalid-input cases. The GitHub workflow exercises both a local `/Level-Edit/` site and the standalone file in Chrome. It saves screenshots, the editor and the AI kit as a workflow artifact. The check report uses exit code 0 for a solved level passing all rules, 1 for a rejected, unsolved or failing level and 2 for input or parsing errors.
 
 ## GitHub Pages
 

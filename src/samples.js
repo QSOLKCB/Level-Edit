@@ -545,3 +545,4 @@ const samples = [
   }
 ];
 const annex = {"format": "patch/1", "base": "d9ae7ffc237b63e366ae694439dadc06eba9e5def09a576d791d075e2b750612", "ops": [["room", 9, [7, 6, 3, 3, "Pump annex"]], ["tile", 8, 7, "~"]]};
+const exampleRun = {"format": "le-run/1", "base": "c42e47412129fc691a232228d07ded329822ca718de53a7204f61f5cc433ee9d", "origin": "example", "plan": "ENNNEEEEEEEEEEEESSSE", "route": "SNEEEEEEEEEEEEEE"};
