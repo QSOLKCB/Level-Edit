@@ -53,7 +53,7 @@
     </section>
     <section>
       <div class="caption">02 &nbsp; / &nbsp; The Surveyor</div>
-      <label class="row" for="minimum">Minimum steps<span class="spacer"></span><input id="minimum" type="number" required min="0" max="6144" step="1" placeholder="Off"></label>
+      <label class="row" for="minimum">Minimum steps<span class="spacer"></span><input id="minimum" type="number" min="0" max="6144" step="1" placeholder="Off"></label>
       <div class="row rules">
         <button id="room" aria-pressed="false">+ Room</button>
         <button id="checkpoint" aria-pressed="false">+ Checkpoint</button>
@@ -163,10 +163,10 @@
     <div id="properties">
       <label>Room<select id="roomList"></select></label>
       <label>Name<input id="roomName" maxlength="32" placeholder="Optional"></label>
-      <label>X<input id="roomX" type="number" required min="1" max="46"></label>
-      <label>Y<input id="roomY" type="number" required min="1" max="30"></label>
-      <label>Width<input id="roomW" type="number" required min="1" max="46"></label>
-      <label>Height<input id="roomH" type="number" required min="1" max="30"></label>
+      <label>X<input id="roomX" type="number" min="1" max="46"></label>
+      <label>Y<input id="roomY" type="number" min="1" max="30"></label>
+      <label>Width<input id="roomW" type="number" min="1" max="46"></label>
+      <label>Height<input id="roomH" type="number" min="1" max="30"></label>
       <button id="removeRoom">Remove</button>
     </div>
   </div>
@@ -260,8 +260,8 @@
   </div>
   <div class="dbar">
     <select id="pfMode" aria-label="Tile constraint"><option value="via">Via tile</option><option value="avoid">Avoid tile</option></select>
-    <label>X <input id="pfX" type="number" required min="0" step="1"></label>
-    <label>Y <input id="pfY" type="number" required min="0" step="1"></label>
+    <label>X <input id="pfX" type="number" min="0" step="1"></label>
+    <label>Y <input id="pfY" type="number" min="0" step="1"></label>
     <button id="pfSet">Set pin</button><button id="pfClear">Clear</button>
     <span id="pfNote" role="status"></span>
   </div>
