@@ -32,6 +32,14 @@
     return {...fields,...fixed};
   }
   class Client{
+    factory(job,options){
+      const engine=typeof module!=='undefined'?require('../../src/factory.js'):globalThis.LevelFactory;
+      return engine.run(job,options);
+    }
+    benchmark(job,options){
+      const engine=typeof module!=='undefined'?require('../../src/factory.js'):globalThis.LevelFactory;
+      return engine.benchmark(job,options);
+    }
     run(request){return api.run(request);}
     request(op,fields={}){return this.run(bind(fields,{api:version,op}));}
     async call(op,fields={}){return unwrap(await this.request(op,fields));}

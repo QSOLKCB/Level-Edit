@@ -595,6 +595,56 @@ with sync_playwright() as p:
         assert '6 steps' in page.inner_text('#banner')
         page.click('#back')
 
+    def factory(tag):
+        page.click('#openFactory')
+        assert page.input_value('#name')=='Cinder Exchange'
+        def download(button):
+            with page.expect_download() as f:
+                page.click(button)
+            return json.loads(f.value.path().read_bytes())
+        job=download('#fxJob')
+        assert job==json.loads((root/'examples/factory.json').read_bytes())
+        page.click('#fxRun')
+        page.wait_for_selector('#fxReport:enabled',timeout=25000)
+        first=download('#fxReport')
+        assert first['stats']['workers']==2
+        assert first['result']['summary']['agents']==288
+        line=[shutil.which('bun') or 'node',root/'cli/level-edit.cjs','factory','run','-']
+        reference=json.loads(subprocess.check_output(line,input=json.dumps(job).encode()))
+        assert first['result']==reference['result']
+        page.click('#fxList button:nth-child(2)')
+        selected=first['result']['rows'][1]
+        assert download('#fxSave')==selected['map']
+        assert download('#fxLayout')==selected['layout']
+        capture(tag+'-factory')
+        page.set_viewport_size({'width':390,'height':844})
+        assert page.eval_on_selector('#factory','d=>d.scrollWidth<=d.clientWidth')
+        capture(tag+'-factory-mobile')
+        page.set_viewport_size({'width':1440,'height':900})
+        page.click('#fxLoad')
+        assert page.input_value('#name')==selected['map']['name']
+        page.click('#undo')
+        assert page.input_value('#name')=='Cinder Exchange'
+        page.click('#openFactory')
+        page.select_option('#fxMode','simulate')
+        page.fill('#fxCount','10')
+        page.fill('#fxAgents','10')
+        page.evaluate("()=>{document.querySelector('#fxRun').click();document.querySelector('#fxPause').click()}")
+        page.wait_for_function("document.querySelector('#fxRun').innerText==='Resume'",timeout=20000)
+        partial=download('#fxReport')
+        page.click('#fxRun')
+        page.wait_for_selector('#fxReport:enabled',timeout=20000)
+        completed=download('#fxReport')
+        assert completed['stats']['reused']==len(partial['result']['rows'])>0
+        assert completed['result']['summary']['agents']==100
+        page.click('#fxBench')
+        page.wait_for_selector('#fxReport:enabled',timeout=20000)
+        benchmark=download('#fxReport')
+        assert benchmark['stats']['matched'] and benchmark['result']==completed['result']
+        assert 'Matched' in page.inner_text('#fxState')
+        page.keyboard.press('Escape')
+        assert page.input_value('#name')=='Cinder Exchange'
+
     def standalone_sdk():
         # Only the generated script and a local HTML shell, without the editor.
         with TemporaryDirectory() as folder:
@@ -611,6 +661,9 @@ with sync_playwright() as p:
                         wins:run.result.wins,receipt:run.receipt};
             }""",source)
             assert result==json.loads(subprocess.check_output([sys.executable,'-S',root/'sdk/python/example.py']))
+            job=json.loads((root/'examples/factory.json').read_bytes())
+            summary=page.evaluate('async q=>(await new LevelEditSDK.Client().factory(q,{workers:2})).result.summary',job)
+            assert summary['agents']==288 and summary['wins']==190
             assert not requests,requests
 
     def interface():
@@ -662,7 +715,7 @@ with sync_playwright() as p:
             kit=Path(folder)
             for name in ('tools','src','examples','cli','schemas','sdk'):
                 shutil.copytree(root/name,kit/name)
-            for name in ('index.html','LICENSE','README.md','AGENTS.md','ROADMAP.md','API.md','SDK.md','level-edit'):
+            for name in ('index.html','LICENSE','README.md','AGENTS.md','ROADMAP.md','API.md','SDK.md','FACTORY.md','level-edit'):
                 shutil.copy(root/name,kit/name)
             stub=kit/'target.html'
             stub.write_text('<title>Offline destination</title>')
@@ -696,6 +749,8 @@ with sync_playwright() as p:
                     assert page.goto(origin).status==200
                     page.wait_for_function("document.querySelector('#status').innerText.includes('Survey passed')")
                     assert origin+'src/editor.js' in requests and origin+'src/style.css' in requests
+                    factory('served')
+                    page.goto(origin)
                     assert all(url.startswith(origin) for url in requests),requests
                     page.context.set_offline(True)
                     requests.clear()
@@ -717,6 +772,9 @@ with sync_playwright() as p:
         standalone_sdk()
         project_path()
         paired_launch()
+        load('build/Level-Edit.html')
+        factory('offline')
+        assert not requests,requests
         load('index.html')
         load('build/Level-Edit.html')
         interface()

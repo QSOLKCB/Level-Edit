@@ -95,6 +95,31 @@ class Client:
             raise TransportError("Unexpected API version, response, ordering or process exit.")
         return rows
 
+    def factory(self, job: Document, *, workers: int = 1, limit: int | None = None,
+                checkpoint: str | os.PathLike | None = None,
+                resume: str | os.PathLike | None = None, benchmark: bool = False) -> Document:
+        """Execute one offline Factory job. Preserve rejected rows and execution statistics."""
+        if not self.runtime:
+            raise TransportError("Install Bun or specify a local runtime.")
+        args = [self.runtime, _CLI, "factory", "benchmark" if benchmark else "run",
+                "-", "--workers", str(workers)]
+        for flag, value in (("--limit", limit), ("--checkpoint", checkpoint), ("--resume", resume)):
+            if value is not None:
+                args.extend([flag, str(value)])
+        payload = _encode(job)
+        try:
+            proc = subprocess.run(args, input=payload, capture_output=True, timeout=self.timeout)
+            output = json.loads(proc.stdout)
+        except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
+            raise TransportError(f"Factory invocation failed: {exc}") from exc
+        if _check_reply(output, {}) and not output["ok"]:
+            raise LevelEditError(output)
+        if not (isinstance(output, dict) and isinstance(output.get("result"), dict)
+                and output["result"].get("format") == "le-results/1"
+                and isinstance(output.get("stats"), dict) and proc.returncode in (0, 1, 2)):
+            raise TransportError("Unexpected Factory response.")
+        return output
+
     def run(self, request: Document) -> Document:
         """Round-trip a complete versioned request, including any caller ID."""
         return self._exchange([request], "request")[0]

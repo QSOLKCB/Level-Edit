@@ -1,0 +1,9 @@
+{
+  "format": "le-factory/1",
+  "mode": "generate",
+  "size": "standard",
+  "style": "standard",
+  "seed": 42,
+  "count": 12,
+  "agents": 24
+}
