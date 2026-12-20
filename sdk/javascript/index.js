@@ -94,6 +94,7 @@
     pathfind(options){return this.call('pathfind',options);}
     simulate(options){return this.call('simulate',options);}
     balance(options){return this.call('balance',options);}
+    evolve(options){return this.call('evolve',options);}
     prove(options){return this.call('prove',options);}
     recommend(options){return this.call('recommend',options);}
     versus(layout,challenger,options={}){

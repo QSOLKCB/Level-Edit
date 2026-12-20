@@ -2,7 +2,17 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-013 · The Factory** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-014 · The Evolution Engine** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Evolve an encounter
+
+Open **Evolution · Compare layouts** to test your draft against alternatives on the same routes. Set a clear-rate goal and a target for stationary turns. Inspect the layouts that offer different trade-offs, then stage a choice in Director with undo. The survey and map stay unchanged.
+
+```sh
+./level-edit evolve examples/cinder.plan.json --target 65 --pace 25 --generations 3 --seed 42 --raw > evolution.json
+```
+
+[Compare Cinder layouts and read the scores](EVOLUTION.md)
 
 ## Run a batch
 
@@ -17,7 +27,7 @@ Open **AI handoff → Factory · Run a batch** to generate plans, compare agent 
 
 [JavaScript and Python guide](SDK.md) · [JavaScript example](sdk/javascript/example.mjs) · [Python example](sdk/python/example.py)
 
-Load a plan, preview a revision-bound patch, apply it to a new copy and simulate an encounter. Both clients use API 1.0.0 and expose all 21 operations. The Python client uses the standard library and a local Bun or Node runtime. The browser SDK runs directly in the editor. Run the matching examples from the checkout or extracted AI kit.
+Load a plan, preview a revision-bound patch, apply it to a new copy and simulate an encounter. Both clients use API 1.0.0 and expose all 22 operations. The Python client uses the standard library and a local Bun or Node runtime. The browser SDK runs directly in the editor. Run the matching examples from the checkout or extracted AI kit.
 
 ```sh
 bun sdk/javascript/example.mjs
@@ -26,7 +36,7 @@ python3 sdk/python/example.py
 
 ## Use Level-Edit from an AI agent
 
-Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.1.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
+Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.2.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
 
 ```sh
 bun cli/level-edit.cjs capabilities --compact

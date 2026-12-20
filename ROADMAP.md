@@ -17,7 +17,7 @@
 | LE-011 · The Interface | Implemented. [API 1.0.0 and CLI 2.0.0](API.md), offline schemas and agent discovery. | Replay a browser request in the CLI with the same receipt, stream 1,000 requests in order and keep legacy checks passing. |
 | LE-012 · The Toolsmith | Implemented. [JavaScript and Python SDKs](SDK.md) over API 1.0.0, an embeddable offline script and editor replay examples. | Both clients reproduce the same checked source, issues and seeded combat results. |
 | LE-013 · The Factory | Implemented. [Seeded plan generation, parallel simulation, resumable jobs and benchmarking](FACTORY.md). | Compare serial and parallel runs for identical ordered results, report throughput and resume interrupted jobs. |
-| LE-014 · The Evolution Engine | Planned. Optimise several design goals together. | Preserve survey rules and show trade-offs between route diversity, pacing and difficulty on unseen seeds. |
+| LE-014 · The Evolution Engine | Implemented. [Evolve patrols and roles across three design goals](EVOLUTION.md). | Preserve survey rules and show trade-offs between route diversity, pacing and difficulty on unseen seeds. |
 | LE-015 · The Bridge | Planned. Local MCP server and optional HTTP API. | Discover and run the same operations on loopback while the offline editor remains independent. |
 | LE-016 · The World Builder | Planned. Multi-level campaigns and interconnected worlds. | Verify a complete campaign route across transitions, carried state and return visits. |
 | LE-017 · The Exporter | Planned. More engine adapters and 3D geometry exports. | Reproduce spawn, solid boundaries, scale and gate behaviour in each target. |

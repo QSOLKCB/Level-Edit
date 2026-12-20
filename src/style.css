@@ -468,3 +468,48 @@ summary{cursor:pointer}
   #factory button{padding:8px;font-size:12px}
   #fxName{width:100%}
 }
+
+/* Evolution · validation scores and the selected route share one view. */
+#evolution{max-width:min(96vw,1060px);max-height:94dvh}
+#evolution .caption{color:var(--a);margin:0}
+#evTitle{margin:4px 0;overflow-wrap:anywhere}
+#evControls{display:grid;grid-template-columns:1fr 1.25fr 1fr 1.1fr auto auto;align-items:end;gap:9px;margin:12px 0}
+#evControls label,#evolution p,#evolution details{font-size:12px;color:var(--muted)}
+#evControls input,#evControls select{display:block;width:100%;min-width:0;padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid #3d5366;border-radius:6px;margin-top:4px;font:14px var(--mono);height:36px}
+#evStatus,#evChanges{color:var(--cool);background:#0c161e;border-left:3px solid currentColor;padding:9px 12px;margin:10px 0;font:12px/1.55 var(--mono);overflow-wrap:anywhere}
+#evChanges{color:var(--a)}
+#evGrid{display:grid;grid-template-columns:1fr 1.14fr;gap:12px}
+#evGrid>div{background:#0b141d;border:1px solid #304250;border-radius:9px;min-width:0;padding:12px}
+.evBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.evBar small{color:var(--cool);font:11px var(--mono)}
+#evGrid>div+div small{color:var(--a)}
+.evRow{width:100%;display:grid;grid-template-columns:1.13fr 1fr 1fr 1fr;align-items:center;text-align:right;gap:5px;font:13px var(--mono);padding:11px 9px}
+.evRow span:first-child{text-align:left}
+.evHead{color:var(--muted);font:12px system-ui;padding:7px 9px}
+#evList,#evRoutes{display:grid;gap:6px}
+#evList span[data-front=true],#evolution summary{color:var(--cool)}
+#evList span:not(:first-child){position:relative;padding-bottom:6px}
+#evList span:not(:first-child):after{content:'';position:absolute;bottom:0;right:0;height:2px;background:var(--a);width:var(--score)}
+#evList span:last-child:after{background:var(--cool)}
+#evMetrics{line-height:1.6}
+#evolution summary{cursor:pointer}
+#evMap{display:block;width:100%;background:radial-gradient(#1a2b38,#101921);border-radius:6px}
+#evRoutes{grid-template-columns:repeat(2,1fr);margin-top:9px}
+#evRoutes button{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:12px;padding:8px}
+#evRoutes span{font:12px var(--mono)}
+#evolution .dbar{margin:0}
+#evolution #evReplay{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+#evAgent{max-width:100%}
+@media(max-width:900px){
+  #evGrid{grid-template-columns:100%}
+  #evControls{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:550px){
+  #evControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #evGrid>div{padding:8px}
+  .evRow{font-size:11px;padding:9px 5px;gap:2px}
+  .evHead{font-size:10px}
+  #evRoutes button{flex-direction:column}
+  #evolution .dbar button{font-size:12px;padding:8px}
+  #evolution .dbar .spacer{display:none}
+}

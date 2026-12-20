@@ -10,7 +10,7 @@ Open **AI handoff → Factory · Run a batch**. The default job makes 12 editabl
 
 ## CLI
 
-Run from a checkout or extracted kit. Use Bun 1.3.5 or substitute `node cli/level-edit.cjs` with Node 24. Each command emits a JSON document. Choose a new directory for a new run.
+Run from a checkout or extracted kit. Use Bun 1.4.5 or substitute `node cli/level-edit.cjs` with Node 24. Each command emits a JSON document. Choose a new directory for a new run.
 
 ```sh
 ./level-edit factory run examples/factory.json --workers 4 --checkpoint run-42 --limit 5 > partial.json

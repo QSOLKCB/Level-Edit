@@ -8,7 +8,7 @@ Both clients expose [Factory jobs](FACTORY.md). Use `await client.factory(job, {
 
 ## Run matching examples
 
-From the project root with Bun 1.3.5 and Python 3.10 or newer on PATH, run these commands.
+From the project root with Bun 1.4.5 and Python 3.10 or newer on PATH, run these commands.
 
 ```sh
 bun sdk/javascript/example.mjs
@@ -100,7 +100,7 @@ JavaScript methods that query the engine return promises. Python methods block u
 | Review a walk | `level.review(run)` |
 | Arrange encounters | `level.direct()`, `level.encounters(layout)` |
 | Inspect combat | `level.combat(recording)`, `level.debrief(recording)`, `level.rewind(recording, turn)` |
-| Test alternatives | `level.pathfind()`, `level.simulate()`, `level.balance()`, `level.prove()`, `level.recommend()`, `level.versus(layout, challenger)` |
+| Test alternatives | `level.pathfind()`, `level.simulate()`, `level.balance()`, `level.prove()`, [`level.evolve()`](EVOLUTION.md), `level.recommend()`, `level.versus(layout, challenger)` |
 
 Use an options object in JavaScript and named options in Python. For example, `await level.simulate({agents:1000, seed:42})` and `level.simulate(agents=1000, seed=42)` return the same result. An unchanged Cinder Exchange with the default layout produces 393 wins in 59,191 turns. Check `improved` before adopting a change and inspect per-route regressions.
 

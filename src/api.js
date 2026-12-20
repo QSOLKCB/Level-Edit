@@ -9,6 +9,7 @@ const LevelEdit=(()=>{
   const B=cjs?require('./debrief.js'):Debrief;
   const P=cjs?require('./pathfinder.js'):Pathfinder;
   const G=cjs?require('./proving.js'):Proving;
+  const E=cjs?require('./evolution.js'):Evolution;
   const T=cjs?require('./translator.js'):Translator;
   const W=cjs?require('./playtester.js'):Playtester;
   const {api,commands,limits}=meta;
@@ -114,6 +115,7 @@ const LevelEdit=(()=>{
       case 'pathfind':return P.analyse(kit,layout,C.defaults,
         q.via?{mode:'via',at:q.via}:q.avoid?{mode:'avoid',at:q.avoid}:null);
       case 'versus':return G.analyse(kit,layout,target,kit.validate(q.challenger));
+      case 'evolve':return E.analyse(kit,layout,q);
       case 'prove':return G.analyse(kit,layout,target);
       case 'recommend':{
         const report=G.analyse(kit,layout,target);

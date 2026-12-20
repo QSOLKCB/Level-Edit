@@ -27,7 +27,7 @@ async function ok(op,args={}){
 }
 (async()=>{
   const info=await ok('capabilities');
-  assert.equal(info.api,'1.0.0');assert.equal(info.cli,'2.1.0');
+  assert.equal(info.api,'1.0.0');assert.equal(info.cli,'2.2.0');
   assert.equal(cli(['--version']).stdout.trim(),info.cli);
   assert.deepEqual(JSON.parse(cli(['capabilities','--json']).stdout).result,info);
   for(const name of info.schemas){
@@ -64,6 +64,9 @@ async function ok(op,args={}){
   assert.equal(sample.wins,393);assert.equal(sample.timeouts,0);assert.equal(sample.turns,59191);
   assert.deepEqual(JSON.parse(cli(['simulate',source,'--agents','1000','--seed','42']).stdout).result,sample);
   assert.equal((await ok('balance',{map,layout,target:35})).goal,35);
+  const evolved=await ok('evolve',{map,layout,target:65,pace:20,seed:7,generations:1});
+  assert.deepEqual(JSON.parse(cli(['evolve',source,'--layout','examples/cinder.director.json',
+    '--seed','7','--generations','1','--target','65','--pace','20','--raw']).stdout),evolved);
   const proof=await ok('prove',{map,layout});
   const challenger=await ok('recommend',{map,layout});
   assert.deepEqual(proof.proposed,challenger);

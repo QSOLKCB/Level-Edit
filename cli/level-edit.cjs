@@ -117,6 +117,7 @@ async function command(op,args){
     switch(type){
       case 'flag':q[key]=true;break;
       case 'point':q[key]=[number(),number()];break;
+      case 'generations':case 'pace':case 'evolutionSeed':
       case 'seed':case 'count':case 'goal':case 'turn':q[key]=number();break;
       case 'schemaName':case 'style':case 'exportFormat':q[key]=take();break;
       default:q[key]=take();files.push(key);

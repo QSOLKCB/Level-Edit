@@ -259,17 +259,18 @@ const Studio=(()=>{
     catch(error){el('dError').textContent=error.message;}
   };
   dialog.onclose=()=>{if(!dialog.open){stop();ticket++;}};
-  function prove(){
+  function compare(tool){
     stop();
     // Invalidate any pending file read before taking the draft snapshot.
     ticket++;
-    Arena.open(ctx,data,download,name,(next,select)=>{
+    tool.open(ctx,data,download,name,(next,select)=>{
       brush('inspect');stage(next,select,true);
       notice('Trial layout staged. Undo to revert, or apply to use it in the lab.');
     });
   }
-  el('dirProve').onclick=prove;
-  async function open(map,save,slug,current,runTrial=false){
+  el('dirProve').onclick=()=>compare(Arena);
+  el('dirEvolve').onclick=()=>compare(EvolutionUI);
+  async function open(map,save,slug,current,action){
     const id=++ticket,kit=await Director.prepare(map);
     if(id!==ticket||!current()||document.querySelector('dialog[open]'))return;
     ctx=kit;download=save;name=slug;history=[];active=-1;report=null;latest=Runs.last(map);
@@ -278,7 +279,8 @@ const Studio=(()=>{
     data=match(map)?applied.layout:kit.suggest();
     el('dirTitle').textContent=map.name+' · Encounter preview';
     brush('inspect');dialog.showModal();dialog.scrollTop=0;layer(false);update(true);
-    if(runTrial)prove();
+    if(action==='openProving')compare(Arena);
+    if(action==='openEvolution')compare(EvolutionUI);
   }
   el('dirFight').onclick=()=>{apply(false);el('combat').click();};
   return {open,match,frame,layout:map=>match(map)?applied.layout:null};

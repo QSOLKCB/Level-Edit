@@ -27,6 +27,7 @@ const results={
   combat:await level.combat(combat),debrief:await level.debrief(combat),
   rewind:await level.rewind(combat,5),pathfind:await level.pathfind({via:[1,13],layout}),
   simulate:await level.simulate({agents:1000,seed:42}),balance:await level.balance({layout,target:35}),
+  evolve:await level.evolve({layout,generations:1,pace:20}),
   prove:await level.prove({layout}),recommend:challenger,versus:await level.versus(layout,challenger)
 };
 assert.deepEqual(Object.keys(results).sort(),results.capabilities.operations.slice().sort());

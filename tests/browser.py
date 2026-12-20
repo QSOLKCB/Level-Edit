@@ -595,6 +595,67 @@ with sync_playwright() as p:
         assert '6 steps' in page.inner_text('#banner')
         page.click('#back')
 
+    def evolution(tag):
+        def download(button):
+            with page.expect_download() as file:
+                page.click(button)
+            return json.loads(file.value.path().read_bytes())
+
+        original=download('#plan')
+        page.click('#openEvolution')
+        page.wait_for_selector('#evOutput',timeout=25000)
+        report=download('#evReport')
+        cli=[shutil.which('bun') or 'node',root/'cli/level-edit.cjs','evolve','-','--raw']
+        assert report==json.loads(subprocess.check_output(cli,input=json.dumps(original).encode()))
+        assert report['simulations']==1176 and len(report['finalists'])==6
+        page.click('#evList button:first-child')
+        assert page.is_disabled('#evStage')
+        page.click('#evList [data-id="20"]')
+        page.click('#evRoutes button:last-child')
+        assert 'Outer route' in page.inner_text('#evRoute')
+        chosen=next(r['layout'] for r in report['finalists'] if r['id']==20)
+        assert download('#evSave')==chosen
+        assert page.locator('#evAgent option').count()==24
+        seed=int(page.input_value('#evAgent'))
+        pos=seed-report['validation']['first']
+        trial=next(r for r in report['finalists'] if r['id']==20)
+        for row,button in [(report['finalists'][0],'#evBefore'),(trial,'#evAfter')]:
+            fight=download(button)
+            assert fight['layout']==row['layout']
+            request=dict(api='1.0.0',op='combat',map=original,combat=fight)
+            command=[*cli[:2],'request','-','--raw']
+            replay=json.loads(subprocess.check_output(command,input=json.dumps(request).encode()))
+            assert replay['player']['status']==row['validation']['rows'][-1]['outcomes'][pos]
+        capture(tag+'-evolution')
+        page.set_viewport_size({'width':390,'height':844})
+        assert page.eval_on_selector('#evolution','d=>d.scrollWidth<=d.clientWidth')
+        capture(tag+'-evolution-mobile')
+        page.set_viewport_size({'width':1440,'height':900})
+        page.click('#evStage')
+        assert download('#dirSave')==chosen
+        page.click('#dirUndo')
+        assert download('#dirSave')==report['finalists'][0]['layout']
+        page.click('#dirClear')
+        page.click('#dirEvolve')
+        page.wait_for_selector('#evOutput')
+        assert page.is_disabled('#evStage') and download('#evReport')['evaluated']==1
+        page.click('#evClose')
+        page.click('#dirUndo')
+        page.evaluate("""()=>{
+            document.querySelector('#dirEvolve').click();
+            document.querySelector('#evStop').click();
+        }""")
+        assert 'Cancelled' in page.inner_text('#evStatus') and page.is_hidden('#evOutput')
+        page.fill('#evGenerations','1')
+        page.fill('#evPace','15')
+        page.click('#evRun')
+        page.wait_for_selector('#evOutput',timeout=25000)
+        changed=download('#evReport')
+        assert changed['pace']==15 and changed['evaluated']==9
+        page.keyboard.press('Escape')
+        page.keyboard.press('Escape')
+        assert download('#plan')==original
+
     def factory(tag):
         page.click('#openFactory')
         assert page.input_value('#name')=='Cinder Exchange'
@@ -673,6 +734,8 @@ with sync_playwright() as p:
                         wins:run.result.wins,receipt:run.receipt};
             }""",source)
             assert result==json.loads(subprocess.check_output([sys.executable,'-S',root/'sdk/python/example.py']))
+            count=page.evaluate('async m=>(await new LevelEditSDK.Level(m).evolve({generations:1})).evaluated',source)
+            assert count==9
             job=json.loads((root/'examples/factory.json').read_bytes())
             summary=page.evaluate('async q=>(await new LevelEditSDK.Client().factory(q,{workers:2})).result.summary',job)
             assert summary['agents']==288 and summary['wins']==190
@@ -727,8 +790,10 @@ with sync_playwright() as p:
             kit=Path(folder)
             for name in ('tools','src','examples','cli','schemas','sdk'):
                 shutil.copytree(root/name,kit/name)
-            for name in ('index.html','LICENSE','README.md','AGENTS.md','ROADMAP.md','API.md','SDK.md','FACTORY.md','level-edit'):
+            for name in ('index.html','LICENSE','level-edit'):
                 shutil.copy(root/name,kit/name)
+            for guide in root.glob('*.md'):
+                shutil.copy(guide,kit/guide.name)
             stub=kit/'target.html'
             stub.write_text('<title>Offline destination</title>')
             subprocess.run([sys.executable,kit/'tools/pack.py','--relay',stub],check=True)
@@ -761,6 +826,7 @@ with sync_playwright() as p:
                     assert page.goto(origin).status==200
                     page.wait_for_function("document.querySelector('#status').innerText.includes('Survey passed')")
                     assert origin+'src/editor.js' in requests and origin+'src/style.css' in requests
+                    evolution('served')
                     factory('served')
                     page.goto(origin)
                     assert all(url.startswith(origin) for url in requests),requests
@@ -785,6 +851,7 @@ with sync_playwright() as p:
         project_path()
         paired_launch()
         load('build/Level-Edit.html')
+        evolution('offline')
         factory('offline')
         assert not requests,requests
         load('index.html')

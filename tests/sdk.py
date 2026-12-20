@@ -36,6 +36,7 @@ class Toolsmith(unittest.TestCase):
             'combat': level.combat(combat), 'debrief': level.debrief(combat),
             'rewind': level.rewind(combat, 5), 'pathfind': level.pathfind(via=[1, 13], layout=layout),
             'simulate': level.simulate(agents=1000, seed=42), 'balance': level.balance(layout=layout, target=35),
+            'evolve': level.evolve(layout=layout, generations=1, pace=20),
             'prove': level.prove(layout=layout), 'recommend': challenger, 'versus': level.versus(layout, challenger)
         }
         self.assertEqual(sorted(results), sorted(results['capabilities']['operations']))
@@ -71,7 +72,7 @@ class Toolsmith(unittest.TestCase):
         self.assertEqual(len(replies), len(js['replies']))
         for i, r in enumerate(replies):
             self.assertEqual(r, js['replies'][i], i)
-        print('21 operations, 1,000 seeded replies, Unicode and rejected requests matched across SDKs')
+        print('22 operations, 1,000 seeded replies, Unicode and rejected requests matched across SDKs')
 
     def test_errors_and_snapshots(self):
         source = example('cinder.plan')
