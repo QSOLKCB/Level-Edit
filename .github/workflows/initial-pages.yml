@@ -19,11 +19,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mode=$(gh api repos/QSOLKCB/Level-Edit/pages --jq .build_type)
+          mode=$(gh api repos/QSOLKCB/Level-Edit/pages --jq .build_type || true)
           echo "Publication source $mode"
-          if curl -fsSL https://qsolkcb.github.io/Level-Edit/ -o /tmp/live && grep -q 'Level Edit' /tmp/live; then
+          if curl -fsSL --retry 2 --retry-all-errors https://qsolkcb.github.io/Level-Edit/ -o /tmp/live && grep -q 'Level Edit' /tmp/live; then
             echo "Editor already published"
-          elif [ "$mode" = workflow ]; then
+          elif [ "$mode" != legacy ]; then
             echo 'publish=true' >> "$GITHUB_OUTPUT"
           fi
       - if: steps.status.outputs.publish == 'true'
