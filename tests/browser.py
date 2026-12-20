@@ -1,5 +1,9 @@
 """End-to-end offline coverage. Uses Python Playwright with the runner's Chrome."""
 import json
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from tempfile import TemporaryDirectory
+from threading import Thread
 from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
@@ -23,8 +27,91 @@ with sync_playwright() as p:
         page.goto((root/path).as_uri())
         page.wait_for_function("document.querySelector('#metrics').innerText.includes('76')")
         assert not page.is_disabled('#play')
+    def coord(x,y,w,h):
+        r = page.locator('#map').bounding_box()
+        s = min((r['width']-42)/w,(r['height']-42)/h)
+        return (r['x']+r['width']/2+6+(x+.5-w/2)*s,
+                r['y']+r['height']/2+6+(y+.5-h/2)*s)
+    def survey():
+        assert 'Survey passed' in page.inner_text('#status')
+        page.click('#examples')
+        page.click('#samples button:last-child')
+        assert 'Rule failed' in page.inner_text('#status')
+        assert '14-step route' in page.inner_text('#checks')
+        page.locator('.proof').last.click()
+        assert '(9, 5)' in page.inner_text('#step')
+        page.locator('#scrub').press('ArrowRight')
+        assert '(10, 5)' in page.inner_text('#step')
+        capture('survey')
+        with page.expect_download() as event:
+            page.click('#report')
+        result=json.loads(event.value.path().read_text())
+        assert result['checks'][2]['witness']['coordinates'][7]==[9,5]
+        page.mouse.click(*coord(9,5,19,11))
+        page.wait_for_function("document.querySelector('#status').innerText.includes('passed')")
+        assert page.is_hidden('#trace')
+        assert '20' in page.inner_text('#metrics')
+        page.fill('#minimum','21')
+        page.press('#minimum','Enter')
+        assert 'Rule failed' in page.inner_text('#status')
+        page.click('#undo')
+        assert page.input_value('#minimum')=='20'
+        page.click('#room')
+        page.mouse.move(*coord(5,7,19,11))
+        page.mouse.down()
+        page.mouse.move(*coord(4,6,19,11),steps=4)
+        page.mouse.up()
+        page.wait_for_selector('button[aria-label^="Remove Room 2"]')
+        page.click('#checkpoint')
+        page.mouse.click(*coord(8,2,19,11))
+        page.wait_for_selector('button[aria-label^="Remove Checkpoint 2"]')
+        with page.expect_download() as event:
+            page.click('#export')
+        rules=json.loads(event.value.path().read_text())['survey']
+        assert rules['optionalRooms'][-1]==[4,6,2,2]
+        assert rules['checkpoints'][-1]==[8,2]
+        page.click('button[aria-label^="Remove Checkpoint 2"]')
+        page.click('button[aria-label^="Remove Room 2"]')
+        assert 'Survey passed' in page.inner_text('#status')
+        page.click('#edit')
+        page.fill('#json','{"format":"le/1","name":"Detour","rows":["#######","#S...E#","#.....#","#######"],"survey":{"checkpoints":[[3,1]]}}')
+        assert '6-step route' in page.inner_text('#feedback')
+        page.click('#apply')
+        page.click('.proof')
+        page.click('#play')
+        page.click('#auto')
+        page.wait_for_selector('#banner',state='visible')
+        assert '6 steps' in page.inner_text('#banner')
+        page.click('#back')
+
+    def project_path():
+        with TemporaryDirectory() as folder:
+            site=Path(folder)/'Level-Edit'
+            site.mkdir()
+            shutil.copy(root/'index.html',site)
+            shutil.copytree(root/'src',site/'src')
+            handler=partial(SimpleHTTPRequestHandler,directory=folder)
+            with ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
+                origin='http://127.0.0.1:'+str(server.server_port)+'/Level-Edit/'
+                worker=Thread(target=server.serve_forever,daemon=True)
+                worker.start()
+                try:
+                    page.context.set_offline(False)
+                    assert page.goto(origin).status==200
+                    page.wait_for_function("document.querySelector('#status').innerText.includes('Survey passed')")
+                    assert origin+'src/editor.js' in requests and origin+'src/style.css' in requests
+                    assert all(url.startswith(origin) for url in requests),requests
+                    page.context.set_offline(True)
+                    survey()
+                    requests.clear()
+                finally:
+                    server.shutdown()
+                    worker.join()
     try:
+        project_path()
         load('index.html')
+        load('build/Level-Edit.html')
+        survey()
         load('build/Level-Edit.html')
         capture('editor')
         page.click('#play')
@@ -38,7 +125,7 @@ with sync_playwright() as p:
         page.keyboard.press('Escape')
         page.wait_for_selector('#game',state='hidden')
         page.click('#prompt')
-        assert 'plan/1' in page.input_value('#json') and 'Cinder Exchange' in page.input_value('#json')
+        assert 'optionalRooms' in page.input_value('#json') and 'plan/1' in page.input_value('#json') and 'Cinder Exchange' in page.input_value('#json')
         page.keyboard.press('Escape')
         page.click('#edit')
         page.fill('#json','{"name":')
@@ -74,6 +161,7 @@ with sync_playwright() as p:
         page.click('#samples button:first-child')
         page.set_viewport_size({'width':390,'height':844})
         page.wait_for_function("document.documentElement.scrollWidth<=390")
+        page.wait_for_selector('#toast',state='hidden')
         capture('mobile')
         page.click('#play')
         page.click('[data-key=w]')

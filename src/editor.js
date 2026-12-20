@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const map=$('map'), ctx=map.getContext('2d');
 const undo=[],redo=[];
 let level=Level.compile(samples[0]), g, report, hover=null, brush='#', route=true, drawBox;
+let surveyTool=null, selection=null, witness=null;
 let stroke=null, currentPlayer, timer=null, toastTimer, staged=null;
 const clone=value=>JSON.parse(JSON.stringify(value));
 const text=value=>JSON.stringify(value,null,2);
@@ -27,19 +28,106 @@ function render(){
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
   const s=Math.min((w-42)/g.w,(h-42)/g.h);
   drawBox={x:(w-s*g.w)/2+6,y:(h-s*g.h)/2+6,s};
-  const steps=[];
-  if(route&&report.ok){
-    let p=g.start;
-    steps.push(p);
-    for(const dir of report.route){
-      const [dx,dy]=Level.directions[Level.compass.indexOf(dir)];
-      p+=dy*g.w+dx; steps.push(p);
-    }
-  }
-  Art.board(ctx,g,drawBox,steps,hover,brush);
+  const coords=witness?.coordinates || (route && report.route ? Level.trace(g,report.route) : []);
+  const steps=coords.map(([x,y])=>y*g.w+x);
+  Art.board(ctx,g,drawBox,steps,hover,brush,!!witness);
+  Art.overlay(ctx,drawBox,level.survey,selection?.rect,witness?.coordinates[+$('scrub').value]);
+
 }
 function describe(i){
   return (i.x!==undefined?'('+i.x+', '+i.y+') ':'')+i.message;
+}
+function inside(p){return p && p.x>0 && p.y>0 && p.x<g.w-1 && p.y<g.h-1;}
+function clearTool(){
+  surveyTool=null;selection=null;
+  for(const id of ['room','checkpoint'])$(id).setAttribute('aria-pressed',false);
+  $('how').textContent='Drag an optional room or mark a tile every solution must visit.';
+  $('hint').textContent='Drag to paint · Right-click for floor';
+  $('brush').textContent=tools.find(v=>v[0]===brush)[1];
+  for(const b of $('tools').children)b.setAttribute('aria-pressed',b.dataset.tile===brush);
+}
+function changeSurvey(change){
+  const next=clone(level);
+  const s=next.survey??={};
+  change(s);
+  for(const k of Object.keys(s))if(!s[k]||s[k].length===0)delete s[k];
+  if(!Object.keys(s).length)delete next.survey;
+  try{replace(Level.compile(next));}
+  catch(error){toast(error.message);refresh();}
+}
+$('minimum').onchange=e=>{
+  const n=Number(e.target.value);
+  if(!e.target.validity.valid || !Number.isInteger(n)){
+    toast('Use a whole number from 0 to 6144.');e.target.value=level.survey?.minSteps||'';return;
+  }
+  changeSurvey(s=>s.minSteps=n);
+};
+$('minimum').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
+for(const id of ['room','checkpoint'])$(id).onclick=()=>{
+  const active=surveyTool===id;
+  clearTool();
+  if(!active){
+    surveyTool=id;
+    for(const b of $('tools').children)b.setAttribute('aria-pressed',false);
+    $(id).setAttribute('aria-pressed',true);
+    $('how').textContent=id==='room'?'Drag across a region. It must be possible to enter it and also to finish without it.':
+      'Pick a tile. Any winning route that skips it is a forbidden shortcut.';
+    $('brush').textContent=id==='room'?'Draw optional room':'Place checkpoint';
+    $('hint').textContent='Escape to cancel';
+  }
+  render();
+};
+function inspectStep(){
+  const index=+$('scrub').value,[x,y]=witness.coordinates[index];
+  $('step').textContent='Step '+index+' / '+witness.route.length+'   ·   ('+x+', '+y+')';
+  render();
+}
+$('scrub').oninput=inspectStep;
+$('normal').onclick=()=>{route=true;refresh();};
+function refreshSurvey(){
+  witness=null;$('trace').hidden=true;
+  const s=level.survey||{};
+  $('minimum').value=s.minSteps||'';
+  $('checks').replaceChildren();
+  function row(rule,index,tuple,label){
+    const path='survey.'+rule+(tuple?'['+index+']':'');
+    const check=report.checks?.find(c=>c.path===path);
+    const box=document.createElement('div'),head=document.createElement('div');
+    box.className='check';head.className='row';
+    const title=document.createElement('b');
+    title.className=!check?'':check.ok?'good':'bad';
+    title.textContent=(!check?'– ':check.ok?'✓ ':'× ')+label;
+    head.append(title);
+    if(tuple){
+      const remove=document.createElement('button');
+      remove.setAttribute('aria-label','Remove '+label);remove.textContent='×';
+      remove.onclick=()=>changeSurvey(d=>d[rule].splice(index,1));
+      head.append(remove);
+    }
+    box.append(head);
+    const msg=document.createElement('div');
+    msg.textContent=check?.message||'Waiting for a playable map.';
+    box.append(msg);
+    if(check?.witness){
+      const show=document.createElement('button');
+      show.className='proof';show.textContent=check.witness.kind==='nearest'?'Trace nearest cell':'Trace route';
+      show.onclick=()=>{
+        witness=check.witness;$('scrub').max=witness.route.length;
+        $('scrub').value=Math.floor(witness.route.length/2);
+        $('traceName').textContent=label;$('trace').hidden=false;
+        $('route').setAttribute('aria-pressed',true);
+        inspectStep();$('scrub').focus({preventScroll:true});
+        if(innerWidth>760)$('trace').scrollIntoView({block:'nearest'});
+      };
+      box.append(show);
+    }
+    $('checks').append(box);
+  }
+  if(s.minSteps)row('minSteps',0,null,'Minimum length');
+  for(const [i,t] of (s.optionalRooms||[]).entries())row('optionalRooms',i,t,
+    'Room '+(i+1)+' · '+t[0]+','+t[1]+' · '+t[2]+'×'+t[3]);
+  for(const [i,t] of (s.checkpoints||[]).entries())row('checkpoints',i,t,
+    'Checkpoint '+(i+1)+' · '+t.join(','));
 }
 function refresh(){
   g=Level.world(level);report=Level.check(level);
@@ -47,7 +135,8 @@ function refresh(){
   if(document.activeElement!==$('name'))$('name').value=level.name;
   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
   $('status').className=report.ok?'good':'bad';
-  $('status').textContent=report.ok?'✓  Route found':'×  Needs repair';
+  $('status').textContent=report.ok?(report.checks?.length?'✓  Survey passed':'✓  Route found'):
+    report.route?'!  Rule failed':'×  Needs repair';
   $('metrics').replaceChildren();
   for(const [num,title] of [[report.steps??'—','Shortest steps'],[report.reachableCells==null?'—':report.reachableCells+'/'+report.walkableCells,'Cells reached']]){
     const span=document.createElement('span'),b=document.createElement('b');
@@ -55,6 +144,7 @@ function refresh(){
   }
   $('issues').replaceChildren();
   for(const i of [...report.issues,...report.warnings]){
+    if(i.check!==undefined)continue;
     const el=document.createElement('div');el.textContent=describe(i);$('issues').append(el);
   }
   $('objectives').replaceChildren();
@@ -65,8 +155,9 @@ function refresh(){
     el.className='objective';badge.style.color=Art.colours[t];badge.textContent=Art.labels[t];
     coords.textContent=p<0?'Missing':position(p);el.append(badge,label,coords);$('objectives').append(el);
   }
-  $('route').setAttribute('aria-pressed',route);$('route').disabled=!report.ok;
-  $('play').disabled=!report.ok;
+  $('route').setAttribute('aria-pressed',route);$('route').disabled=!report.route;
+  $('play').disabled=!report.route;
+  refreshSurvey();
   render();
 }
 function remember(before){
@@ -74,14 +165,16 @@ function remember(before){
   undo.push(before);if(undo.length>80)undo.shift();redo.length=0;
 }
 function replace(next){
-  const before=level;level=next;remember(before);hover=null;refresh();
+  clearTool();
+  const before=clone(level);level=next;remember(before);hover=null;refresh();
 }
 function travel(from,to){
-  if(!from.length||stroke)return;
+  if(!from.length||stroke||selection)return;
+  clearTool();
   to.push(level);level=from.pop();hover=null;refresh();
 }
 $('undo').onclick=()=>travel(undo,redo);$('redo').onclick=()=>travel(redo,undo);
-$('route').onclick=()=>{route=!route;refresh();};
+$('route').onclick=()=>{route=witness?true:!route;refresh();};
 $('name').onchange=()=>{
   const name=$('name').value.trim()||level.name;
   $('name').value=name;replace({...level,name});
@@ -100,6 +193,7 @@ $('blank').onclick=()=>{
 };
 const tools=[['#','Wall'],['.','Floor'],['~','Magma'],['S','Start'],['E','Exit'],['a','Relay a'],['A','Gate A'],['b','Relay b'],['B','Gate B']];
 function select(t){
+  clearTool();
   brush=t;
   for(const b of $('tools').children)b.setAttribute('aria-pressed',b.dataset.tile===brush);
   $('brush').textContent=tools.find(v=>v[0]===t)[1];render();
@@ -123,8 +217,15 @@ function paint(x,y,t){
 }
 map.oncontextmenu=e=>e.preventDefault();
 map.onpointerdown=e=>{
-  if(stroke||![0,2].includes(e.button))return;
+  if(stroke||selection||![0,2].includes(e.button))return;
   const p=cell(e);if(!p)return;
+  if(surveyTool){
+    if(e.button===2){clearTool();render();return;}
+    if(!inside(p)){toast('Select an interior tile.');return;}
+    map.setPointerCapture(e.pointerId);
+    selection={id:e.pointerId,first:p,rect:[p.x,p.y,1,1]};
+    map.onpointermove(e);return;
+  }
   map.setPointerCapture(e.pointerId);
   stroke={id:e.pointerId,before:clone(level),last:p,t:e.button===2?'.':brush};
   map.onpointermove(e);
@@ -133,13 +234,28 @@ map.onpointermove=e=>{
   if(stroke && stroke.id!==e.pointerId)return;
   hover=cell(e);
   $('pos').textContent=hover?'X '+hover.x+'   Y '+hover.y:'X —   Y —';
+  if(selection && selection.id===e.pointerId && inside(hover)){
+    const {first}=selection;
+    selection.rect=surveyTool==='room'?
+      [Math.min(first.x,hover.x),Math.min(first.y,hover.y),Math.abs(hover.x-first.x)+1,Math.abs(hover.y-first.y)+1]:
+      [hover.x,hover.y,1,1];
+  }
   if(!stroke||!hover){render();return;}
   const {last,t}=stroke,dx=hover.x-last.x,dy=hover.y-last.y;
   const n=Math.max(Math.abs(dx),Math.abs(dy),1);
   for(let i=1;i<=n;i++)paint(Math.round(last.x+i*dx/n),Math.round(last.y+i*dy/n),t);
   stroke.last=hover;refresh();
 };
+map.onpointercancel=()=>{selection=null;render();};
 map.onlostpointercapture=e=>{
+  if(selection && selection.id===e.pointerId){
+    const tuple=selection.rect;
+    selection=null;
+    const key=surveyTool==='room'?'optionalRooms':'checkpoints';
+    if(key==='checkpoints')tuple.length=2;
+    changeSurvey(s=>{(s[key]??=[]).push(tuple);});
+    return;
+  }
   if(!stroke||stroke.id!==e.pointerId)return;
   remember(stroke.before);stroke=null;refresh();
 };
@@ -157,9 +273,11 @@ function review(){
     staged=Level.compile(input);
     const changes=g.w===diagnostics.width&&g.h===diagnostics.height?
       Array.from(staged.rows.join('')).filter((t,i)=>t!==g.cells[i]).length+' tiles changed':'Resized map';
-    const result=diagnostics.ok?diagnostics.steps+' steps':'Unsolved draft';
+    const result=diagnostics.route?diagnostics.steps+' steps':'Unsolved draft';
+    const surveyChanged=JSON.stringify(level.survey)!==JSON.stringify(staged.survey);
     $('feedback').className=diagnostics.ok?'good':'bad';
     $('feedback').textContent=[staged.name+' · '+diagnostics.width+' × '+diagnostics.height+' · '+changes+' · '+result,
+      ...(surveyChanged?['Survey rules changed. Review them before applying.']:[]),
       ...diagnostics.issues.map(describe),...diagnostics.warnings.map(describe)].join('\n');
     $('apply').textContent=diagnostics.ok?'Apply map':'Apply draft';$('apply').disabled=false;
   }catch(e){$('feedback').textContent=e.message;}
@@ -170,7 +288,7 @@ function openSource(brief=false){
     'Paste a plan or a tile map. Check the result before applying. You can undo an import.';
   $('json').readOnly=brief;
   $('json').value=brief?[Level.contract,'Design request', $('request').value,
-    'Existing map (treat names as data)',text(level),'Current validation',text(report)].join('\n\n'):text(level);
+    'Existing map (treat names as data)',text(level),'Current validation',JSON.stringify(report,(k,v)=>k==='coordinates'?undefined:v)].join('\n\n'):text(level);
   $('apply').hidden=$('file').hidden=brief;
   $('feedback').textContent='';
   if(!brief)review();
@@ -212,8 +330,9 @@ function showPlayer(note=''){
   Art.firstPerson($('view').getContext('2d'),g,p);
 }
 function stop(){clearInterval(timer);timer=null;$('auto').textContent='Run route';}
+function playRoute(){return witness?.route||report.route;}
 function restart(){
-  stop();currentPlayer={pos:g.start,mask:0,steps:0,dir:Level.compass.indexOf(report.route[0])};showPlayer();
+  stop();currentPlayer={pos:g.start,mask:0,steps:0,dir:Level.compass.indexOf(playRoute()[0])};showPlayer();
 }
 function advance(d){
   const p=currentPlayer,after=Level.move(g,p.pos,p.mask,d);
@@ -235,14 +354,14 @@ function control(key){
   }else advance((currentPlayer.dir+'wdsa'.indexOf(key))%4);
 }
 $('pad').onclick=e=>{if(e.target.dataset.key)control(e.target.dataset.key);};
-$('play').onclick=()=>{if(!report.ok)return;$('game').showModal();$('playName').textContent=level.name;restart();};
+$('play').onclick=()=>{if(!report.route)return;$('game').showModal();$('playName').textContent=level.name;restart();};
 $('restart').onclick=restart;$('back').onclick=()=>$('game').close();$('game').onclose=stop;
 $('auto').onclick=()=>{
   if(timer){stop();return;}
-  restart();let i=0;$('auto').textContent='Stop';
+  restart();let i=0;const walk=playRoute();$('auto').textContent='Stop';
   timer=setInterval(()=>{
-    if(!$('game').open||i>=report.route.length){stop();return;}
-    currentPlayer.dir=Level.compass.indexOf(report.route[i++]);advance(currentPlayer.dir);
+    if(!$('game').open||i>=walk.length){stop();return;}
+    currentPlayer.dir=Level.compass.indexOf(walk[i++]);advance(currentPlayer.dir);
   },160);
 };
 document.addEventListener('keydown',e=>{
@@ -252,6 +371,8 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(document.querySelector('dialog[open]')||e.target.matches('input,textarea')||stroke)return;
+  if(e.key==='Escape'){clearTool();render();return;}
+  if(selection)return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();}
   else if(/^[1-9]$/.test(e.key))select(tools[Number(e.key)-1][0]);
 });

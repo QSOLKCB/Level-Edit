@@ -74,9 +74,24 @@ dialog::backdrop{background:#04090fc9}
   #board{height:clamp(255px,72vw,500px)}
   .tools{grid-template:55px/repeat(9,minmax(0,1fr));gap:1px;border-top:1px solid var(--line);padding:4px}
   .tools button{font-size:10px;overflow:hidden}.tools canvas{width:23px;height:23px}.foot span:last-child{display:none}
-  aside{overflow:visible;display:grid;grid-template-columns:1fr 1fr;border-left:0}
-  section{padding:15px 12px}section:nth-child(3),.notice{grid-column:1/-1}
+  aside section:nth-child(3){grid-area:1/2}aside{overflow:visible;display:grid;grid-template-columns:1fr 1fr;border-left:0}
+  section{padding:15px 12px}section:nth-child(2),section:nth-child(4),.notice{grid-column:1/-1}
   #metrics{gap:10px}#metrics b{font-size:16px}#metrics span,.objective span{font-size:10px}
   .objective{gap:5px;font-size:11px}h2{font-size:16px}.pad{gap:4px}.pad button{padding:8px 10px}
 }
 @media(max-width:540px){.brand{flex-basis:100%}header .spacer{display:none}header button{flex:1;padding:8px 5px}dialog{padding:12px}#game{padding:7px}#game h2{font-size:13px}#game .dialogtop{gap:5px}.caption{letter-spacing:1px}}
+#minimum{width:80px;padding:6px 9px;border-radius:5px;border:1px solid #40505d;background:var(--bg);font:14px var(--mono)}
+.rules{margin-top:10px;gap:6px}
+.rules button{flex:1;padding:8px 5px;font-size:12px}
+#how,.check{font-size:12px;color:var(--muted)}
+.check{border-top:1px solid var(--line);padding:8px 0;line-height:1.4}
+.check b{font-weight:600;font-size:13px}
+.check .row{justify-content:space-between}
+.check button{padding:1px 6px;line-height:1.35}
+.check button.proof{margin:6px 0 2px;padding:4px 8px;color:#ffc4ac;background:#3c2624;border-color:#74463a}
+#trace{border:1px solid #904e46;background:#221e24;padding:12px;border-radius:6px;color:#ffb39e;font-size:13px}
+#step{display:block;margin-top:6px;color:var(--text);font:12px var(--mono)}
+#scrub{width:100%;accent-color:#ff8870;margin:10px 0}
+#normal{font-size:12px;width:100%;padding:6px 0}
+@media(min-width:1100px){main{grid-template-columns:minmax(0,1fr) 324px}section{padding:17px 21px}}
+@media(max-width:760px){#checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:0 10px}}
