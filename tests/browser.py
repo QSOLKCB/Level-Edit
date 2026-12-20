@@ -177,7 +177,80 @@ with sync_playwright() as p:
         page.click('#labClose')
         page.wait_for_selector('#lab',state='hidden')
 
+    def proving_ground():
+        original=json.loads((root/'examples/cinder.director.json').read_text())
+        def download(button):
+            with page.expect_download() as f:
+                page.click(button)
+            return json.loads(f.value.path().read_text())
+        def compare(layout):
+            page.set_input_files('#pgFile',{'name':'challenger.json','mimeType':'application/json',
+                'buffer':json.dumps(layout).encode()})
+        page.click('#openProving')
+        page.wait_for_selector('#pgStage:enabled',timeout=16000)
+        assert 'Drone 5' in page.inner_text('#pgChange')
+        assert '40.0 → 26.7' in page.inner_text('#pgWorst')
+        assert page.input_value('#pgSeed')=='208'
+        assert page.input_value('#pgTurn')=='69'
+        assert page.locator('#pgRoutes button').count()==4
+        capture('proving-ground')
+        report=download('#pgSave')
+        assert report['format']=='le-proving/1' and report['layout']==original
+        assert report['search']['candidates']==26 and report['simulations']==1488
+        before,after=download('#pgBefore'),download('#pgAfter')
+        assert before['layout']==original and after['layout']==report['proposed']
+        assert before['actions']!=after['actions']
+        page.click('#pgPrev')
+        assert page.input_value('#pgTurn')=='68'
+        page.click('#pgDiff')
+        assert page.input_value('#pgTurn')=='69'
+        page.click('#pgPlay')
+        page.wait_for_function("document.querySelector('#pgTurn').valueAsNumber>69")
+        page.click('#pgPlay')
+        page.fill('#pgTurn',page.get_attribute('#pgTurn','max'))
+        assert 'lost' in page.inner_text('#pgLeftHp') and 'won' in page.inner_text('#pgRightHp')
+        page.click('#pgRoutes button:last-child')
+        assert 'Outer route' in page.inner_text('#pgDetail')
+        page.select_option('#pgSeed','221')
+        page.set_viewport_size({'width':390,'height':844})
+        assert page.eval_on_selector('#proving','d=>d.scrollWidth<=d.clientWidth')
+        capture('mobile-proving-ground')
+        page.set_viewport_size({'width':1440,'height':900})
+        page.select_option('#pgGoal','35')
+        page.wait_for_selector('#pgSave:enabled',timeout=16000)
+        assert page.locator('#pgRoutes button').count()==5
+        page.select_option('#pgGoal','65')
+        page.wait_for_selector('#pgSave:enabled',timeout=16000)
+        compare(dict(original,base='0'*64))
+        page.wait_for_selector('#pgStatus.bad')
+        assert 'different map' in page.inner_text('#pgStatus')
+        assert page.is_disabled('#pgStage') and page.is_disabled('#pgSave')
+        compare(original)
+        page.wait_for_selector('#pgSave:enabled')
+        assert page.is_disabled('#pgStage') and page.is_disabled('#pgDiff')
+        compare(report['proposed'])
+        page.wait_for_selector('#pgStage:enabled')
+        assert download('#pgSave')['validation']==report['validation']
+        page.click('#pgStage')
+        assert download('#dirSave')==report['proposed']
+        page.click('#dirUndo')
+        assert download('#dirSave')==original
+        page.click('#dirClear')
+        page.click('#dirProve')
+        page.wait_for_selector('#pgSave:enabled')
+        assert page.is_disabled('#pgStage')
+        assert download('#pgSave')['layout']['units']==[]
+        page.click('#pgClose')
+        page.click('#dirUndo')
+        page.click('#dirProve')
+        page.click('#pgClose')
+        assert download('#dirSave')==original
+        page.keyboard.press('Escape')
+        page.wait_for_selector('#directorBox',state='hidden')
+        assert 'Applied' not in page.inner_text('#director')
+
     def combat():
+        proving_ground()
         pathfinder()
         debrief()
         assert page.evaluate("new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size===document.querySelectorAll('[id]').length")

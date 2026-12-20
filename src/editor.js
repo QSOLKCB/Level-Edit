@@ -158,7 +158,7 @@ function refresh(){
   }
   $('route').setAttribute('aria-pressed',route);$('route').disabled=!report.route;
   $('play').disabled=!report.route;
-  $('director').disabled=$('openPaths').disabled=$('openDebrief').disabled=$('combat').disabled=!report.route;
+  $('openProving').disabled=$('director').disabled=$('openPaths').disabled=$('openDebrief').disabled=$('combat').disabled=!report.route;
   $('director').textContent=Studio.match(level)?'Director · Applied':'Director · Encounters';
   $('translate').disabled=!report.ok;
   $('translate').title=report.ok?'Export or open in Relay Lab':'Resolve validation issues first';
@@ -523,13 +523,13 @@ $('combat').onclick=$('openPaths').onclick=$('openDebrief').onclick=async event=
   catch(error){toast(error.message);}
   finally{$('openPaths').disabled=$('openDebrief').disabled=$('combat').disabled=!report.route;}
 };
-$('director').onclick=async()=>{
+$('openProving').onclick=$('director').onclick=async event=>{
   const map=level;
-  $('director').disabled=true;
+  $('openProving').disabled=$('director').disabled=true;
   try{
-    await Studio.open(map,download,slug(),()=>level===map);
+    await Studio.open(map,download,slug(),()=>level===map,event.currentTarget.id==='openProving');
   }catch(error){toast(error.message);}
-  finally{$('director').disabled=!report.route;}
+  finally{$('openProving').disabled=$('director').disabled=!report.route;}
 };
 $('runs').onclick=()=>Runs.open(level,download);
 $('inspect').onclick=()=>{stop();Runs.open(level,download,true);};

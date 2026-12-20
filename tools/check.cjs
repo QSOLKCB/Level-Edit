@@ -1,4 +1,4 @@
-// bun tools/check.cjs [--compile|--revision|--phaseone] [map.json] or --paths MAP [via X Y | avoid X Y] [combat.json or layout.json] or --debrief MAP [run.json] or --rewind MAP TURN [run.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply BASE [patch.json]
+// bun tools/check.cjs [--compile|--revision|--phaseone] [map.json] or --prove|--recommend MAP GOAL [layout.json] or --versus MAP GOAL ORIGINAL [challenger.json] or --paths MAP [via X Y | avoid X Y] [combat.json or layout.json] or --debrief MAP [run.json] or --rewind MAP TURN [run.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply BASE [patch.json]
 const fs = require('node:fs');
 const Level = require('../src/engine.js');
 const Architect = require('../src/architect.js');
@@ -11,6 +11,20 @@ function read(path){
 async function main(){
   const args=process.argv.slice(2);
   const mode=args[0]?.startsWith('--')?args.shift():'';
+  if(['--prove','--recommend','--versus'].includes(mode)){
+    const versus=mode==='--versus',n=versus?3:2;
+    if(args.length<n||args.length>n+1||!['35','65','90'].includes(args[1]))
+      throw Error('Use --prove or --recommend MAP GOAL [layout.json], or --versus MAP GOAL ORIGINAL [challenger.json]. Choose 35, 65 or 90.');
+    const kit=await require('../src/director.js').prepare(read(args[0]));
+    const original=read(args[2]);
+    const challenger=versus?kit.validate(read(args[3])):null;
+    const report=require('../src/proving.js').analyse(kit,original,Number(args[1]),challenger);
+    if(mode==='--recommend'){
+      if(!report.improved)throw Object.assign(Error(report.reason),{issue:{code:'NO_IMPROVEMENT',message:report.reason}});
+      return print(report.proposed);
+    }
+    return print(report);
+  }
   if(mode==='--paths'){
     let mark=null;
     if(args[1]==='via'||args[1]==='avoid'){
@@ -32,7 +46,7 @@ async function main(){
   }
   if(!['','--debrief','--combat','--balance','--direct','--encounters','--compile','--phaseone','--revision','--apply','--review'].includes(mode)||
     (['--debrief','--combat','--balance','--apply','--review','--direct','--encounters'].includes(mode)?(args.length<1||args.length>2):args.length>1))
-    throw new Error('Use [--compile|--revision|--phaseone] [map.json] or --paths MAP [via X Y | avoid X Y] [combat.json or layout.json] or --debrief MAP [run.json] or --rewind MAP TURN [run.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply base.json [patch.json].');
+    throw new Error('Use [--compile|--revision|--phaseone] [map.json] or --prove|--recommend MAP GOAL [layout.json] or --versus MAP GOAL ORIGINAL [challenger.json] or --paths MAP [via X Y | avoid X Y] [combat.json or layout.json] or --debrief MAP [run.json] or --rewind MAP TURN [run.json] or --combat MAP [run.json] or --balance MAP [run.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply base.json [patch.json].');
   let source=read(args[0]);
   if(mode==='--debrief'||mode==='--combat'||mode==='--balance'){
     const kit=await require('../src/director.js').prepare(source);

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>Level Edit · The Pathfinder · QSOL-IMC</title>
+<title>Level Edit · The Proving Ground · QSOL-IMC</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
   <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="currentColor"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LEVEL<span>EDIT</span></div>
-  <span class="tag">LE–009</span>
+  <span class="tag">LE–010</span>
   <div class="spacer"></div>
   <button id="examples">Maps ▾</button>
   <button id="import">Import JSON</button>
@@ -45,6 +45,7 @@
       <button id="combat" class="wide primary">Combat Lab · Fight</button>
       <button id="openDebrief" class="wide accent">Debrief · AI replays</button>
       <button id="openPaths" class="wide accent">Pathfinder · Compare routes</button>
+      <button id="openProving" class="wide accent">Proving Ground · Balance</button>
       <button id="runs" class="wide">Review runs</button>
       <button id="translate" class="wide accent">PhaseOne &nbsp; ↗</button>
       <button id="plan" class="subtle">Save plan ↓</button>
@@ -282,6 +283,62 @@
     </div>
   </div>
 </dialog>
+<dialog id="proving" aria-labelledby="pgTitle">
+  <div class="dialogtop">
+    <div><small>LE–010 &nbsp; / &nbsp; THE PROVING GROUND</small><h2 id="pgTitle"></h2></div>
+    <button id="pgClose">Back to Director</button>
+  </div>
+  <div class="dbar" id="pgTools">
+    <label>Target <select id="pgGoal"><option value="90">Light · 90%</option><option value="65" selected>Standard · 65%</option><option value="35">Intense · 35%</option></select></label>
+    <button id="pgSearch" class="accent">Find one edit</button>
+    <button id="pgImport">Compare layout…</button>
+    <input type="file" id="pgFile" accept=".json,application/json" hidden>
+    <div class="spacer"></div><button id="pgSave">Report ↓</button>
+    <button id="pgStage" class="primary">Stage in Director</button>
+  </div>
+  <div id="pgStatus" role="status"></div>
+  <div id="pgResults" hidden>
+    <div id="pgSummary">
+      <div><small id="pgKind"></small><strong id="pgChange"></strong></div>
+      <div><small>Worst gap to target</small><strong id="pgWorst"></strong></div>
+      <div><small>Mean gap to target</small><strong id="pgMean"></strong></div>
+      <div><small>Simulations</small><strong id="pgCount"></strong></div>
+    </div>
+    <div id="pgColumns">
+      <div id="pgCompare">
+        <div class="dbar"><small>PAIRED REPLAY</small>
+          <select id="pgSeed" aria-label="Agent and result before and after"></select>
+          <div class="spacer"></div><button id="pgDiff">First change</button>
+        </div>
+        <div id="pgPair">
+          <div class="pgCard">
+            <div class="pgHead"><b>Original</b><span id="pgLeftHp"></span></div>
+            <canvas id="pgLeft" aria-label="Original encounter replay"></canvas>
+            <div class="pgEvent" id="pgLeftEvent"></div>
+          </div>
+          <div class="pgCard">
+            <div class="pgHead"><b>Trial</b><span id="pgRightHp"></span></div>
+            <canvas id="pgRight" aria-label="Trial encounter replay"></canvas>
+            <div class="pgEvent" id="pgRightEvent"></div>
+          </div>
+        </div>
+        <input id="pgTurn" type="range" min="0" max="1" value="0" aria-label="Paired combat turn">
+        <div class="dbar" id="pgTransport">
+          <button id="pgPrev" aria-label="Previous turn">←</button><button id="pgPlay">Play</button><button id="pgNext" aria-label="Next turn">→</button>
+          <b id="pgTime"></b><div class="spacer"></div>
+          <button id="pgBefore">Original run ↓</button><button id="pgAfter">Trial run ↓</button>
+        </div>
+        <div class="pgHelp">White ring marks the player. Diamonds mark drones. Red lines show hits. Each fight holds its final frame when it ends.</div>
+      </div>
+      <div id="pgList">
+        <div class="dbar"><small>ROUTE CLEARS / 24</small><span class="spacer"></span><span>Original</span><b>Trial</b></div>
+        <div id="pgRoutes"></div>
+        <div class="pgHelp" id="pgDetail"></div>
+      </div>
+    </div>
+    <div class="pgHelp" id="pgMethod"></div>
+  </div>
+</dialog>
 <dialog id="directorBox" aria-labelledby="dirTitle">
   <form method="dialog" class="dialogtop">
     <div><small>LE–006 &nbsp; / &nbsp; THE DIRECTOR</small><h2 id="dirTitle">Encounter studio</h2></div>
@@ -290,6 +347,7 @@
   <div class="dbar">
     <select id="intensity" aria-label="Encounter intensity"><option value="light">Light</option><option value="standard" selected>Standard</option><option value="intense">Intense</option></select>
     <button id="suggest">Suggest layout</button><button id="dirAI" class="accent">AI handoff</button>
+    <button id="dirProve" class="accent">Proving Ground</button>
     <button id="dirUndo">Undo</button><button id="dirClear">Clear</button>
     <div class="spacer"></div><button id="dirLoad">Open JSON</button><input id="dirFile" type="file" accept=".json" hidden>
     <button id="dirSave">Save layout ↓</button><button id="dirReport">Analysis ↓</button>
@@ -382,6 +440,8 @@
 <script src="src/debrief.js"></script>
 <script src="src/replay.js"></script>
 <script src="src/pathfinder.js"></script>
+<script src="src/proving.js"></script>
+<script src="src/arena.js"></script>
 <script src="src/trails.js"></script>
 <script src="src/gear.js"></script>
 <script src="src/lab.js"></script>
