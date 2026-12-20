@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>Level Edit · The Architect · QSOL-IMC</title>
+<title>Level Edit · The Translator · QSOL-IMC</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
   <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="currentColor"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LEVEL<span>EDIT</span></div>
-  <span class="tag">LE–003</span>
+  <span class="tag">LE–004</span>
   <div class="spacer"></div>
   <button id="examples">Maps ▾</button>
   <button id="import">Import JSON</button>
@@ -41,6 +41,7 @@
       <h2 id="status" aria-live="polite"></h2>
       <div id="metrics"></div>
       <div id="issues"></div>
+      <button id="translate" class="wide accent">PhaseOne &nbsp; ↗</button>
       <button id="plan" class="subtle">Save plan ↓</button>
       <button id="report" class="subtle">Save check report ↓</button>
     </section>
@@ -74,6 +75,16 @@
     <div class="notice"><i></i> Offline · No model connected</div>
   </aside>
 </main>
+<dialog id="translator" aria-labelledby="targetTitle">
+  <form method="dialog" class="dialogtop"><div class="caption">LE–004 &nbsp; / &nbsp; THE TRANSLATOR</div><button aria-label="Close">✕</button></form>
+  <h2 id="targetTitle">PhaseOne · Relay Lab</h2>
+  <p id="targetMap"></p>
+  <p id="targetProof"></p>
+  <p>Relay Lab checks spawn, four exits per step and gate order in the game before you walk the map.</p>
+  <a id="launch" target="_blank" rel="noopener noreferrer">Open in PhaseOne ↗</a>
+  <button class="wide" id="saveTarget">Download .phaseone.json ↓</button>
+  <p class="transfer">Opening Pages includes your map in the URL fragment and browser history. For private or offline work, download the file and choose Open level in the standalone player.</p>
+</dialog>
 <dialog id="source">
   <form method="dialog" class="dialogtop"><h2 id="dialogTitle">Level JSON</h2><button aria-label="Close">✕</button></form>
   <p id="explain"></p>
@@ -132,5 +143,6 @@
 <script src="src/architect.js"></script>
 <script src="src/samples.js"></script>
 <script src="src/art.js"></script>
+<script src="src/translator.js"></script>
 <script src="src/editor.js"></script>
 </body></html>

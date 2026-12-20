@@ -1,22 +1,36 @@
 """Build the handoff from trusted sources with standard Python."""
+import argparse
 import hashlib
 from pathlib import Path
 import subprocess
 import sys
 import zipfile
 
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--relay',type=Path,help='Include a trusted PhaseOne-Relay-Lab.html build and launch it locally')
+relay=parser.parse_args().relay
 root=Path(__file__).resolve().parents[1]
 subprocess.run([sys.executable,root/'tools/build.py'],check=True)
-items=['build/Level-Edit.html','AGENTS.md','LICENSE','src/engine.js','src/architect.js','examples/annex.patch.json','tools/check.cjs',
+items=['build/Level-Edit.html','AGENTS.md','LICENSE','src/engine.js','src/architect.js','src/translator.js','examples/annex.patch.json','tools/check.cjs',
        'examples/cinder.plan.json','examples/lock.plan.json','examples/bypass.plan.json']
-out=root/'build/Level-Edit-AI-Kit.zip'
+out=root/'build'/('Level-Edit-PhaseOne.zip' if relay else 'Level-Edit-AI-Kit.zip')
+if relay:
+    items.append('README.md')
+    items.append('ROADMAP.md')
+    items.append('PhaseOne-Relay-Lab.html')
 with zipfile.ZipFile(out,'w') as z:
     sums=[]
     def add(name,data):
         z.writestr(zipfile.ZipInfo(name),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
     for item in items:
         name=item.removeprefix('build/')
-        data=(root/item).read_bytes()
+        data=(relay if name=='PhaseOne-Relay-Lab.html' else root/item).read_bytes()
+        if relay and name=='Level-Edit.html':
+            remote=b'https://qsolkcb.github.io/PhaseOne/relay.html'
+            if data.count(remote)!=1:
+                raise ValueError('Expected one PhaseOne launch target')
+            data=data.replace(remote,b'./PhaseOne-Relay-Lab.html')
+            data=data.replace(b'Opening Pages',b'Opening the bundled local player')
         sums.append(hashlib.sha256(data).hexdigest()+'  '+name+'\n')
         add(name,data)
     add('SHA256SUMS',''.join(sums).encode())

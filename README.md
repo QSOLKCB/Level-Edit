@@ -2,7 +2,16 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-003 · The Architect** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-004 · The Translator** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Walk your design in PhaseOne
+
+1. Open Cinder Exchange or your own map. Resolve any failed validation or survey first.
+2. Select **PhaseOne** below Validation. Review the spawn, distance and order of relay pickups, gate crossings and exit.
+3. **Open in PhaseOne** sends the map to [Relay Lab](https://qsolkcb.github.io/PhaseOne/relay.html) in a URL fragment. The fragment stays out of the HTTP request but can appear in browser history or shared links. For offline use choose **Download .phaseone.json** and **Open level** in PhaseOne-Relay-Lab.html.
+4. Check the game’s verification result. Walk the level or select **Run route**. Try the annex in Architect and translate again to see a shorter walk.
+
+Run `bun tools/check.cjs --phaseone examples/cinder.plan.json > cinder.phaseone.json` to produce the same file. A nonzero exit produces diagnostics. Keep the source plan for future edits. The game receives the checked route, tiles and room labels. Survey constraints and construction history stay in the editor.
 
 ## Compare a change before you accept it
 
@@ -72,12 +81,15 @@ bun tools/check.cjs --compile examples/lock.plan.json > switchback.level.json
 bun tests/engine.cjs
 bun tests/survey.cjs
 bun tests/architect.cjs
+bun tests/translator.cjs
 bun tools/check.cjs --revision examples/cinder.plan.json
 bun tools/check.cjs --apply examples/cinder.plan.json examples/annex.patch.json > revised.plan.json
 python3 tools/pack.py
 ```
 
 The packer rebuilds the bundled examples, standalone HTML and a self-contained agent ZIP under 1,000,000 bytes in `build/`. It includes a checksum manifest. Only the editor, guide, examples, licence and validator are needed for an isolated design job.
+
+For a paired offline kit, run `python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html` with your trusted PhaseOne build. Extract **all** of build/Level-Edit-PhaseOne.zip into one directory and open Level-Edit.html. The PhaseOne button in this edition opens the adjacent player file. Both programs work offline. To test both checkouts after building PhaseOne, run `node tests/phaseone.mjs ../PhaseOne` from the editor root.
 
 Tests compare the solver and survey rules with independent searches on 2,000 seeded maps and compare 1,000 generated edits against direct grid updates. The GitHub workflow exercises both a local `/Level-Edit/` site and the standalone file in Chrome. It saves screenshots, the editor and the AI kit as a workflow artifact. The check report uses exit code 0 for a solved level passing all rules, 1 for a rejected, unsolved or failing level and 2 for input or parsing errors.
 
@@ -87,6 +99,6 @@ GitHub Pages serves the root of `main`. The root `index.html` loads its scripts 
 
 ## Scope
 
-The editor uses one floor, cardinal movement and two optional permanent relays. It supports 5–48 columns and 3–32 rows. Revision checks use Web Crypto, available on HTTPS, localhost and modern browsers opening the file directly. There is no built-in language model. The JSON is game-neutral. A game-specific adapter would still need to define scale, collision and entity behaviour.
+The editor uses one floor, cardinal movement and two optional permanent relays. It supports 5–48 columns and 3–32 rows. Revision checks use Web Crypto, available on HTTPS, localhost and modern browsers opening the file directly. There is no built-in language model. Plans and tile maps remain game-neutral. The optional PhaseOne adapter targets the Relay Lab simulation. It does not author the existing missions.
 
 [Roadmap](ROADMAP.md) · QSOL-IMC · [Apache-2.0](LICENSE)

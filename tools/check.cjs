@@ -1,4 +1,4 @@
-// bun tools/check.cjs [--compile|--revision] [map.json] or --apply BASE [patch.json]
+// bun tools/check.cjs [--compile|--revision|--phaseone] [map.json] or --apply BASE [patch.json]
 const fs = require('node:fs');
 const Level = require('../src/engine.js');
 const Architect = require('../src/architect.js');
@@ -11,9 +11,9 @@ function read(path){
 async function main(){
   const args=process.argv.slice(2);
   const mode=args[0]?.startsWith('--')?args.shift():'';
-  if(!['','--compile','--revision','--apply'].includes(mode)||
+  if(!['','--compile','--phaseone','--revision','--apply'].includes(mode)||
     (mode==='--apply'?(args.length<1||args.length>2):args.length>1))
-    throw new Error('Use [--compile|--revision] [map.json] or --apply base.json [patch.json].');
+    throw new Error('Use [--compile|--revision|--phaseone] [map.json] or --apply base.json [patch.json].');
   let source=read(args[0]);
   if(mode==='--revision'){
     console.log(await Architect.revision(source));
@@ -22,6 +22,7 @@ async function main(){
   if(mode==='--apply')source=await Architect.apply(source,read(args[1]));
   const report=Level.check(source);
   if(!report.ok){print(report);process.exitCode=1;return;}
+  if(mode==='--phaseone')return print(require('../src/translator.js').phaseOne(source));
   print(mode==='--compile'?Level.compile(source):mode==='--apply'?source:report);
 }
 main().catch(e=>{

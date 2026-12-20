@@ -1,5 +1,9 @@
 """End-to-end offline coverage. Uses Python Playwright with the runner's Chrome."""
 import json
+import base64
+import subprocess
+import sys
+import zipfile
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from tempfile import TemporaryDirectory
@@ -33,6 +37,7 @@ with sync_playwright() as p:
         return (r['x']+r['width']/2+6+(x+.5-w/2)*s,
                 r['y']+r['height']/2+6+(y+.5-h/2)*s)
     def architect():
+        translate()
         page.click('#architect')
         page.wait_for_selector('#properties')
         assert 'Exit gallery' in page.inner_text('#roomList')
@@ -80,11 +85,23 @@ with sync_playwright() as p:
         page.click('#undo')
         page.click('#undo')
         assert '76' in page.inner_text('#metrics')
+    def translate():
+        page.click('#translate')
+        href=page.get_attribute('#launch','href')
+        assert href.startswith('https://qsolkcb.github.io/PhaseOne/relay.html#le=')
+        data=json.loads(base64.b64decode(href.split('#le=')[1],validate=True))
+        assert len(data['route'])==76 and data['spawn']==[29000,33000,'N']
+        capture('translator')
+        with page.expect_download() as event:
+            page.click('#saveTarget')
+        assert json.loads(event.value.path().read_text())==data
+        page.keyboard.press('Escape')
     def survey():
         assert 'Survey passed' in page.inner_text('#status')
         page.click('#examples')
         page.click('#samples button:last-child')
         assert 'Rule failed' in page.inner_text('#status')
+        assert page.is_disabled('#translate')
         assert '14-step route' in page.inner_text('#checks')
         page.locator('.proof').last.click()
         assert '(9, 5)' in page.inner_text('#step')
@@ -108,6 +125,7 @@ with sync_playwright() as p:
         page.fill('#minimum','21')
         page.press('#minimum','Enter')
         assert 'Rule failed' in page.inner_text('#status')
+        assert page.is_disabled('#translate')
         page.click('#undo')
         assert page.input_value('#minimum')=='20'
         page.click('#room')
@@ -138,6 +156,30 @@ with sync_playwright() as p:
         assert '6 steps' in page.inner_text('#banner')
         page.click('#back')
 
+    def paired_launch():
+        # Test the actual offline link in an isolated copy. The game itself has
+        # its own Chrome workflow, so no cross-repository fetch is needed here.
+        with TemporaryDirectory() as folder:
+            kit=Path(folder)
+            for name in ('tools','src','examples'):
+                shutil.copytree(root/name,kit/name)
+            for name in ('index.html','LICENSE','README.md','AGENTS.md','ROADMAP.md'):
+                shutil.copy(root/name,kit/name)
+            stub=kit/'target.html'
+            stub.write_text('<title>Offline destination</title>')
+            subprocess.run([sys.executable,kit/'tools/pack.py','--relay',stub],check=True)
+            with zipfile.ZipFile(kit/'build/Level-Edit-PhaseOne.zip') as z:
+                z.extractall(kit/'pair')
+            load(kit/'pair/Level-Edit.html')
+            page.click('#translate')
+            with page.context.expect_page() as event:
+                page.click('#launch')
+            target=event.value
+            target.wait_for_load_state()
+            assert target.url.startswith((kit/'pair/PhaseOne-Relay-Lab.html').as_uri()+'#le=')
+            assert json.loads(base64.b64decode(target.url.split('#le=')[1]))['name']=='Cinder Exchange'
+            target.close()
+
     def project_path():
         with TemporaryDirectory() as folder:
             site=Path(folder)/'Level-Edit'
@@ -164,6 +206,7 @@ with sync_playwright() as p:
                     worker.join()
     try:
         project_path()
+        paired_launch()
         load('index.html')
         load('build/Level-Edit.html')
         architect()

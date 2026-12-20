@@ -158,6 +158,8 @@ function refresh(){
   }
   $('route').setAttribute('aria-pressed',route);$('route').disabled=!report.route;
   $('play').disabled=!report.route;
+  $('translate').disabled=!report.ok;
+  $('translate').title=report.ok?'Export or open in Relay Lab':'Resolve validation issues first';
   refreshSurvey();
   render();
 }
@@ -184,6 +186,16 @@ $('name').onchange=()=>{
 $('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
 $('plan').onclick=()=>download(slug()+'.plan.json',current);
 $('export').onclick=()=>download(slug()+'.level.json',level);
+$('translate').onclick=()=>{
+  const data=Translator.phaseOne(level);
+  const [x,z,heading]=data.spawn;
+  $('targetMap').textContent=data.name+' · '+data.route.length+' steps · '+data.route.length*2+' m';
+  $('targetProof').textContent='Spawn X '+x/1000+' m / Z '+z/1000+' m · Facing '+heading+
+    '\n2 m cells · 250 mm clearance\n'+data.events.replaceAll('.','').split('').join(' → ');
+  $('launch').href='https://qsolkcb.github.io/PhaseOne/relay.html'+Translator.fragment(data);
+  $('saveTarget').onclick=()=>download(slug()+'.phaseone.json',data);
+  $('translator').showModal();
+};
 $('report').onclick=()=>download(slug()+'.check.json',report);
 $('examples').onclick=()=>$('maps').showModal();
 for(const sample of samples){

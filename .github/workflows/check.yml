@@ -21,6 +21,9 @@ jobs:
           bun tests/engine.cjs
           bun tests/survey.cjs
           bun tests/architect.cjs
+          bun tests/translator.cjs
+          bun tools/check.cjs --phaseone examples/cinder.plan.json > level-cinder.json
+          echo "868453dd34e6caff4be2a349b34ae2b0dfe3af77d85528ca2a224dc32bbe55b7  level-cinder.json" | sha256sum -c -
           bun tools/check.cjs examples/cinder.plan.json
           bun tools/check.cjs --compile examples/lock.plan.json | bun tools/check.cjs
           python3 tools/pack.py
