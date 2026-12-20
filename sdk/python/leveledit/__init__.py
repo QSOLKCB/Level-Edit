@@ -221,6 +221,9 @@ class Level:
     def balance(self, **options) -> Document:
         return self.call("balance", **options)
 
+    def evolve(self, **options) -> Document:
+        return self.call("evolve", **options)
+
     def prove(self, **options) -> Document:
         return self.call("prove", **options)
 

@@ -1,6 +1,6 @@
 // QSOL-IMC · Apache-2.0. One command table drives discovery, CLI parsing and request schemas.
 const InterfaceContracts=(()=>{
-  const api='1.0.0',cli='2.1.0';
+  const api='1.0.0',cli='2.2.0';
   const limits={documentBytes:100000,requestBytes:512000,agents:1000};
   const commands={};
   function define(op,description,positionals=[],options={}){
@@ -26,6 +26,8 @@ const InterfaceContracts=(()=>{
   define('simulate','Run consecutive seeds on the shortest route.',['map'],{...standard,agents:'count',seed:'seed'});
   define('balance','Search power and armour settings.',['map'],trial);
   define('prove','Test the best single encounter edit.',['map'],trial);
+  define('evolve','Compare encounter trade-offs on held-out seeds.',['map'],
+    {...trial,pace:'pace',generations:'generations',seed:'evolutionSeed'});
   define('recommend','Return an improved Director layout or NO_IMPROVEMENT.',['map'],trial);
   define('versus','Compare two layouts on paired agents.',['map','layout','challenger'],{target:'goal'});
 
@@ -75,6 +77,8 @@ const InterfaceContracts=(()=>{
     run:obj({format:literal(formats.run),base:hash,origin:{enum:['manual','auto','mixed','example']},plan:walk,route:walk}),
     schemaName:{enum:schemas},point,turn:int(0,8191),flag:{type:'boolean'},exportFormat:{enum:['phaseone'],default:'phaseone'},
     style:{enum:['light','standard','intense'],default:'standard'},goal:{enum:[35,65,90],default:65},
+    pace:{...int(0,100),default:25},generations:{...int(1,6),default:3},
+    evolutionSeed:{...int(0,4294967295),default:42},
     seed:{...int(0,4294967295),default:1},count:{...int(1,limits.agents),default:24},
     request:one(...Object.entries(commands).map(([key,{positionals,options}])=>{
       const props={api:literal(api),op:literal(key),id};

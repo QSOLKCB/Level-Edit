@@ -158,7 +158,7 @@ function refresh(){
   }
   $('route').setAttribute('aria-pressed',route);$('route').disabled=!report.route;
   $('play').disabled=!report.route;
-  $('openProving').disabled=$('director').disabled=$('openPaths').disabled=$('openDebrief').disabled=$('combat').disabled=!report.route;
+  $('openEvolution').disabled=$('openProving').disabled=$('director').disabled=$('openPaths').disabled=$('openDebrief').disabled=$('combat').disabled=!report.route;
   $('director').textContent=Studio.match(level)?'Director · Applied':'Director · Encounters';
   $('translate').disabled=!report.ok;
   $('translate').title=report.ok?'Export or open in Relay Lab':'Resolve validation issues first';
@@ -523,13 +523,13 @@ $('combat').onclick=$('openPaths').onclick=$('openDebrief').onclick=async event=
   catch(error){toast(error.message);}
   finally{$('openPaths').disabled=$('openDebrief').disabled=$('combat').disabled=!report.route;}
 };
-$('openProving').onclick=$('director').onclick=async event=>{
+$('openEvolution').onclick=$('openProving').onclick=$('director').onclick=async event=>{
   const map=level;
-  $('openProving').disabled=$('director').disabled=true;
+  $('openEvolution').disabled=$('openProving').disabled=$('director').disabled=true;
   try{
-    await Studio.open(map,download,slug(),()=>level===map,event.currentTarget.id==='openProving');
+    await Studio.open(map,download,slug(),()=>level===map,event.currentTarget.id);
   }catch(error){toast(error.message);}
-  finally{$('openProving').disabled=$('director').disabled=!report.route;}
+  finally{$('openEvolution').disabled=$('openProving').disabled=$('director').disabled=!report.route;}
 };
 $('runs').onclick=()=>Runs.open(level,download);
 $('inspect').onclick=()=>{stop();Runs.open(level,download,true);};
@@ -611,6 +611,7 @@ print(json.dumps(Client().run(request), indent=2))`]
     if(op==='schema')q.name='request';
     else if(op!=='capabilities')q.map=clone(current);
     if(op==='simulate')Object.assign(q,{agents:24,seed:1});
+    if(op==='evolve')Object.assign(q,{target:65,pace:25,generations:3,seed:42});
     input.value=JSON.stringify(q,null,2);
     reset();
   }

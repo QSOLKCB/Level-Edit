@@ -17,6 +17,7 @@ items+=['API.md','level-edit','cli/level-edit.cjs','src/api.js','src/contracts.j
         'schemas/request.json','schemas/response.json','examples/requests.jsonl']
 items+=['SDK.md','sdk/javascript/index.js','sdk/javascript/index.mjs','sdk/javascript/example.mjs',
         'sdk/python/leveledit/__init__.py','sdk/python/example.py','build/LevelEditSDK.js']
+items+=['EVOLUTION.md','src/evolution.js']
 items+=['FACTORY.md','schemas/factory.json','examples/factory.json','src/generator.js','src/factory.js',
         'src/factory-worker.js','cli/worker.cjs','cli/factory.cjs']
 out=root/'build'/('Level-Edit-PhaseOne.zip' if relay else 'Level-Edit-AI-Kit.zip')
