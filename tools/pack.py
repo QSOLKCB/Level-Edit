@@ -7,7 +7,7 @@ import zipfile
 
 root=Path(__file__).resolve().parents[1]
 subprocess.run([sys.executable,root/'tools/build.py'],check=True)
-items=['build/Level-Edit.html','AGENTS.md','LICENSE','src/engine.js','src/architect.js','examples/annex.patch.json','tools/check.cjs',
+items=['build/Level-Edit.html','AGENTS.md','LICENSE','src/engine.js','src/architect.js','src/translator.js','examples/annex.patch.json','tools/check.cjs',
        'examples/cinder.plan.json','examples/lock.plan.json','examples/bypass.plan.json']
 out=root/'build/Level-Edit-AI-Kit.zip'
 with zipfile.ZipFile(out,'w') as z:

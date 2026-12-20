@@ -2,7 +2,16 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-003 · The Architect** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-004 · The Translator** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Walk your design in PhaseOne
+
+1. Open Cinder Exchange or your own map. Resolve any failed validation or survey first.
+2. Select **PhaseOne** below Validation. Review the spawn, distance and order of relay pickups, gate crossings and exit.
+3. **Open in PhaseOne** sends the map to [Relay Lab](https://qsolkcb.github.io/PhaseOne/relay.html) in a URL fragment. The fragment stays out of the HTTP request but can appear in browser history or shared links. For offline use choose **Download .phaseone.json** and **Open level** in PhaseOne-Relay-Lab.html.
+4. Check the game’s verification result. Walk the level or select **Run route**. Try the annex in Architect and translate again to see a shorter walk.
+
+Run `bun tools/check.cjs --phaseone examples/cinder.plan.json > cinder.phaseone.json` to produce the same file. A nonzero exit produces diagnostics. Keep the source plan for future edits. The game receives the checked route, tiles and room labels. Survey constraints and construction history stay in the editor.
 
 ## Compare a change before you accept it
 

@@ -103,3 +103,9 @@ Use `bun tools/check.cjs candidate.json` or `node tools/check.cjs candidate.json
 - Repeat until `ok` is true. If the requested layout is impossible, explain the conflicting constraints instead of claiming success.
 
 Return the candidate JSON only unless the user asks for a report. State which checks ran if reporting. Keep transfer archives under 1 MB. Do not send the entire editor back.
+
+## PhaseOne target
+
+For a requested game export, run `bun tools/check.cjs --phaseone candidate.json > candidate.phaseone.json` after the survey passes. Keep the original editable JSON. A failed check returns diagnostics and a nonzero status. Never repair an export by hand.
+
+The phaseone/1 object uses 2,000 mm tiles, 250 mm player half-width, and spawn [X mm, Z mm, facing]. East increases X and south increases Z. Each cardinal route character has one departure edges hex digit (N=1, E=2, S=4, W=8) and one arrival events character (first activation a/b, crossing A/B, exit E, otherwise dot). The PhaseOne player independently checks this witness on import. This checks one route, not every possible player path.
