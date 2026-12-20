@@ -94,6 +94,15 @@ const Replay=(()=>{
     c.fillStyle='#fff';c.fillRect(x(turn)-1,0,2,h);
     c.beginPath();c.arc(x(turn),y(review.frames[turn].hp),7,0,Math.PI*2);c.fill();
   }
+  function actionLabel(f){
+    if(f.action.length!==2)return f.events[0]||'Spawn';
+    const unit=parseInt(f.action[1],12),kind=review.file.layout.units[unit].kind;
+    const weapon={s:'Swift',t:'Tern',x:'Pulse'}[f.action[0]];
+    // Use the change in drone health, including any final partial hit.
+    const health=frame=>frame.drones.find(d=>d.unit===unit+1)?.hp??0;
+    const remaining=health(f),dealt=health(review.frames[f.turn-1])-remaining;
+    return weapon+' → '+kind+' #'+(unit+1)+' · '+dealt+' damage'+(remaining?'':' · down');
+  }
   function seek(t){
     const {frames,summary}=review;
     turn=Math.max(0,Math.min(t,summary.turns));range.value=turn;
@@ -103,10 +112,17 @@ const Replay=(()=>{
     el('Pos').textContent='TILE '+f.at.join(', ')+'  /  '+(f.status==='live'?'IN PLAY':status[f.status].toUpperCase());
     el('HP').textContent=f.hp+' HP';el('HP').className=f.hp<=30?'bad':'good';
     el('Ammo').textContent='Swift '+f.ammo[0].join('/')+' · Tern '+f.ammo[1].join('/');
-    if(f.healed)items.push('+'+f.healed+' HP');
+
     for(const hit of f.hits)items.push(review.file.layout.units[hit.unit-1].kind+' #'+hit.unit+' −'+hit.damage+' HP');
     for(const text of f.events.slice(1))if(!text.endsWith(' HP'))items.push(text);
-    el('Event').textContent=[f.events[0]||'Spawn',...items].join(' · ');
+    const event=el('Event');
+    event.replaceChildren(actionLabel(f)+(f.healed?' · +'+f.healed+' HP':''));
+    if(items.length){
+      const outcome=document.createElement('div');
+      outcome.textContent=(f.hits.length?'Incoming · ':'')+items.join(' · ');
+      outcome.className=f.hits.length?'bad':'good';
+      event.append(outcome);
+    }
     el('Resume').disabled=f.status!=='live';
     el('Note').textContent=f.status==='live'?'Continue after this turn. Use Restore original in the lab to go back.':'Step back to a live turn to try a different action.';
     drawMap();drawGraph();

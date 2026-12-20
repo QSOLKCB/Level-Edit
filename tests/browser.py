@@ -45,10 +45,20 @@ with sync_playwright() as p:
         assert page.get_attribute('#dbHeat','aria-pressed')=='true'
         assert page.input_value('#dbRange')=='5'
         assert page.locator('#dbRun option').count()==25
+        assert 'Swift → runner #4 · 24 damage' in page.inner_text('#dbEvent')
+        assert 'Incoming · runner #4 −16 HP' in page.inner_text('#dbEvent')
         capture('debrief')
         page.click('#dbNext')
         page.click('#dbTiles button:first-child')
         assert page.input_value('#dbRange')=='5'
+        # The red cell at (24,7) selects the first agent hit at that tile.
+        px,py=page.eval_on_selector('#dbMap','''c=>{
+          const s=Math.min((c.width-60)/29,(c.height-56)/19);
+          return [(c.width/2+6+10*s)*c.clientWidth/c.width,
+                  (c.height/2+6-2*s)*c.clientHeight/c.height];
+        }''')
+        page.locator('#dbMap').click(position={'x':px,'y':py})
+        assert page.input_value('#dbRun')=='102' and page.input_value('#dbRange')=='28'
         page.select_option('#dbRun','105')
         page.click('#dbHeat')
         assert page.get_attribute('#dbHeat','aria-pressed')=='false'
