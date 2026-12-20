@@ -2,11 +2,22 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-011 · The Interface** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-012 · The Toolsmith** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Build with the SDKs
+
+[JavaScript and Python guide](SDK.md) · [JavaScript example](sdk/javascript/example.mjs) · [Python example](sdk/python/example.py)
+
+Load a plan, preview a revision-bound patch, apply it to a new copy and simulate an encounter. Both clients use API 1.0.0 and expose all 21 operations. The Python client uses the standard library and a local Bun or Node runtime. The browser SDK runs directly in the editor. Run the matching examples from the checkout or extracted AI kit.
+
+```sh
+bun sdk/javascript/example.mjs
+python3 sdk/python/example.py
+```
 
 ## Use Level-Edit from an AI agent
 
-Open **AI handoff → API & CLI · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.0.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
+Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.0.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
 
 ```sh
 bun cli/level-edit.cjs capabilities --compact

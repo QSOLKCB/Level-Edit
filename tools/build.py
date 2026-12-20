@@ -10,7 +10,16 @@ page=(root/'index.html').read_text()
 for script in ('engine','architect','translator','samples','art','playtester','runs','director','studio','combat','debrief','replay','pathfinder','proving','arena','trails','gear','lab','contracts','api','editor'):
     js=(root/'src'/f'{script}.js').read_text().replace('</script',r'<\/script')
     page=page.replace(f'<script src="src/{script}.js"></script>',f'<script>\n{js}\n</script>')
+sdk=(root/'sdk/javascript/index.js').read_text()
+page=page.replace('<script src="sdk/javascript/index.js"></script>','<script>\n'+sdk+'\n</script>')
 page=page.replace('<link rel="stylesheet" href="src/style.css">','<style>\n'+(root/'src/style.css').read_text()+'\n</style>')
 dest=root/'build'
 dest.mkdir(exist_ok=True)
 (dest/'Level-Edit.html').write_text(page)
+
+# A standalone browser client with no editor, DOM or network dependencies.
+core=('engine','architect','translator','playtester','director','combat','debrief',
+      'pathfinder','proving','contracts','api')
+scripts=[(root/'src'/f'{name}.js').read_text() for name in core]
+bundle='// QSOL-IMC · Apache-2.0\n(()=>{\nconst module=undefined;\n'+'\n'.join([*scripts,sdk])+'\n})();\n'
+(dest/'LevelEditSDK.js').write_text(bundle)

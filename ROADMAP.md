@@ -15,7 +15,7 @@
 | LE-009 · The Pathfinder | Implemented. Compare alternative routes on identical combat seeds, test a tile constraint and play a route. | Reproduce 10 and 21 clears on Cinder’s 76- and 84-step routes, watch an agent, take over and restore the fight. |
 | LE-010 · The Proving Ground | Implemented. Test a patrol edit or imported layout across routes, compare paired combat replays and stage a verified change. | Reproduce the drone 5 edit on Cinder, inspect agent 208 at turn 69, then undo the staged draft. |
 | LE-011 · The Interface | Implemented. [API 1.0.0 and CLI 2.0.0](API.md), offline schemas and agent discovery. | Replay a browser request in the CLI with the same receipt, stream 1,000 requests in order and keep legacy checks passing. |
-| LE-012 · The Toolsmith | Planned. JavaScript and Python SDKs over the same API. | Both clients reproduce the same checked source, issues and seeded combat results. |
+| LE-012 · The Toolsmith | Implemented. [JavaScript and Python SDKs](SDK.md) over API 1.0.0, an embeddable offline script and editor replay examples. | Both clients reproduce the same checked source, issues and seeded combat results. |
 | LE-013 · The Factory | Planned. Batch generation, parallel simulation and benchmarking. | Compare serial and parallel runs for identical ordered results, report throughput and resume interrupted jobs. |
 | LE-014 · The Evolution Engine | Planned. Optimise several design goals together. | Preserve survey rules and show trade-offs between route diversity, pacing and difficulty on unseen seeds. |
 | LE-015 · The Bridge | Planned. Local MCP server and optional HTTP API. | Discover and run the same operations on loopback while the offline editor remains independent. |

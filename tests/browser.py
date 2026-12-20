@@ -595,6 +595,24 @@ with sync_playwright() as p:
         assert '6 steps' in page.inner_text('#banner')
         page.click('#back')
 
+    def standalone_sdk():
+        # Only the generated script and a local HTML shell, without the editor.
+        with TemporaryDirectory() as folder:
+            shell=Path(folder)/'client.html'
+            shutil.copy(out/'LevelEditSDK.js',shell.parent)
+            shell.write_text('<!doctype html><script src="LevelEditSDK.js"></script>')
+            page.goto(shell.as_uri())
+            source=json.loads((root/'examples/cinder.plan.json').read_bytes())
+            result=page.evaluate("""async source=>{
+                const level=new LevelEditSDK.Level(source);
+                const trial=await level.apply(await level.patch([['name','Cinder Trial']]));
+                const run=await trial.request('simulate',{agents:24,seed:42});
+                return {original:level.source.name,trial:trial.source.name,steps:(await level.validate()).steps,
+                        wins:run.result.wins,receipt:run.receipt};
+            }""",source)
+            assert result==json.loads(subprocess.check_output([sys.executable,'-S',root/'sdk/python/example.py']))
+            assert not requests,requests
+
     def interface():
         page.click('#openApi')
         assert page.input_value('#apiExample')=='inspect'
@@ -610,6 +628,16 @@ with sync_playwright() as p:
         assert reply['result']['steps']==76
         assert reply==json.loads(subprocess.check_output([shutil.which('bun') or 'node',root/'cli/level-edit.cjs','request'],input=payload))
         assert json.loads(page.input_value('#apiOutput'))==reply
+        with TemporaryDirectory() as folder:
+            kit=Path(folder)
+            with zipfile.ZipFile(out/'Level-Edit-AI-Kit.zip') as z:
+                z.extractall(kit)
+            (kit/'request.json').write_bytes(payload)
+            for language,filename,command in [('js','replay.mjs',[shutil.which('bun') or 'node']),
+                                              ('py','replay.py',[sys.executable,'-S'])]:
+                page.select_option('#sdkLanguage',language)
+                (kit/filename).write_text(page.text_content('#sdkSnippet'))
+                assert reply==json.loads(subprocess.check_output([*command,filename],cwd=kit))
         capture('interface')
         page.fill('#apiInput','{')
         assert page.is_disabled('#apiResult')
@@ -632,9 +660,9 @@ with sync_playwright() as p:
         # its own Chrome workflow, so no cross-repository fetch is needed here.
         with TemporaryDirectory() as folder:
             kit=Path(folder)
-            for name in ('tools','src','examples','cli','schemas'):
+            for name in ('tools','src','examples','cli','schemas','sdk'):
                 shutil.copytree(root/name,kit/name)
-            for name in ('index.html','LICENSE','README.md','AGENTS.md','ROADMAP.md','API.md','level-edit'):
+            for name in ('index.html','LICENSE','README.md','AGENTS.md','ROADMAP.md','API.md','SDK.md','level-edit'):
                 shutil.copy(root/name,kit/name)
             stub=kit/'target.html'
             stub.write_text('<title>Offline destination</title>')
@@ -657,6 +685,7 @@ with sync_playwright() as p:
             site.mkdir()
             shutil.copy(root/'index.html',site)
             shutil.copytree(root/'src',site/'src')
+            shutil.copytree(root/'sdk/javascript',site/'sdk/javascript')
             handler=partial(SimpleHTTPRequestHandler,directory=folder)
             with ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
                 origin='http://127.0.0.1:'+str(server.server_port)+'/Level-Edit/'
@@ -685,6 +714,7 @@ with sync_playwright() as p:
                     server.shutdown()
                     worker.join()
     try:
+        standalone_sdk()
         project_path()
         paired_launch()
         load('index.html')
