@@ -10,6 +10,8 @@ const map=require('../examples/cinder.plan.json');
 const client=new Client();
 const hash=value=>createHash('sha256').update(canonical(value)).digest('hex');
 
+let finished=false;
+process.on('exit',()=>{if(!finished)process.exitCode=1;});
 (async()=>{
   for(let i=0;i<1000;i++){
     const size=['compact','standard','large'][i%3],plan=generate(i,size);
@@ -72,5 +74,6 @@ const hash=value=>createHash('sha256').update(canonical(value)).digest('hex');
   await assert.rejects(client.factory({...full.job,seed:4},{previous:paused.result}));
   paused.result.rows[0].map.name='corrupt';
   await assert.rejects(client.factory(full.job,{previous:paused.result}));
+  finished=true;
   console.log('Factory · worker pause, resume, API rows, bounds, receipts and changed inputs passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

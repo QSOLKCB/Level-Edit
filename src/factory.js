@@ -79,7 +79,10 @@ const LevelFactory=(()=>{
   // One outstanding task per lane. Browser workers use the same source offline.
   function workerLane(){
     let worker,url,pending,failure;
-    if(node){
+    const bun=node&&typeof Bun!=='undefined';
+    if(bun){
+      worker=new Worker(require.resolve('../cli/worker.cjs'));
+    }else if(node){
       const {Worker}=require('node:worker_threads');
       worker=new Worker(require.resolve('../cli/worker.cjs'));
     }else{
@@ -97,13 +100,14 @@ const LevelFactory=(()=>{
       else pending.resolve(data.value);
       pending=null;
     }
-    if(node){
+    if(node&&!bun){
       worker.on('message',receive);
       worker.on('error',fail);
       worker.on('exit',()=>fail(Error('Factory worker exited.')));
     }else{
       worker.onmessage=e=>receive(e.data);
       worker.onerror=fail;
+      if(bun)worker.addEventListener('close',()=>fail(Error('Worker exited.')));
       worker.onmessageerror=fail;
     }
     return {
@@ -184,20 +188,28 @@ const LevelFactory=(()=>{
         }
       }catch(e){stopped=true;throw e;}
     }
+    // Bun may otherwise exit between the last worker closing and the Web
+    // Crypto digest resolving. Keep the batch alive through its final receipt.
+    const live=node&&typeof Bun!=='undefined'?setInterval(()=>{},1000):null;
     try{
-      if(width>1)for(let i=0;i<width;i++)lanes.push(workerLane());
-      if(width>1)await Promise.all(lanes.map(consume));
-      else if(width)await consume(null);
-    }finally{
-      stopped=true;
-      await Promise.all(lanes.map(lane=>lane.close()));
+      return await finish();
+    }finally{if(live)clearInterval(live);}
+    async function finish(){
+      try{
+        if(width>1)for(let i=0;i<width;i++)lanes.push(workerLane());
+        if(width>1)await Promise.all(lanes.map(consume));
+        else if(width)await consume(null);
+      }finally{
+        stopped=true;
+        await Promise.all(lanes.map(lane=>lane.close()));
+      }
+      const rows=slots.filter(Boolean);
+      const result={...header,job,complete:done===total,summary:summary(rows),rows,receipt:await seal(rows)};
+      const elapsedMs=performance.now()-started;
+      const executed=done-reused;
+      const stats={workers:width,executed,reused,elapsedMs,tasksPerSecond:elapsedMs?executed*1000/elapsedMs:0};
+      return {result,stats};
     }
-    const rows=slots.filter(Boolean);
-    const result={...header,job,complete:done===total,summary:summary(rows),rows,receipt:await seal(rows)};
-    const elapsedMs=performance.now()-started;
-    const executed=done-reused;
-    const stats={workers:width,executed,reused,elapsedMs,tasksPerSecond:elapsedMs?executed*1000/elapsedMs:0};
-    return {result,stats};
   }
   async function benchmark(input,{workers=2,onProgress}={}){
     integer(workers,2,limits.workers,'workers');

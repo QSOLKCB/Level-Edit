@@ -1,7 +1,12 @@
 // One long-lived worker for each active lane.
-const {parentPort}=require('node:worker_threads');
 const {execute}=require('../src/factory.js');
-parentPort.on('message',async work=>{
-  try{parentPort.postMessage({value:await execute(work)});}
-  catch(e){parentPort.postMessage({error:true,message:e.message});}
-});
+async function respond(work,send){
+  try{send({value:await execute(work)});}
+  catch(e){send({error:true,message:e.message});}
+}
+if(typeof Bun!=='undefined'){
+  self.onmessage=e=>respond(e.data,data=>self.postMessage(data));
+}else{
+  const {parentPort}=require('node:worker_threads');
+  parentPort.on('message',work=>respond(work,data=>parentPort.postMessage(data)));
+}

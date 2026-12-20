@@ -31,7 +31,8 @@ jobs:
           bun tests/interface.cjs
           python3 tests/pipes.py
           python3 -S tests/sdk.py
-          bun tests/factory.cjs
+          timeout 75 bun tests/factory.cjs | tee "$RUNNER_TEMP/factory.log"
+          grep -q 'worker pause, resume' "$RUNNER_TEMP/factory.log"
           python3 -S tests/factory.py
           ./level-edit capabilities --compact > /dev/null
           bun tools/check.cjs --review examples/bypass.plan.json examples/bypass.run.json
