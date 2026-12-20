@@ -34,8 +34,24 @@ function parse(data){
 }
 async function* chunks(path){
   try{
-    const stream=path==='-'?process.stdin:fs.createReadStream(path);
-    for await(const chunk of stream)yield Buffer.from(chunk);
+    if(path==='-'){
+      // A pipe from a non-JS caller can reach EOF before Bun's stdin iterator
+      // delivers its data. Read fd 0 in bounded pieces, including short reads.
+      const buffer=Buffer.alloc(65536);
+      while(true){
+        let n;
+        try{n=fs.readSync(0,buffer,0,buffer.length,null);}
+        catch(e){
+          if(e.code==='EINTR')continue;
+          if(e.code!=='EAGAIN')throw e;
+          await new Promise(resolve=>setTimeout(resolve,5));
+          continue;
+        }
+        if(!n)return;
+        yield Buffer.from(buffer.subarray(0,n));
+      }
+    }
+    for await(const chunk of fs.createReadStream(path))yield chunk;
   }catch{fail('READ','Cannot read the input file or stdin.');}
 }
 async function read(path,max){

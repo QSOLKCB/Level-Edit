@@ -29,6 +29,7 @@ jobs:
           bun tests/pathfinder.cjs
           bun tests/proving.cjs
           bun tests/interface.cjs
+          python3 tests/pipes.py
           ./level-edit capabilities --compact > /dev/null
           bun tools/check.cjs --review examples/bypass.plan.json examples/bypass.run.json
           bun tools/check.cjs --phaseone examples/cinder.plan.json > level-cinder.json
