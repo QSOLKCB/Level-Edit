@@ -1,0 +1,90 @@
+{
+  "format": "le-combat/1",
+  "layout": {
+    "format": "le-director/1",
+    "base": "e6e292c96b836405b5706724276d7132e79479e1008dc2f285c01e3c101f5607",
+    "units": [
+      {
+        "kind": "runner",
+        "path": [
+          [
+            23,
+            9
+          ]
+        ],
+        "wake": 2
+      },
+      {
+        "kind": "sentry",
+        "path": [
+          [
+            23,
+            3
+          ]
+        ]
+      },
+      {
+        "kind": "heavy",
+        "path": [
+          [
+            18,
+            12
+          ],
+          [
+            18,
+            11
+          ]
+        ]
+      },
+      {
+        "kind": "runner",
+        "path": [
+          [
+            11,
+            11
+          ],
+          [
+            12,
+            11
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            13,
+            12
+          ]
+        ]
+      },
+      {
+        "kind": "sentry",
+        "path": [
+          [
+            5,
+            2
+          ]
+        ]
+      }
+    ],
+    "zones": [
+      [
+        16,
+        12,
+        2,
+        1
+      ],
+      [
+        22,
+        10,
+        2,
+        1
+      ]
+    ]
+  },
+  "settings": {
+    "power": 100,
+    "armour": 100
+  },
+  "actions": "NNNNt3s2s2s2s2s2EENENEEEEEs0rt0NNEENs1s1s1NNNNESSWSSSSSWWWWWWNNWWWWWWWSSWWWWWNNWWs4s4s4NNNNNWEEEEEEEEENEE"
+}

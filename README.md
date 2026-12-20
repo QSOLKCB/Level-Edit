@@ -2,7 +2,44 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-006 · The Director** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-007 · The Combat Lab** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Fight a level
+
+Open **Combat Lab · Fight** on Cinder Exchange. Try four steps forward with **W**, press **F** to face the runner, then **2** and **Space**. Step east with **D** to dodge the heavy. Standing still to reload gives it time to land a 44 HP hit.
+
+The lab uses your applied Director layout. Without one it previews the Standard suggestion. To fight a custom layout, choose **Apply & fight** inside the Director. An empty applied layout stays empty. Normal **Playtest** remains a peaceful walkthrough.
+
+| Control | Effect |
+| --- | --- |
+| WASD · Q/E | Move relative to the compass heading or rotate it by a quarter turn. The radar stays north up. |
+| F or tap a contact | Lock the camera to a visible drone. F cycles targets. Movement still follows the heading in the top left. Moving or turning releases the lock. |
+| Space, Fire or click the scene | Fire at the ◆ contact. Without a lock, the nearest unobstructed drone in any direction is selected. |
+| 1 · Swift S6 | 24 damage at up to eight tiles. Starts with six rounds loaded and 12 spare. |
+| 2 · Tern P4 | 45 damage at up to four tiles. Starts with four rounds loaded and four spare. |
+| R · X · period | Reload from reserve, pulse an adjacent drone for 20 damage without ammo, or wait. |
+| Route hints | Show the next movement key and up to eight steps on the radar. Hints follow the shortest map route and ignore combat hazards. |
+| AI run · Take over | Restart with the cautious agent, then take control mid-run. Save the current fight first if you want to keep it. |
+
+### Survive the encounter
+
+Each accepted move, shot, pulse, reload or wait advances one turn. Looking, changing weapons, selecting targets and rejected actions cost nothing. Drones block their tiles and act after you. The first visit to each relay restores up to 25 HP and grants one spare magazine per weapon. Activate every relay and reach the exit with health remaining. You can leave surviving drones behind.
+
+- **Runner** closes the distance one tile at a time. At contact it winds up for one turn. Break contact or disable it to avoid 16 damage.
+- **Sentry** tracks you with a one-turn warning. Move into cover before it deals 22 damage.
+- **Heavy** marks your tile for two turns. Be elsewhere at impact to avoid 44 damage.
+
+Idle units follow the Director patrol periods. Combat pauses the patrol. A runner off its track guards the last pursuit tile. A triggered drone waits if its spawn is occupied. Breaking line of sight or leaving attack range cancels a wind-up. Damage and drone health scale with the lab settings.
+
+### Test the difficulty
+
+Choose a target clear rate and press **Simulate**. Local rule-based agents follow the shortest route with cautious, balanced and rushing policies. They vary reaction time, when they ignore a threat and which weapon they prefer. Every agent uses the same actions as a human player. The search compares 60 power and armour combinations plus the current settings if distinct, using 24 seeded runs each. The closest result wins, with ties favouring the smallest total change. A separate set of 24 seeds plays both the current and proposed configurations.
+
+**Apply & restart** appears only when the proposal gets closer to the target on that second set with no timeouts. **Report** saves all candidates and paired summaries. These are estimates for the simulated players on one route. A different path or human strategy can produce very different results.
+
+Use **Save run** before leaving the lab. **Open run** replays the commands against the current map and lets you continue a partial fight. It keeps the loaded layout and settings local to the lab. Closing the lab discards unsaved fights and tuning. The [example run](examples/cinder.combat.json) clears Cinder in 91 turns. Combat data is separate from the map, ordinary walk recordings and PhaseOne export.
+
+The Swift S6 and Tern P4 views are baked WebP renders from [Weapon Model Foundry at 5629996](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/tree/562999683bd4366b8348069b4c48dac0ce234d98) by QSOL-IMC, Apache-2.0. The optional Blender 4.3.2 script in [tools/render_gear.py](tools/render_gear.py) checks the two GLB hashes before rebuilding src/gear.js. Playing or packaging the lab needs no Blender installation.
 
 ## Direct an encounter
 
@@ -118,6 +155,9 @@ bun tests/architect.cjs
 bun tests/translator.cjs
 bun tests/playtester.cjs
 bun tests/director.cjs
+bun tests/combat.cjs
+bun tools/check.cjs --combat examples/cinder.plan.json examples/cinder.combat.json
+bun tools/check.cjs --balance examples/cinder.plan.json examples/cinder.combat.json
 bun tools/check.cjs --direct examples/cinder.plan.json standard > layout.json
 bun tools/check.cjs --encounters examples/cinder.plan.json layout.json
 bun tools/check.cjs --review examples/bypass.plan.json examples/bypass.run.json
@@ -130,7 +170,7 @@ The packer rebuilds the bundled examples, standalone HTML and a self-contained a
 
 For a paired offline kit, run `python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html` with your trusted PhaseOne build. Extract **all** of build/Level-Edit-PhaseOne.zip into one directory and open Level-Edit.html. The PhaseOne button in this edition opens the adjacent player file. Both programs work offline. To test both checkouts after building PhaseOne, run `node tests/phaseone.mjs ../PhaseOne` from the editor root.
 
-Tests compare the solver and survey rules with independent searches on 2,000 seeded maps and compare 1,000 generated edits against direct grid updates. The Playtester adds 1,000 comparisons of paired walks plus replay and invalid-input cases. The Director checks 1,000 seeded layouts and compares sight lines against an independent segment intersection calculation. The GitHub workflow exercises both a local `/Level-Edit/` site and the standalone file in Chrome. It saves screenshots, the editor and the AI kit as a workflow artifact. The check report uses exit code 0 for a solved level passing all rules, 1 for a rejected, unsolved or failing level and 2 for input or parsing errors.
+Tests compare the solver and survey rules with independent searches on 2,000 seeded maps and compare 1,000 generated edits against direct grid updates. The Playtester adds 1,000 comparisons of paired walks plus replay and invalid-input cases. The Director checks 1,000 seeded layouts and compares sight lines against an independent segment intersection calculation. Combat adds 1,000 seeded fights checked against replay plus collision, ammunition, timing and tuning cases. The GitHub workflow exercises both a local `/Level-Edit/` site and the standalone file in Chrome. It saves screenshots, the editor and the AI kit as a workflow artifact. The check report uses exit code 0 for a solved level passing all rules, 1 for a rejected, unsolved or failing level and 2 for input or parsing errors.
 
 ## GitHub Pages
 

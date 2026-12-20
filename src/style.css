@@ -238,3 +238,54 @@ summary{cursor:pointer}
  #directorBox .spacer{display:none}
  #dBrush{justify-content:space-between}
 }
+
+/* Combat is scoped to its own dialog. The HUD and controls stay in flow on touch screens. */
+#lab{max-width:min(96vw,1180px);max-height:96dvh}
+#lab small,#labSource,#currentTune,#mission,#vitals,#labFeedback,#contacts,#analysis{font:12px/1.5 var(--mono)}
+#lab small{letter-spacing:1.8px;color:var(--a)}
+#labTitle,#labFeedback{overflow-wrap:anywhere}
+#lab button{padding:8px 10px;font-size:12px}
+#labGrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+#arena{position:relative;overflow:hidden;border-radius:9px 9px 0 0;background:#0b1520;isolation:isolate}
+#battle,#weapon{display:block;width:100%;cursor:crosshair}
+#weapon,#mission,#result,#arena:after{position:absolute;pointer-events:none}
+#weapon{inset:0}
+#mission{top:4%;left:2%;color:#fff;padding:6px 10px;background:#07111add;border-left:3px solid var(--a);font-size:clamp(9px,1.1vw,14px)}
+#incoming{position:absolute;z-index:1;bottom:4%;left:2%;background:#2a1119ed;color:#ffd8d0;pointer-events:none;padding:5px 9px;border-left:3px solid #ff7764;font:700 clamp(10px,1.1vw,14px) var(--mono);text-transform:uppercase}
+#result:not([hidden]){inset:0;display:grid;place-items:center;background:#07111a99;font-weight:850;letter-spacing:2px;font-size:clamp(18px,3vw,36px)}
+#arena:after{content:"";inset:0;box-shadow:inset 0 -28px 65px #03111d66}
+#vitals{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;background:#07111a;border-top:1px solid #57727d;gap:8px}
+#vitals b{font-size:16px}
+#lifeBar{display:block;width:96px;accent-color:var(--cool);height:6px}
+#round{text-align:center;color:var(--muted)}
+#labFeedback{padding:9px 12px;background:#1c2c38;min-height:40px;margin-bottom:12px}
+#commands{display:grid;grid-template-columns:2fr 3fr;gap:14px}
+.padLab{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#labSide{min-width:0;background:#0c151f;border:1px solid #334655;border-radius:9px;padding:14px}
+#lab p{font-size:12px;line-height:1.6;margin:10px 0;color:#afc3d2}
+#slots,#contacts{display:grid;gap:5px;margin:8px 0 16px}
+#slots button,#contacts button{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize}
+#slots span,#contacts span{text-transform:none;font:12px var(--mono)}
+#contacts{max-height:133px;overflow:auto;color:var(--muted)}
+#danger{min-height:34px}
+#lab #danger.bad{color:#ff9e8a}
+#currentTune{margin-top:7px}
+#analysis{color:#bbcfdb}
+#analysis strong{color:var(--cool);font-size:15px}
+#tune{flex:1}
+@media(max-width:940px){
+ #lab{padding:10px}
+ #labGrid{grid-template-columns:100%;gap:6px}
+ #lab #commands{grid-template-columns:1fr 1.35fr;gap:7px}
+ #lab button{padding:8px 5px}
+}
+@media(max-width:570px){
+ #lab #commands{grid-template-columns:1fr}
+ #labSource{width:100%}
+ #vitals{padding:8px;font-size:10px}
+ #vitals b{font-size:12px}
+ #lifeBar{width:58px}
+ #mission{padding:4px 6px}
+ #labTitle{font-size:16px}
+ #lab .spacer{display:none}
+}

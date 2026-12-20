@@ -136,3 +136,18 @@ For a Director request return one separate `le-director/1` JSON object. Use only
 Run `bun tools/check.cjs --encounters examples/cinder.plan.json examples/cinder.director.json` or supply the layout on stdin. The CLI evaluates the shortest solution. Exit 0 verifies the layout and replay. Always check the underlying survey separately. A legal layout can still have poor pacing.
 
 The `le-pressure/1` report indexes steps from spawn at zero. Each row lists coordinates, relay mask, trigger steps by zone, visible and screened enemy numbers, adjacent solid sides and pressure. Untriggered zones have null or absent trigger entries. Peak is the first index of maximum pressure. Enemies see in all directions within their Euclidean radius. Walls, magma, locked gates and the locked exit interrupt a ray even on corner contact. Each visible unit contributes power minus floor(power × squared distance / (2 × squared radius)). Add 25 inside a zone and cap the total at 100. A screened position has at least one in-range enemy behind a barrier and none with clear sight. These observations use the active patrol state on that step.
+
+## Verify combat and suggest tuning
+
+For a combat run, supply a separate le-combat/1 JSON file. Use the [Cinder example](examples/cinder.combat.json) as a fixture. Keep exactly these fields.
+
+- `format` is `le-combat/1`.
+- `layout` is a complete le-director/1 object bound to the compiled map revision. Patrols and ambushes determine combat spawns.
+- `settings` contains only `power` and `armour`, integer percentages from 50 through 200. Both default to 100 in a fresh lab. Supply both in a recording.
+- `actions` is a compact command string. An empty string describes the initial encounter. Each uppercase NESW character moves one absolute tile. A dot waits. Lowercase r and q reload Swift and Tern respectively. Lowercase s, t and x fire Swift, fire Tern and pulse respectively. Each of those three commands takes one following base-12 digit (0–9, a, b) for the zero-based drone index. For example `NNNNt3q` advances four times, shoots the fourth drone with Tern and reloads Tern.
+
+Only include accepted turns. Omit camera changes and weapon selection. Runs end at zero HP, the exit or 8,192 turns. A terminal run cannot accept additional commands. Never supply computed health or positions as inputs.
+
+Run `bun tools/check.cjs --combat examples/cinder.plan.json examples/cinder.combat.json`. Omit the second path to read the recording from stdin. Exit 0 means every action was legal. Inspect player.status for live, won, lost or limit. Save the editable map separately.
+
+Use `--balance` with the same arguments to verify the recording then simulate fresh fights from spawn. The CLI targets 65% clears. Search seeds are 1–24, comparison seeds are 101–124. Check improved, before and after in the le-balance/1 report. A clear-rate estimate is specific to the simulated policies. For a proposed setup copy the chosen settings into a new combat file with empty actions. Keep the original run as evidence. Never alter a map or replace a patrol to force a particular percentage.
