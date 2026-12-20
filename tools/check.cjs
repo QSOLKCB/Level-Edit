@@ -1,4 +1,4 @@
-// bun tools/check.cjs [--compile|--revision|--phaseone] [map.json] or --review BASE [run.json] or --apply BASE [patch.json]
+// bun tools/check.cjs [--compile|--revision|--phaseone] [map.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply BASE [patch.json]
 const fs = require('node:fs');
 const Level = require('../src/engine.js');
 const Architect = require('../src/architect.js');
@@ -11,10 +11,15 @@ function read(path){
 async function main(){
   const args=process.argv.slice(2);
   const mode=args[0]?.startsWith('--')?args.shift():'';
-  if(!['','--compile','--phaseone','--revision','--apply','--review'].includes(mode)||
-    (['--apply','--review'].includes(mode)?(args.length<1||args.length>2):args.length>1))
-    throw new Error('Use [--compile|--revision|--phaseone] [map.json] or --review BASE [run.json] or --apply base.json [patch.json].');
+  if(!['','--direct','--encounters','--compile','--phaseone','--revision','--apply','--review'].includes(mode)||
+    (['--apply','--review','--direct','--encounters'].includes(mode)?(args.length<1||args.length>2):args.length>1))
+    throw new Error('Use [--compile|--revision|--phaseone] [map.json] or --direct MAP [light|standard|intense] or --encounters MAP [layout.json] or --review BASE [run.json] or --apply base.json [patch.json].');
   let source=read(args[0]);
+  if(mode==='--direct'||mode==='--encounters'){
+    const kit=await require('../src/director.js').prepare(source);
+    print(mode==='--direct'?kit.suggest(args[1]):kit.analyse(read(args[1])));
+    return;
+  }
   if(mode==='--review'){
     print(await require('../src/playtester.js').review(source,read(args[1])));
     return;

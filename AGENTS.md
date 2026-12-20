@@ -117,3 +117,22 @@ Use `bun tools/check.cjs --review examples/bypass.plan.json examples/bypass.run.
 The five fields of `le-run/1` are format, base, origin, plan and route. Base is the Architect SHA-256 revision **of the compiled le/1 map**, so the plan and its tile export share a recording. Origin is manual, auto, mixed or example and is descriptive only. Plan is a complete legal reference path. Route is the actual accepted walk, possibly partial. Each path contains up to 16,384 absolute NESW steps. Step 0 is spawn. No moves may follow the exit.
 
 The `le-review/1` report lists backtracks, relay activations, gate crossings, route differences and completion. Use the first divergence and each event's coordinates to reproduce a finding. A segment runs from the last shared state to the earliest matching state at or beyond that point in the plan. State includes both position and active relays. Delta compares walked steps to planned steps on that segment. A negative delta identifies a shortcut. Only a completed walk can demonstrate a missed checkpoint or a finish below the survey minimum. Treat the observations as evidence for a design change. Preserve the original survey when proposing a patch.
+
+## Author an encounter layout
+
+For a Director request return one separate `le-director/1` JSON object. Use only format, base, units and zones. Keep the supplied base exactly. It is the lower-case SHA-256 revision of the compiled map, shared with recordings. Use `bun tools/check.cjs --direct examples/cinder.plan.json standard` to generate a starting layout. Light and intense are also accepted in lower case. The checked-in example is [cinder.director.json](examples/cinder.director.json).
+
+- Use at most 12 units. Each has a kind, a path and optionally wake. An example is `{"kind":"runner","path":[[23,9],[23,8]],"wake":1}`. Each path is a list of 1–32 [x,y] cells. Take single cardinal steps. Tracks cannot share or repeat a cell. They reverse automatically, so omit the return trip. A single cell keeps a unit stationary.
+- Zones are up to eight disjoint rectangles [x,y,width,height]. A unit with wake set to a 1-based zone index starts on its first waypoint at first entry. It stays active until restart. Omit wake for immediate activation. Several units can share a trigger. Ensure the player actually visits it on the intended route.
+- Use only reachable plain floor dots at Manhattan distance at least three from spawn, for both zones and paths. An unlocked gate can connect a room to spawn. Never route through the exit. Zones can overlap patrols. Use integer coordinates with zero-based x east and y south.
+- Preserve a quiet spawn. Vary intensity and give the player opportunities to break sight. Prefer a small number of legible encounters over filling every floor cell.
+
+| Kind | Sight radius | Power | Player steps per patrol tile |
+| --- | ---: | ---: | ---: |
+| runner | 4 | 28 | 1 |
+| sentry | 7 | 36 | 2 |
+| heavy | 5 | 52 | 3 |
+
+Run `bun tools/check.cjs --encounters examples/cinder.plan.json examples/cinder.director.json` or supply the layout on stdin. The CLI evaluates the shortest solution. Exit 0 verifies the layout and replay. Always check the underlying survey separately. A legal layout can still have poor pacing.
+
+The `le-pressure/1` report indexes steps from spawn at zero. Each row lists coordinates, relay mask, trigger steps by zone, visible and screened enemy numbers, adjacent solid sides and pressure. Untriggered zones have null or absent trigger entries. Peak is the first index of maximum pressure. Enemies see in all directions within their Euclidean radius. Walls, magma, locked gates and the locked exit interrupt a ray even on corner contact. Each visible unit contributes power minus floor(power × squared distance / (2 × squared radius)). Add 25 inside a zone and cap the total at 100. A screened position has at least one in-range enemy behind a barrier and none with clear sight. These observations use the active patrol state on that step.

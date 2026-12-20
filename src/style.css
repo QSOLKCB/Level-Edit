@@ -189,3 +189,52 @@ summary{cursor:pointer}
   #runEvents{max-height:195px}#reviewRun button{padding:7px}
   #runFigure figcaption{gap:10px;font-size:10px}
 }
+
+/* LE-006 · Encounter studio */
+#directorBox{width:1170px;max-width:96vw;max-height:96dvh;padding:17px}
+#directorBox small{font:12px var(--mono);color:var(--a);letter-spacing:2px}
+#dirTitle,#dNotice,#dInfo,#dError{overflow-wrap:anywhere}
+#directorGrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+.dbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:11px 0}
+#directorBox button,.dbar select{padding:7px 10px;font-size:12px}
+.dbar select{background:#101921;border:1px solid #425160;border-radius:6px;color:var(--text)}
+#dirScene,#dStats,#graph{background:#0b141d;border:1px solid #304250;border-radius:9px;overflow:hidden}
+#dirScene .dbar{margin:0;padding:8px 11px;background:#192836;border-bottom:1px solid var(--line)}
+#dMap,#graph{display:block;width:100%;cursor:crosshair;touch-action:manipulation}
+#dMap{height:clamp(290px,49vh,510px)}
+#graph{height:42px}
+#dirStep{width:100%;margin:5px 0 0;accent-color:var(--a)}
+#dLegend,#dTime,#dInfo,#roleInfo,#dStats,#roster span{color:#bfced9;font:12px/1.6 var(--mono)}
+#dLegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dLegend:before{content:"";height:7px;width:88px;border-radius:5px;background:linear-gradient(90deg,#264963,#efaf4d,#fa505b)}
+#dLegend.cover:before{background:linear-gradient(90deg,#f65868,#406581,#41e2b3)}
+#dInfo{padding:8px 12px;border-top:1px solid var(--line);min-height:36px}
+#dStats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:10px 0}
+#dStats div+div{border-left:1px solid var(--line)}
+#dStats b{display:block;color:var(--a);font-size:20px}
+#directorSide p{font-size:12px}
+#dHint{min-height:36px}
+#roster{display:grid;gap:5px;max-height:clamp(150px,32vh,310px);overflow:auto;margin:8px 0}
+#roster button{display:flex;align-items:center;gap:8px;border-left:3px solid var(--tint);text-transform:capitalize}
+#roster span{margin-left:auto;text-transform:none}
+#dNotice{min-height:36px;color:var(--cool)}
+#dError,#dNotice.bad{color:#ff9f91}
+#dText{font:12px/1.5 var(--mono)}
+#dirApply{flex:1}
+@media(max-width:970px){
+ #directorGrid{grid-template-columns:minmax(0,1fr) 288px;gap:11px}
+ #directorBox button,.dbar select{padding:7px}
+ #directorBox .dbar{gap:5px}
+ #dLegend:before{width:50px}
+}
+@media(max-width:780px){
+ #directorGrid{grid-template-columns:100%}
+ #directorBox{padding:11px}
+ #dMap{height:clamp(210px,63vw,385px)}
+ #dLegend{font-size:10px}
+ #dInfo{font-size:11px;min-height:51px}
+ #dirScene .dbar{padding:5px}
+ #dTime{font-size:11px}
+ #directorBox .spacer{display:none}
+ #dBrush{justify-content:space-between}
+}

@@ -175,5 +175,5 @@ const Runs=(()=>{
   function filename(){return selected.map.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'map';}
   el('saveRun').onclick=()=>save(filename()+'.run.json',selected.run);
   el('saveAnalysis').onclick=()=>save(filename()+'.review.json',selected.report);
-  return {begin,record,open};
+  return {begin,record,open,last:map=>latest?.id===key(map)?latest.route:null};
 })();

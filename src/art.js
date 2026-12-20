@@ -109,7 +109,44 @@ const Art = (() => {
     }
     textures.set(t,a);return a;
   }
-  function firstPerson(c,g,player){
+  // Industrial drones rendered to transparent sprites, depth-clipped in columns.
+  const drones=new Map();
+  function drone({kind,tint}){
+    if(drones.has(kind))return drones.get(kind);
+    const sprite=document.createElement('canvas');sprite.width=sprite.height=128;
+    const c=sprite.getContext('2d'),heavy=kind==='heavy',runner=kind==='runner';
+    const steel=c.createLinearGradient(0,18,0,110);
+    for(const [stop,col] of [[0,'#cee4e9'],[.18,'#507083'],[.32,'#20313e'],[.6,'#607483'],[1,'#101d26']])steel.addColorStop(stop,col);
+    function shell(pts,fill){
+      c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);
+      c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle='#08111a';c.lineWidth=3;c.stroke();
+    }
+    for(const sign of [-1,1]){
+      c.save();c.translate(64,0);c.scale(sign,1);
+      if(runner){
+        shell([[19,52],[57,25],[44,65],[22,76]],steel);
+        line(c,tint,4,[[28,58],[47,43]]);
+        line(c,'#101a22',7,[[18,77],[33,87],[43,76]]);
+      }else{
+        shell([[23,45],[44,30],[58,44],[58,82],[40,95],[24,73]],steel);
+        rect(c,tint,39,48,16,5);
+        for(let j=0;j<4;j++)rect(c,'#0b1722',38,59+5*j,14,3);
+        if(heavy){
+          rect(c,'#0c1720',22,82,19,27);rect(c,'#626e7a',19,98,26,15);rect(c,tint,21,100,20,4);
+        }else{
+          line(c,'#0d1820',4,[[40,42],[45,11]]);rect(c,tint,43,8,5,6);
+        }
+      }
+      c.restore();
+    }
+    shell([[31,48],[47,28],[81,28],[97,48],[90,82],[74,96],[54,96],[38,82]],steel);
+    shell([[39,45],[89,45],[84,68],[64,75],[44,68]],'#0a141f');
+    c.shadowColor=tint;c.shadowBlur=12;rect(c,tint,46,51,36,8);rect(c,'white',56,53,16,4);c.shadowBlur=0;
+    for(const x of [55,62,69])rect(c,'#111a23',x,78,4,9);
+    if(!heavy){rect(c,tint,54,96,20,4);rect(c,tint+'77',58,101,12,8);}
+    drones.set(kind,sprite);return sprite;
+  }
+  function firstPerson(c,g,player,encounter){
     const {w,h,cells,need}=g,{pos,mask,dir}=player;
     const x=pos%w+.5,y=Math.floor(pos/w)+.5,[dx,dy]=Level.directions[dir];
     const W=800,H=450, focal=450,depth=new Float32Array(W);
@@ -147,7 +184,19 @@ const Art = (() => {
       if(d<=0)continue;
       sprites.push({d,u:W/2+focal*(vy*dx-vx*dy)/d,t});
     }
-    for(const {d,u,t} of sprites.sort((a,b)=>b.d-a.d)){
+    for(const bot of encounter?.bots||[]){
+      const vx=bot.at[0]+.5-x,vy=bot.at[1]+.5-y,d=vx*dx+vy*dy;
+      if(d>0)sprites.push({d,u:W/2+focal*(vy*dx-vx*dy)/d,bot});
+    }
+    for(const {d,u,t,bot} of sprites.sort((a,b)=>b.d-a.d)){
+      if(bot){
+        const size=focal*(bot.kind==='runner'?.65:bot.kind==='heavy'?1:.8)/d;
+        const left=u-size/2,img=drone(bot);
+        for(let k=Math.max(0,Math.ceil(left));k<Math.min(W,left+size);k++){
+          if(depth[k]>d)c.drawImage(img,Math.floor((k-left)*128/size),0,1,128,k,(H-size)/2,1,size);
+        }
+        continue;
+      }
       const s=focal*.49/d;
       if(u<0||u>=W||depth[Math.floor(u)]<d)continue;
       icon(c,t,u-s/2,H/2-s/2,s);
@@ -159,6 +208,12 @@ const Art = (() => {
       const t=cells[p],open=(Level.bit(t)&mask)||(t==='A'&&mask&1)||(t==='B'&&mask&2);
       const col=t==='#'?'#253745':open?'#6a818d':colours[t]||'#6a818d';
       rect(c,col,left+p%w*unit,20+Math.floor(p/w)*unit,unit-.4,unit-.4);
+    }
+    for(const {at:[i,j],tint} of encounter?.bots||[])rect(c,tint,left+i*unit,20+j*unit,unit,unit);
+    if(encounter){
+      const label='Pressure '+encounter.score+' / 100 · '+encounter.seen.length+' watching'+(encounter.zone?' · AMBUSH '+encounter.zone:'');
+      rect(c,'#07101be8',14,H-47,Math.max(250,label.length*8+22),32);
+      c.fillStyle=encounter.zone?'#ffc079':'#dceff6';c.font='bold 13px monospace';c.fillText(label,25,H-26);
     }
     c.save();c.translate(left+x*unit,20+y*unit);c.rotate(dir*Math.PI/2);
     c.beginPath();c.moveTo(0,-8);c.lineTo(-5,5);c.lineTo(0,3);c.lineTo(5,5);c.closePath();
