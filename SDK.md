@@ -8,7 +8,7 @@ Both clients expose [Factory jobs](FACTORY.md). Use `await client.factory(job, {
 
 ## Run matching examples
 
-From the project root with Bun 1.3.5 and Python 3.10 or newer on PATH, run these commands.
+From the project root with Bun 1.4.5 and Python 3.10 or newer on PATH, run these commands.
 
 ```sh
 bun sdk/javascript/example.mjs

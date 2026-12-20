@@ -1,6 +1,6 @@
 # Level-Edit API 1.0.0 · CLI 2.2.0
 
-Run locally from a checkout or the extracted AI kit. Bun 1.3.5 is the tested CLI runtime. No installation step, service, credentials or network connection is required once Bun is available. The standalone HTML exposes the same API through `globalThis.LevelEdit`. In the editor, open **AI handoff → API & SDKs · Try a request** to inspect your current source, edit a request and download either side of the exchange. Closing the dialog discards the experiment.
+Run locally from a checkout or the extracted AI kit. Bun 1.4.5 is the tested CLI runtime. No installation step, service, credentials or network connection is required once Bun is available. The standalone HTML exposes the same API through `globalThis.LevelEdit`. In the editor, open **AI handoff → API & SDKs · Try a request** to inspect your current source, edit a request and download either side of the exchange. Closing the dialog discards the experiment.
 
 ## First five commands
 

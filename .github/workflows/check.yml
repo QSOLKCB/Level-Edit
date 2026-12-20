@@ -11,9 +11,10 @@ jobs:
     timeout-minutes: 7
     steps:
       - uses: actions/checkout@v6
-      - name: Get Bun 1.3.5
+      - name: Get Bun 1.4.5
         run: |
-          curl -fsSL --retry 3 https://github.com/oven-sh/bun/releases/download/bun-v1.3.5/bun-linux-x64.zip -o "$RUNNER_TEMP/bun.zip"
+          curl -fsSL --retry 3 https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip -o "$RUNNER_TEMP/bun.zip"
+          echo "94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb  $RUNNER_TEMP/bun.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/bun.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/bun-linux-x64" >> "$GITHUB_PATH"
       - name: Verify solver, example plans and bundle
@@ -32,8 +33,12 @@ jobs:
           bun tests/interface.cjs
           python3 tests/pipes.py
           python3 -S tests/sdk.py
-          timeout 75 bun tests/factory.cjs | tee "$RUNNER_TEMP/factory.log"
-          grep -q 'worker pause, resume' "$RUNNER_TEMP/factory.log"
+          # Exercise worker startup and teardown repeatedly, including the final receipt.
+          set -o pipefail
+          for attempt in 1 2 3; do
+            timeout 75 bun tests/factory.cjs | tee "$RUNNER_TEMP/factory.log"
+            grep -q 'worker pause, resume' "$RUNNER_TEMP/factory.log"
+          done
           python3 -S tests/factory.py
           ./level-edit capabilities --compact > /dev/null
           bun tools/check.cjs --review examples/bypass.plan.json examples/bypass.run.json
