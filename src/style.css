@@ -365,3 +365,54 @@ summary{cursor:pointer}
  #pfStats{padding:9px}
  #pfSide{gap:7px}
 }
+
+/* LE-010 · The Proving Ground */
+#proving{max-width:min(96vw,1220px);max-height:96dvh}
+#proving small,#pgStatus,#pgTime,.pgHead,.pgEvent,#pgDetail{font:12px/1.45 var(--mono)}
+#proving small{color:var(--a);letter-spacing:1px;text-transform:uppercase}
+#proving button{font-size:12px;padding:8px 10px}
+#pgTitle,#pgStatus,.pgEvent,#pgChange{overflow-wrap:anywhere}
+#pgStatus{padding:8px 12px;border-left:3px solid currentColor;background:#0c161e;margin:10px 0}
+#pgSummary{display:grid;grid-template-columns:1.35fr 1fr 1fr .7fr;gap:8px}
+#pgSummary>div,.pgCard,#pgList{background:#0b141d;border:1px solid #304250;border-radius:8px;min-width:0}
+#pgSummary>div{padding:11px 13px}
+#pgSummary strong{display:block;font:600 17px/1.4 var(--mono);margin-top:5px}
+#pgSummary small,#pgList small{font-size:11px;letter-spacing:.6px;color:var(--muted)}
+#pgColumns{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;margin:12px 0}
+#pgList{padding:10px 12px}
+#pgList>.dbar{margin-top:0;color:var(--muted);font:12px var(--mono)}
+#pgList b,#pgRoutes span+span,.pgCard+.pgCard b{color:var(--cool)}
+#pgRoutes{display:grid;gap:7px}
+#pgRoutes button{display:grid;grid-template-columns:1fr 30px 30px;position:relative;gap:4px;text-align:left}
+#pgRoutes button[aria-pressed=true]{border-color:var(--cool)}
+#pgRoutes span{font:600 13px var(--mono);text-align:right}
+#pgRoutes i{grid-column:1/-1;display:block;background:#91a7be;height:4px;border-radius:1px}
+#pgRoutes i+i{background:var(--cool)}
+#pgRoutes button:after{content:'';position:absolute;height:16px;width:1px;bottom:6px;background:white;left:calc(10px + (100% - 20px)*var(--target))}
+#pgDetail{margin-top:10px}
+#pgPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pgCompare>.dbar:first-child{margin-top:0}
+#pgSeed{max-width:100%}
+.pgCard{overflow:hidden}
+.pgCard canvas{width:100%;display:block}
+.pgHead,.pgEvent{background:#192836;padding:7px 10px}
+.pgHead{display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap}
+.pgEvent{min-height:48px}
+#pgTurn{width:100%;accent-color:var(--a);margin:11px 0 0}
+.pgHelp{font-size:12px;color:#b4c4d3}
+#pgMethod{padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:950px){
+ #pgColumns{grid-template-columns:100%;gap:10px}
+ #pgSummary{grid-template-columns:1fr 1fr}
+ #pgSummary strong{font-size:14px}
+ #pgSummary>div{padding:7px}
+ #proving{padding:10px}
+ #proving button,#proving select{padding:7px}
+ #pgRoutes{grid-template-columns:repeat(auto-fit,minmax(228px,1fr))}
+}
+@media(max-width:560px){
+ #pgPair{gap:5px}
+ .pgHead,.pgEvent{font-size:11px;padding:5px}
+ #pgTransport .spacer,#pgTools .spacer{display:none}
+ #pgSummary strong{font-size:12px}
+}

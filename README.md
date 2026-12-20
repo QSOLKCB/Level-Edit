@@ -2,7 +2,41 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-009 · The Pathfinder** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-010 · The Proving Ground** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Test an encounter change
+
+Open **Proving Ground · Balance** on Cinder Exchange. From Director, use **Proving Ground** to test your current draft, including unsaved patrols. The default target is 65% clears. The search tries one change per trial while keeping the map, drone count, triggers, power and armour fixed.
+
+On the standard Cinder layout the search picks a change from sentry to heavy for drone 5. These are the results for the same 24 validation agents on each route.
+
+| Route | Original clears | Trial clears | Gained | Lost |
+| --- | ---: | ---: | ---: | ---: |
+| Shortest | 6 | 12 | 6 | 0 |
+| Reverse relays | 8 | 12 | 4 | 0 |
+| Low exposure | 20 | 22 | 3 | 1 |
+| Outer route | 20 | 22 | 3 | 1 |
+
+The worst gap to the target falls from 40.0 to 26.7 percentage points. The mean gap drops from 27.1 to 20.8 points. Both easier routes move **further** above target. Inspect the trade-off before accepting the change. Pathfinder uses a different set of seeds, so its results can differ.
+
+1. Choose a target. **Find one edit** tests legal one-tile patrol shifts, reversals and role changes. **Compare layout…** tests a separate Director JSON file against the same draft, including layouts from an AI author. Changing the target keeps the imported comparison until you choose **Find one edit**.
+2. Select a route and an agent. **First change** jumps to the first different action, HP or outcome. On the shortest route, seed 208 first differs at turn 69. Scrub both fights or press **Play**. The white ring is the player and numbered diamonds are active drones. An ended fight stays at its final turn.
+3. **Original run** and **Trial run** download complete Combat Lab recordings for the selected agent. Open them on the same map to branch in Debrief. **Report** exports the layouts, routes, outcomes and scores.
+4. **Stage in Director** is available when validation confirms a closer fit. It creates one undoable draft change. Use **Undo** to revert, **Save layout** to keep the JSON, or **Apply & fight** to play. Closing the comparison leaves the draft alone.
+
+The search uses seeds 1–12, then checks the selected layout on 201–224. Both layouts face the union of their distinct Pathfinder walks, including a new low-exposure route if the edit creates one. These fixed samples describe the game agents. They cannot predict a human clear rate. Repeated comparisons reuse the same validation agents.
+
+### Reproduce the comparison offline
+
+Run from the repository or extracted AI kit. Use a fresh output file and check the exit status before passing it to the next command.
+
+```sh
+bun tools/check.cjs --prove examples/cinder.plan.json 65 examples/cinder.director.json > trial.json
+bun tools/check.cjs --recommend examples/cinder.plan.json 65 examples/cinder.director.json > candidate.director.json
+bun tools/check.cjs --versus examples/cinder.plan.json 65 examples/cinder.director.json candidate.director.json
+```
+
+The [authoring guide](AGENTS.md#validate-encounter-edits) defines scoring, input checks and the report fields.
 
 ## Compare routes in the same fight
 
@@ -207,6 +241,7 @@ bun tests/director.cjs
 bun tests/combat.cjs
 bun tests/debrief.cjs
 bun tests/pathfinder.cjs
+bun tests/proving.cjs
 bun tools/check.cjs --combat examples/cinder.plan.json examples/cinder.combat.json
 bun tools/check.cjs --balance examples/cinder.plan.json examples/cinder.combat.json
 bun tools/check.cjs --direct examples/cinder.plan.json standard > layout.json

@@ -13,5 +13,6 @@
 | LE-007 · The Combat Lab | Implemented. Fight authored encounters with health, ammo and two Foundry viewmodels. | Replay a complete fight from commands, test alternate tuning with local AI agents and verify the result on fresh seeds. |
 | LE-008 · The Debrief | Implemented. Inspect a combat timeline, compare damage by tile across 24 AI runs and branch from a live turn. | Reproduce the turn-six hit on Cinder, dodge it from turn five and recover the original recording. |
 | LE-009 · The Pathfinder | Implemented. Compare alternative routes on identical combat seeds, test a tile constraint and play a route. | Reproduce 10 and 21 clears on Cinder’s 76- and 84-step routes, watch an agent, take over and restore the fight. |
+| LE-010 · The Proving Ground | Implemented. Test a patrol edit or imported layout across routes, compare paired combat replays and stage a verified change. | Reproduce the drone 5 edit on Cinder, inspect agent 208 at turn 69, then undo the staged draft. |
 
 Keep each level readable as data, keep the checker usable without a browser and preserve an offline path for humans and agents.

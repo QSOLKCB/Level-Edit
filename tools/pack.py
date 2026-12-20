@@ -11,7 +11,7 @@ parser.add_argument('--relay',type=Path,help='Include a trusted PhaseOne-Relay-L
 relay=parser.parse_args().relay
 root=Path(__file__).resolve().parents[1]
 subprocess.run([sys.executable,root/'tools/build.py'],check=True)
-items=['build/Level-Edit.html','AGENTS.md','LICENSE','src/engine.js','src/architect.js','src/translator.js','src/playtester.js','src/director.js','src/combat.js','src/debrief.js','src/pathfinder.js','examples/cinder.combat.json','examples/cinder.director.json','examples/bypass.run.json','examples/annex.patch.json','tools/check.cjs',
+items=['build/Level-Edit.html','AGENTS.md','LICENSE','src/engine.js','src/architect.js','src/translator.js','src/playtester.js','src/director.js','src/combat.js','src/debrief.js','src/pathfinder.js','src/proving.js','examples/cinder.combat.json','examples/cinder.director.json','examples/bypass.run.json','examples/annex.patch.json','tools/check.cjs',
        'examples/cinder.plan.json','examples/lock.plan.json','examples/bypass.plan.json']
 out=root/'build'/('Level-Edit-PhaseOne.zip' if relay else 'Level-Edit-AI-Kit.zip')
 if relay:
