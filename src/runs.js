@@ -109,7 +109,8 @@ const Runs=(()=>{
     const same=selected&&!selected.demo&&selected.report.complete;
     el('pinRun').disabled=!same;
     el('clearPlan').disabled=pinned?.id!==key(source);
-    el('runNote').textContent=(el('clearPlan').disabled?'Next walk uses the shortest route.':
+    const context=selected.demo?'Open run checks files against '+source.name+'. ':'';
+    el('runNote').textContent=context+(el('clearPlan').disabled?'Next walk uses the shortest route.':
       'Next walk uses your '+pinned.route.length+'-step plan.')+' Runs stay in this tab until you save a file.';
   }
   function present(map,run,report,demo){
@@ -156,7 +157,7 @@ const Runs=(()=>{
     modal.showModal();modal.scrollTop=0;
     read(el('lastRun').disabled?'example':'latest');
   }
-  modal.onclose=()=>{ticket++;selected=null;};
+  modal.onclose=()=>{if(!modal.open){ticket++;selected=null;}};
   el('runStep').oninput=draw;
   el('prevMove').onclick=()=>jump(+el('runStep').value-1);
   el('nextMove').onclick=()=>jump(+el('runStep').value+1);

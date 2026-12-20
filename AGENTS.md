@@ -109,3 +109,11 @@ Return the candidate JSON only unless the user asks for a report. State which ch
 For a requested game export, run `bun tools/check.cjs --phaseone candidate.json > candidate.phaseone.json` after the survey passes. Keep the original editable JSON. A failed check returns diagnostics and a nonzero status. Never repair an export by hand.
 
 The phaseone/1 object uses 2,000 mm tiles, 250 mm player half-width, and spawn [X mm, Z mm, facing]. East increases X and south increases Z. Each cardinal route character has one departure edges hex digit (N=1, E=2, S=4, W=8) and one arrival events character (first activation a/b, crossing A/B, exit E, otherwise dot). The PhaseOne player independently checks this witness on import. This checks one route, not every possible player path.
+
+## Review a recorded walk
+
+Use `bun tools/check.cjs --review examples/bypass.plan.json examples/bypass.run.json`. The run can also come from stdin. Exit 0 means a legitimate replay, including partial walks and recordings that expose failed survey rules. Check the map separately before accepting it. A stale run, illegal move or invalid plan returns diagnostics with a nonzero exit.
+
+The five fields of `le-run/1` are format, base, origin, plan and route. Base is the Architect SHA-256 revision **of the compiled le/1 map**, so the plan and its tile export share a recording. Origin is manual, auto, mixed or example and is descriptive only. Plan is a complete legal reference path. Route is the actual accepted walk, possibly partial. Each path contains up to 16,384 absolute NESW steps. Step 0 is spawn. No moves may follow the exit.
+
+The `le-review/1` report lists backtracks, relay activations, gate crossings, route differences and completion. Use the first divergence and each event's coordinates to reproduce a finding. A segment runs from the last shared state to the earliest matching state at or beyond that point in the plan. State includes both position and active relays. Delta compares walked steps to planned steps on that segment. A negative delta identifies a shortcut. Only a completed walk can demonstrate a missed checkpoint or a finish below the survey minimum. Treat the observations as evidence for a design change. Preserve the original survey when proposing a patch.

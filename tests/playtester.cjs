@@ -22,6 +22,10 @@ async function main(){
   ])await assert.rejects(review(map,{...demo,...change}),codes(code));
   await assert.rejects(review({...map,name:'Renamed'},demo),codes('STALE_RUN'));
   await assert.rejects(review({...map,survey:{minSteps:14}},demo),codes('STALE_RUN'));
+  const full=await review(map,{...demo,route:'SN'.repeat(limit/2)});
+  assert.equal(full.steps,limit);
+  assert.equal(full.reversals,limit-1);
+  assert(!full.complete);
   const partial=await review(map,{...demo,route:'S'});
   assert(!partial.complete);
   assert.deepEqual(partial.skipped,[]);
@@ -67,7 +71,7 @@ async function main(){
     let first=0;
     while(first<route.length&&route[first]===plan[first])first++;
     assert.equal(r.firstDivergence,plan===route?null:first+1);
-    assert.equal(r.reversals,[...route].filter((v,k)=>k&&'NS EW'.includes(route[k-1]+v)||k&&'SN WE'.includes(route[k-1]+v)).length);
+    assert.equal(r.reversals,[...route].filter((v,k)=>k&&['NS','SN','EW','WE'].includes(route[k-1]+v)).length);
   }
   console.log('Playtester passed 1,000 route comparisons, relay state, bypass, partial, import and CLI checks.');
 }

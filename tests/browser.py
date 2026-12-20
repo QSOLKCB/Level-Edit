@@ -42,6 +42,7 @@ with sync_playwright() as p:
         assert 'Example' in page.inner_text('#runHeading')
         assert '6 steps saved' in page.inner_text('#runEvents')
         assert 'Skipped checkpoint (9, 2)' in page.inner_text('#runEvents')
+        assert 'Cinder Exchange' in page.inner_text('#runNote')
         capture('playtester')
         page.click('[data-kind=backtrack]')
         assert 'Step 2 / 16' in page.inner_text('#moveInfo')
@@ -72,6 +73,12 @@ with sync_playwright() as p:
         page.wait_for_selector('#runError')
         assert 'different map revision' in page.inner_text('#runError')
         assert 'manual / Partial' in page.inner_text('#runContext')
+        upload(dict(run,route='NS'*20))
+        page.wait_for_selector('#nextPage:enabled')
+        page.click('#nextPage')
+        assert '25–' in page.inner_text('#eventCount')
+        page.click('#prevPage')
+        assert '1–24' in page.inner_text('#eventCount')
         upload(dict(run,route='NS'+run['plan']))
         page.wait_for_selector('#pinRun:enabled')
         assert 'manual / Complete' in page.inner_text('#runContext')
@@ -256,9 +263,10 @@ with sync_playwright() as p:
                     assert origin+'src/editor.js' in requests and origin+'src/style.css' in requests
                     assert all(url.startswith(origin) for url in requests),requests
                     page.context.set_offline(True)
+                    requests.clear()
                     architect()
                     survey()
-                    requests.clear()
+                    assert not requests,requests
                 finally:
                     server.shutdown()
                     worker.join()
