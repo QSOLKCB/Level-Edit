@@ -125,7 +125,7 @@
     for(const [i,l] of world.levels.entries()){
       const item=tag('div'),name=tag('div'),p=r.progress[i];
       item.className='wcItem';item.setAttribute('aria-current',l.id===r.level);
-      name.append(tag('b',l.map.name),tag('small',l.id+' · '+(l.id===world.finish?'Final exit':p.visits+' visits')));
+      name.append(tag('b',l.map.name),tag('small',l.id+' · '+(l.id===world.finish?'Final exit':p.visits+(p.visits===1?' visit':' visits'))));
       const badge=tag('small',(p.cleared?'✓ ':'○ ')+l.pass);
       if(p.cleared)badge.className='good';
       item.append(miniature(l.map),name,badge);cards.append(item);
