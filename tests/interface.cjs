@@ -27,7 +27,7 @@ async function ok(op,args={}){
 }
 (async()=>{
   const info=await ok('capabilities');
-  assert.equal(info.api,'1.0.0');assert.equal(info.cli,'2.2.0');
+  assert.equal(info.api,'1.0.0');assert.equal(info.cli,'2.3.0');
   assert.equal(cli(['--version']).stdout.trim(),info.cli);
   assert.deepEqual(JSON.parse(cli(['capabilities','--json']).stdout).result,info);
   for(const name of info.schemas){

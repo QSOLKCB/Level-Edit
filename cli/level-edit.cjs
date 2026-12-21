@@ -20,6 +20,8 @@ function help(){
     ...info.operations.map(op=>'  '+usage(op)+'\n    '+commands[op].description),
     '  request [FILE|-]   Run one API request',
     '  batch [FILE|-]     JSONL in and out, one reply per line',
+    '  mcp                Serve local MCP tools on stdin/stdout',
+    '  http [--port N]    Serve JSON on 127.0.0.1 (default 7315, 0 chooses a free port)',
     require('./factory.cjs').usage,
     'Use schema request --raw for all request shapes. Exit 0 success, 1 rejection, 2 input, 3 internal.'].join('\n');
 }
@@ -72,18 +74,14 @@ async function write(response,compact=false,raw=false){
   process.exitCode=Math.max(process.exitCode||0,response.exit);
 }
 // Buffer a single bounded line. Discard any overflow up to LF and then resume.
-async function batch(path){
-  const line=Buffer.alloc(limits.requestBytes+1);
+async function* lines(path,max){
+  const line=Buffer.alloc(max+1);
   let length=0;
-  async function flush(){
-    let response;
+  function flush(){
     if(length&&length<=line.length&&line[length-1]===13)length--;
-    try{
-      if(length>limits.requestBytes)fail('LIMIT','Request line exceeds '+limits.requestBytes+' bytes.');
-      response=await api.run(parse(line.subarray(0,length)));
-    }catch(e){response=error(e);}
+    const data=length>max?null:line.subarray(0,length);
     length=0;
-    await write(response,true);
+    return data;
   }
   for await(const chunk of chunks(path)){
     let start=0;
@@ -92,11 +90,21 @@ async function batch(path){
       if(length<line.length)chunk.copy(line,length,start,until);
       length+=until-start;
       if(end<0)break;
-      await flush();
+      yield flush();
       start=end+1;
     }
   }
-  if(length)await flush();
+  if(length)yield flush();
+}
+async function batch(path){
+  for await(const line of lines(path,limits.requestBytes)){
+    let response;
+    try{
+      if(!line)fail('LIMIT','Request line exceeds '+limits.requestBytes+' bytes.');
+      response=await api.run(parse(line));
+    }catch(e){response=error(e);}
+    await write(response,true);
+  }
 }
 async function command(op,args){
   if(!Object.hasOwn(commands,op))fail('OPERATION','Choose a command from capabilities or --help.');
@@ -143,6 +151,18 @@ async function command(op,args){
 async function main(args){
   if(!args.length||args.length===1&&['help','--help','-h'].includes(args[0]))return console.log(help());
   if(args.length===1&&args[0]==='--version')return console.log(info.cli);
+  if(args[0]==='mcp'||args[0]==='http'){
+    const [mode,flag,value]=args;
+    if(args.length!==1&&!(mode==='http'&&args.length===3&&flag==='--port'&&/^(0|[1-9][0-9]{0,4})$/.test(value)&&+value<=65535)){
+      console.error('Use level-edit mcp or level-edit http [--port 0..65535]');
+      process.exitCode=2;
+      return;
+    }
+    if(mode==='http')return require('./http.cjs').serve(Number(value??info.bridge.port),parse);
+    return require('./mcp.cjs').serve(lines,parse,async response=>{
+      if(!process.stdout.write(JSON.stringify(response)+'\n'))await once(process.stdout,'drain');
+    });
+  }
   const raw=args.includes('--raw'),compact=args.includes('--compact');
   const filtered=args.filter(x=>!['--raw','--compact','--json'].includes(x));
   const op=filtered.shift();

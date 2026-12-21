@@ -766,6 +766,13 @@ with sync_playwright() as p:
                 page.select_option('#sdkLanguage',language)
                 (kit/filename).write_text(page.text_content('#sdkSnippet'))
                 assert reply==json.loads(subprocess.check_output([*command,filename],cwd=kit))
+            page.select_option('#sdkLanguage','mcp')
+            command=page.text_content('#sdkSnippet').split()
+            assert command==['python3','examples/bridge.py','request.json']
+            assert reply==json.loads(subprocess.check_output(command,cwd=kit,timeout=20))
+            page.select_option('#sdkLanguage','http')
+            assert page.text_content('#sdkSnippet')=='python3 examples/bridge.py request.json --http 7315'
+            assert 'loopback' in page.text_content('#sdkHint')
         capture('interface')
         page.fill('#apiInput','{')
         assert page.is_disabled('#apiResult')
