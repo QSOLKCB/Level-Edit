@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>Level Edit · The Evolution Engine · QSOL-IMC</title>
+<title>Level Edit · The Bridge · QSOL-IMC</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
   <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="currentColor"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LEVEL<span>EDIT</span></div>
-  <span class="tag">LE–014</span>
+  <span class="tag">LE–015</span>
   <div class="spacer"></div>
   <button id="examples">Maps ▾</button>
   <button id="import">Import JSON</button>
@@ -116,7 +116,7 @@
   </div>
 </dialog>
 <dialog id="apiPanel" aria-labelledby="apiTitle">
-  <form class="dialogtop" method="dialog"><span class="caption">LE–012 &nbsp; / &nbsp; THE TOOLSMITH</span><button aria-label="Close API">✕</button></form>
+  <form class="dialogtop" method="dialog"><span class="caption">LE–015 &nbsp; / &nbsp; THE BRIDGE</span><button aria-label="Close API">✕</button></form>
   <h2 id="apiTitle">Try a local request</h2>
   <p>Examples use a copy of your map. Edit the JSON or paste an API request. Runs stay offline and leave your draft untouched.</p>
   <div class="dbar">
@@ -134,6 +134,7 @@
   <div class="dbar" id="sdkTools">
     <label>Replay in <select id="sdkLanguage">
       <option value="cli">CLI</option><option value="js">JavaScript</option><option value="py">Python</option>
+      <option value="mcp">MCP · stdio</option><option value="http">HTTP · local</option>
     </select></label>
     <button id="sdkCopy">Copy code</button>
     <span id="sdkNotice" role="status"></span>

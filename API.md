@@ -1,6 +1,10 @@
-# Level-Edit API 1.0.0 · CLI 2.2.0
+# Level-Edit API 1.0.0 · CLI 2.3.0
 
 Run locally from a checkout or the extracted AI kit. Bun 1.4.5 is the tested CLI runtime. No installation step, service, credentials or network connection is required once Bun is available. The standalone HTML exposes the same API through `globalThis.LevelEdit`. In the editor, open **AI handoff → API & SDKs · Try a request** to inspect your current source, edit a request and download either side of the exchange. Closing the dialog discards the experiment.
+
+## Local transports
+
+[The Bridge](BRIDGE.md) adds CLI launchers for MCP over stdio and an optional HTTP service on 127.0.0.1. See `capabilities.result.bridge` for versions, limits and paths. Both use the same API envelopes and engine. The CLI version and discovery metadata changed, so the capabilities receipt also changes.
 
 ## First five commands
 

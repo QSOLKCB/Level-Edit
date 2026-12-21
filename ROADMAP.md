@@ -18,7 +18,7 @@
 | LE-012 · The Toolsmith | Implemented. [JavaScript and Python SDKs](SDK.md) over API 1.0.0, an embeddable offline script and editor replay examples. | Both clients reproduce the same checked source, issues and seeded combat results. |
 | LE-013 · The Factory | Implemented. [Seeded plan generation, parallel simulation, resumable jobs and benchmarking](FACTORY.md). | Compare serial and parallel runs for identical ordered results, report throughput and resume interrupted jobs. |
 | LE-014 · The Evolution Engine | Implemented. [Evolve patrols and roles across three design goals](EVOLUTION.md). | Preserve survey rules and show trade-offs between route diversity, pacing and difficulty on unseen seeds. |
-| LE-015 · The Bridge | Planned. Local MCP server and optional HTTP API. | Discover and run the same operations on loopback while the offline editor remains independent. |
+| LE-015 · The Bridge | Implemented. [Local MCP tools and optional loopback HTTP API](BRIDGE.md). | Match all 22 operations and receipts against CLI replies while the editor stays offline. |
 | LE-016 · The World Builder | Planned. Multi-level campaigns and interconnected worlds. | Verify a complete campaign route across transitions, carried state and return visits. |
 | LE-017 · The Exporter | Planned. More engine adapters and 3D geometry exports. | Reproduce spawn, solid boundaries, scale and gate behaviour in each target. |
 | LE-018 · The Autonomous Architect | Planned. An agent takes a brief through generation, repair, simulation and export. | Finish within a declared budget and return reproducible evidence and playable candidates for human review. |

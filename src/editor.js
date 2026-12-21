@@ -565,6 +565,9 @@ refresh();select('#');
   // Read the saved request as data. Never turn pasted map text into program code.
   const recipes={
     cli:['Run from the kit root.', 'bun cli/level-edit.cjs request request.json'],
+    mcp:['Replay through a local MCP subprocess. No port opens.', 'python3 examples/bridge.py request.json'],
+    http:['Start the loopback API in one terminal with bun cli/level-edit.cjs http. Run this in another terminal.',
+      'python3 examples/bridge.py request.json --http 7315'],
     js:['Save as replay.mjs in the kit root and run bun replay.mjs.', `import {readFileSync} from 'node:fs';
 import {Client} from './sdk/javascript/index.mjs';
 const request = JSON.parse(readFileSync('request.json', 'utf8'));

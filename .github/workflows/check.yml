@@ -32,6 +32,7 @@ jobs:
           bun tests/evolution.cjs
           bun tests/interface.cjs
           python3 tests/pipes.py
+          python3 -S tests/bridge.py
           python3 -S tests/sdk.py
           # Exercise worker startup and teardown repeatedly, including the final receipt.
           set -o pipefail
@@ -51,6 +52,9 @@ jobs:
           (cd "$RUNNER_TEMP/kit" && sha256sum -c SHA256SUMS && ./level-edit batch examples/requests.jsonl)
           (
             cd "$RUNNER_TEMP/kit"
+            python3 -S examples/bridge.py > "$RUNNER_TEMP/bridge.json"
+            ./level-edit inspect examples/cinder.plan.json > "$RUNNER_TEMP/inspect.json"
+            python3 -c "import json,sys; a,b=sys.argv[1:]; assert json.load(open(a))==json.load(open(b))" "$RUNNER_TEMP/bridge.json" "$RUNNER_TEMP/inspect.json"
             bun sdk/javascript/example.mjs > "$RUNNER_TEMP/js.json"
             python3 -S sdk/python/example.py > "$RUNNER_TEMP/py.json"
             cmp "$RUNNER_TEMP/js.json" "$RUNNER_TEMP/py.json"
