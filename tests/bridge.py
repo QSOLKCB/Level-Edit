@@ -141,7 +141,7 @@ with launch('http', '--port', '0') as server, launch('mcp') as proc:
     layout = load('cinder.director.json')
     combat = load('cinder.combat.json')
     patch = load('annex.patch.json')
-    overrides = dict(capabilities={}, schema={'name': 'plan'}, compare=dict(map=level, other=level),
+    overrides = dict(world=dict(world=load('tide.world.json')), capabilities={}, schema={'name': 'plan'}, compare=dict(map=level, other=level),
                      apply=dict(map=level, patch=patch, dryRun=True), encounters=dict(map=level, layout=layout),
                      review=dict(map=load('bypass.plan.json'), run=load('bypass.run.json')),
                      rewind=dict(map=level, combat=combat, turn=5), combat=dict(map=level, combat=combat),

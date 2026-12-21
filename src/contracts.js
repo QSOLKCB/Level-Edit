@@ -1,6 +1,6 @@
 // QSOL-IMC · Apache-2.0. One command table drives discovery, CLI parsing and request schemas.
 const InterfaceContracts=(()=>{
-  const api='1.0.0',cli='2.3.0';
+  const api='1.0.0',cli='2.4.0';
   const limits={documentBytes:100000,requestBytes:512000,agents:1000};
   const commands={};
   function define(op,description,positionals=[],options={}){
@@ -31,9 +31,10 @@ const InterfaceContracts=(()=>{
   define('recommend','Return an improved Director layout or NO_IMPROVEMENT.',['map'],trial);
   define('versus','Compare two layouts on paired agents.',['map','layout','challenger'],{target:'goal'});
 
-  const fields={name:'schemaName',map:'source',other:'source',patch:'patch',run:'run',layout:'director',
+  define('world','Verify campaign links, find a shortest journey and replay a save.',['world'],{journey:'journey'});
+  const fields={world:'world',name:'schemaName',map:'source',other:'source',patch:'patch',run:'run',layout:'director',
     challenger:'director',combat:'combat',turn:'turn'};
-  const formats={plan:'plan/1',level:'le/1',patch:'patch/1',director:'le-director/1',run:'le-run/1',combat:'le-combat/1'};
+  const formats={world:'le-world/1',journey:'le-journey/1',plan:'plan/1',level:'le/1',patch:'patch/1',director:'le-director/1',run:'le-run/1',combat:'le-combat/1'};
   const schemas=[...Object.keys(formats),'source','request','response'];
   const exitCodes={0:'success',1:'rejected',2:'input',3:'internal'};
   const meta={api,cli,offline:true,deterministic:true,formats,schemas,limits,exitCodes,
@@ -65,7 +66,13 @@ const InterfaceContracts=(()=>{
   const id=str(1,96),op={enum:meta.operations};
   const issue={type:'object',required:['code','message'],properties:{code:{type:'string'},message:{type:'string'}}};
   const envelope={api:literal(api),id:one(id,{type:'null'}),op:one(op,{type:'null'})};
+  const levelId=str(1,20,'^[a-z][a-z0-9-]*$');
   const defs={
+    world:obj({format:literal(formats.world),name:title,start:levelId,finish:levelId,
+      levels:arr(obj({id:levelId,pass:{...title,maxLength:24},map:ref('source')}),2,8),
+      links:arr(obj({from:levelId,to:levelId,requires:{...arr(levelId,0,8),uniqueItems:true}}),1,56)}),
+    journey:obj({format:literal(formats.journey),base:hash,
+      legs:arr(obj({level:levelId,walk:{...walk,maxLength:80000}}),1,256)}),
     plan:obj({format:literal(formats.plan),...common,size:tuple(int(5,48),int(3,32)),
       links:arr(link,0,256),marks:arr(tuple(X,Y,tile),0,256)},['format','name','size','rooms','links','marks']),
     level:obj({format:literal(formats.level),...common,rows:arr(str(5,48,'^[#.~SEabAB]+$'),3,32)},['format','name','rows']),

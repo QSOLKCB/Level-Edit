@@ -19,7 +19,7 @@ assert.deepEqual(patch,json('annex.patch'));
 const next=await level.apply(patch);
 const challenger=await level.recommend({layout});
 const results={
-  capabilities:await client.capabilities(),schema:await client.schema('plan'),
+  world:await client.world(json('tide.world')),capabilities:await client.capabilities(),schema:await client.schema('plan'),
   validate:await level.validate(),inspect:await level.inspect(),compile:await level.compile(),
   revision:await level.revision(),apply:next.source,compare:await level.compare(next),
   export:await level.export(),review:await client.level(json('bypass.plan')).review(json('bypass.run')),

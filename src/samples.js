@@ -546,3 +546,109 @@ const samples = [
 ];
 const annex = {"format": "patch/1", "base": "d9ae7ffc237b63e366ae694439dadc06eba9e5def09a576d791d075e2b750612", "ops": [["room", 9, [7, 6, 3, 3, "Pump annex"]], ["tile", 8, 7, "~"]]};
 const exampleRun = {"format": "le-run/1", "base": "c42e47412129fc691a232228d07ded329822ca718de53a7204f61f5cc433ee9d", "origin": "example", "plan": "ENNNEEEEEEEEEEEESSSE", "route": "SNEEEEEEEEEEEEEE"};
+const tideWorld = {
+  "format": "le-world/1",
+  "name": "The Tidal Array",
+  "start": "hub",
+  "finish": "beacon",
+  "levels": [
+    {
+      "id": "hub",
+      "pass": "Transit",
+      "map": {
+        "format": "le/1",
+        "name": "Switchyard",
+        "rows": [
+          "###############",
+          "#...#.....#...#",
+          "#.#.###.#.#.#.#",
+          "#S..A.......#E#",
+          "###.#####.#.#.#",
+          "#..a..#~~~#...#",
+          "###############"
+        ]
+      }
+    },
+    {
+      "id": "pump",
+      "pass": "Coolant",
+      "map": {
+        "format": "le/1",
+        "name": "Saltwater pumps",
+        "rows": [
+          "#############",
+          "#S....#....b#",
+          "#.###.#.###.#",
+          "#...#...#...#",
+          "#~~.#####B###",
+          "#~~.......E.#",
+          "#############"
+        ]
+      }
+    },
+    {
+      "id": "turbine",
+      "pass": "Power",
+      "map": {
+        "format": "le/1",
+        "name": "Turbine hall",
+        "rows": [
+          "#############",
+          "#a...#.....E#",
+          "###..#B######",
+          "#S..A...#...#",
+          "#.##~##.#.#.#",
+          "#...~....b..#",
+          "#############"
+        ]
+      }
+    },
+    {
+      "id": "beacon",
+      "pass": "Beacon",
+      "map": {
+        "format": "le/1",
+        "name": "Signal tower",
+        "rows": [
+          "###############",
+          "#S....#.......#",
+          "##.##.#.#####.#",
+          "#a..#...#..b#.#",
+          "###.#####.#.#.#",
+          "#...A.....#B.E#",
+          "###############"
+        ]
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "hub",
+      "to": "pump",
+      "requires": []
+    },
+    {
+      "from": "hub",
+      "to": "turbine",
+      "requires": []
+    },
+    {
+      "from": "pump",
+      "to": "hub",
+      "requires": []
+    },
+    {
+      "from": "turbine",
+      "to": "hub",
+      "requires": []
+    },
+    {
+      "from": "hub",
+      "to": "beacon",
+      "requires": [
+        "pump",
+        "turbine"
+      ]
+    }
+  ]
+};

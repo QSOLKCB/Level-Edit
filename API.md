@@ -1,4 +1,4 @@
-# Level-Edit API 1.0.0 · CLI 2.3.0
+# Level-Edit API 1.0.0 · CLI 2.4.0
 
 Run locally from a checkout or the extracted AI kit. Bun 1.4.5 is the tested CLI runtime. No installation step, service, credentials or network connection is required once Bun is available. The standalone HTML exposes the same API through `globalThis.LevelEdit`. In the editor, open **AI handoff → API & SDKs · Try a request** to inspect your current source, edit a request and download either side of the exchange. Closing the dialog discards the experiment.
 
@@ -37,7 +37,7 @@ The public surface is `version`, `capabilities()` and asynchronous `run(request)
 
 ## Factory jobs
 
-[Factory CLI and SDKs](FACTORY.md) wrap the 21 API operations. Discover the separate job format in `capabilities.factory`. Use `factory run JOB` for ordered, resumable work or `factory benchmark JOB` for a serial and parallel comparison. A Factory run returns a result plus execution statistics.
+[Factory CLI and SDKs](FACTORY.md) wrap the 23 API operations. Discover the separate job format in `capabilities.factory`. Use `factory run JOB` for ordered, resumable work or `factory benchmark JOB` for a serial and parallel comparison. A Factory run returns a result plus execution statistics.
 
 ## Wire contract
 
@@ -63,7 +63,7 @@ Use `level-edit COMMAND` or `bun cli/level-edit.cjs COMMAND`. Each uppercase pos
 | Command | Result |
 | --- | --- |
 | `capabilities` | Versions, operations, positional arguments, option types, formats, limits and exits |
-| `schema NAME` | Self-contained JSON Schema 2020-12 for plan, level, source, patch, director, run, combat, request or response |
+| `schema NAME` | Self-contained JSON Schema 2020-12 for plan, level, source, patch, director, run, combat, world, journey, request or response |
 | `validate MAP` | Solver, warnings and survey checks, including witnesses on failure |
 | `inspect MAP` | Dimensions, reachability, steps, warnings, editable source and compiled map revisions |
 | `compile MAP` | Checked le/1 tile map |
@@ -80,6 +80,7 @@ Use `level-edit COMMAND` or `bun cli/level-edit.cjs COMMAND`. Each uppercase pos
 | `pathfind MAP [--layout FILE] [--via X Y]` | Paired candidate routes. Alternatively use `--avoid X Y`. API value is an [x,y] array |
 | `simulate MAP [--layout FILE] [--agents 24] [--seed 1]` | Shortest-route wins, losses, timeouts, turns and win fraction. Seeds increment modulo 2³² |
 | `balance MAP [--layout FILE] [--target 65]` | Proposed power and armour settings using stock baseline |
+| `world WORLD [--journey JOURNEY]` | [Verify a campaign and replay a journey](WORLD.md) with per-level relays, persistent passes and shortest continuations |
 | `evolve MAP [--layout FILE] [--target 65] [--pace 25] [--generations 3] [--seed 42]` | [Held-out trade-offs between route diversity, pace and difficulty](EVOLUTION.md) |
 | `prove MAP [--layout FILE] [--target 65]` | Proving Ground report for a single encounter change |
 | `recommend MAP [--layout FILE] [--target 65]` | Improved layout only if validated |

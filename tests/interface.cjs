@@ -27,7 +27,7 @@ async function ok(op,args={}){
 }
 (async()=>{
   const info=await ok('capabilities');
-  assert.equal(info.api,'1.0.0');assert.equal(info.cli,'2.3.0');
+  assert.equal(info.api,'1.0.0');assert.equal(info.cli,'2.4.0');
   assert.equal(cli(['--version']).stdout.trim(),info.cli);
   assert.deepEqual(JSON.parse(cli(['capabilities','--json']).stdout).result,info);
   for(const name of info.schemas){
@@ -35,6 +35,10 @@ async function ok(op,args={}){
     if(['request','response'].includes(name))assert.deepEqual(doc,read('schemas/'+name+'.json'));
     JSON.stringify(doc,(k,v)=>{if(k==='$ref')assert(Object.hasOwn(doc.$defs,v.slice(8)));return v;});
   }
+  const campaign=await ok('world',{world:read('examples/tide.world.json')});
+  assert.deepEqual(campaign.solution,read('examples/tide.journey.json'));
+  assert.deepEqual(JSON.parse(cli(['world','examples/tide.world.json','--raw']).stdout),campaign);
+  assert(JSON.parse(cli(['world','examples/tide.world.json','--journey','examples/tide.journey.json','--raw']).stdout).complete);
   const before=JSON.stringify(map);
   const revision=await ok('revision',{map});
   assert.equal(revision,patch.base);
