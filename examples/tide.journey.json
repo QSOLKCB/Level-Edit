@@ -1,0 +1,30 @@
+{
+  "format": "le-journey/1",
+  "base": "b8290385ce89e98dd64ba1ff24374f7a06f1ac4d2ee04c69867607f47f281478",
+  "legs": [
+    {
+      "level": "hub",
+      "walk": "EESSNNEEEEEEEENNEESS"
+    },
+    {
+      "level": "pump",
+      "walk": "EEEESSEENNEEEESSWWSSE"
+    },
+    {
+      "level": "hub",
+      "walk": "EEEEEEEEEENNEESS"
+    },
+    {
+      "level": "turbine",
+      "walk": "EENNWWEEESSEEESSEEWWNNWNNEEEEE"
+    },
+    {
+      "level": "hub",
+      "walk": "EEEEEEEEEENNEESS"
+    },
+    {
+      "level": "beacon",
+      "walk": "ESSWEESSEEEEEENNEESSEE"
+    }
+  ]
+}

@@ -142,6 +142,12 @@ class Client:
     def schema(self, name: str) -> Document:
         return self.call("schema", name=name)
 
+    def world(self, world: Document, journey: Document | None = None) -> Document:
+        fields = {"world": world}
+        if journey is not None:
+            fields["journey"] = journey
+        return self.call("world", **fields)
+
     def level(self, source: Document) -> Level:
         return Level(source, client=self)
 

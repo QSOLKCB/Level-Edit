@@ -1,0 +1,167 @@
+// Apache-2.0 · Campaigns connect ordinary checked maps at their exits.
+const WorldBuilder=(()=>{
+  const node=typeof module!=='undefined';
+  const L=node?require('./engine.js'):Level;
+  const A=node?require('./architect.js'):Architect;
+  const bytes=value=>new TextEncoder().encode(value);
+  function check(ok,code,message,path){
+    if(!ok)throw Object.assign(Error(message),{issue:{code,message,...(path?{path}:{})}});
+  }
+  function shape(value,keys,path){
+    check(value&&typeof value==='object'&&!Array.isArray(value)&&
+      Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k)),
+      'WORLD_FIELDS','Expected '+keys.join(', ')+'.',path);
+  }
+  function list(value,min,max,path){
+    check(Array.isArray(value)&&value.length>=min&&value.length<=max,'WORLD_LIST',
+      'Expected '+min+'–'+max+' entries.',path);
+  }
+  const title=(s,n)=>typeof s==='string'&&s.length<=n&&s.trim()&&!/[\x00-\x1f]/.test(s);
+  const has=(mask,i)=>Boolean(mask&(1<<i));
+
+  // Every departure is from E with all local relays active. Thus a frontier
+  // state only needs the current level and the set of earned passes.
+  function graph(levels,links,start,finish){
+    const nodes=new Map(),queue=[],used=new Set();
+    function visit(i,mask){
+      mask|=1<<i;
+      const key=mask*levels.length+i;
+      if(!nodes.has(key)){
+        const state={i,mask,edges:[],parents:[],cost:i===finish?0:Infinity};
+        nodes.set(key,state);queue.push(state);
+      }
+      return nodes.get(key);
+    }
+    const first=visit(start,0);
+    for(const state of queue){
+      for(const link of links){
+        if(link.from!==state.i||!link.requires.every(i=>has(state.mask,i)))continue;
+        const next=visit(link.to,state.mask);
+        const walk=has(state.mask,link.to)?levels[link.to].again:levels[link.to].first;
+        state.edges.push({next,walk});
+        next.parents.push({state,length:walk.length});
+        used.add(link);
+      }
+    }
+    // Reverse shortest paths from all finish states. Positive lengths ensure
+    // the optimal continuation always decreases cost, including on a cycle.
+    const pending=new Set(queue);
+    while(pending.size){
+      let best;
+      for(const s of pending)if(!best||s.cost<best.cost)best=s;
+      if(!Number.isFinite(best.cost))break;
+      pending.delete(best);
+      for(const {state,length} of best.parents)state.cost=Math.min(state.cost,length+best.cost);
+    }
+    check(Number.isFinite(first.cost),'WORLD_LOCKED','No route to the final exit. Check pass requirements.');
+    if(pending.size){
+      const s=pending.values().next().value;
+      const badges=levels.filter((_,i)=>has(s.mask,i)).map(l=>l.id);
+      check(false,'WORLD_TRAP','No way to finish from '+levels[s.i].id+' after clearing '+badges.join(', ')+'.');
+    }
+    levels.forEach((l,i)=>check(queue.some(s=>s.i===i),'WORLD_UNREACHABLE','Cannot reach '+l.id+'.','levels.'+i));
+    links.forEach((l,i)=>check(used.has(l),'WORLD_LINK','This connection never opens.','links.'+i));
+    for(const s of queue)s.best=s.edges.find(e=>e.next.cost+e.walk.length===s.cost);
+    return {first,count:queue.length};
+  }
+
+  async function prepare(input){
+    const json=JSON.stringify(input);
+    check(json&&bytes(json).length<=100000,'WORLD_SIZE','Keep the campaign within 100,000 bytes.');
+    const world=JSON.parse(json);
+    shape(world,['format','name','start','finish','levels','links'],'world');
+    check(world.format==='le-world/1'&&title(world.name,52),'WORLD','Use le-world/1 and a campaign name.');
+    list(world.levels,2,8,'levels');list(world.links,1,56,'links');
+    const ids=new Map(),badges=new Set();
+    const levels=world.levels.map((level,i)=>{
+      const path='levels.'+i;
+      shape(level,['id','map','pass'],path);
+      const {id,map,pass}=level;
+      check(typeof id==='string'&&/^[a-z][a-z0-9-]{0,19}$/.test(id)&&!ids.has(id),
+        'WORLD_ID','Use a unique lowercase level ID of 1–20 characters.',path+'.id');
+      check(title(pass,24)&&!badges.has(pass.trim().toLowerCase()),'WORLD_PASS','Use a unique pass name of 1–24 characters.',path+'.pass');
+      ids.set(id,i);badges.add(pass.trim().toLowerCase());
+      const report=L.check(map);
+      if(!report.ok){
+        const issue=report.issues[0];
+        check(false,'WORLD_MAP',id+' · '+issue.code+' · '+issue.message,path+'.map');
+      }
+      const compiled=L.compile(map),g=L.world(compiled);
+      return {id,pass,name:compiled.name,g,first:report.route,again:L.routeFrom(g,g.start,g.need)};
+    });
+    function index(id,path){
+      check(ids.has(id),'WORLD_REFERENCE','Choose an existing level ID.',path);
+      return ids.get(id);
+    }
+    const start=index(world.start,'start'),finish=index(world.finish,'finish'),pairs=new Set();
+    check(start!==finish,'WORLD_END','Choose a different final level.');
+    const links=world.links.map((link,i)=>{
+      const path='links.'+i;
+      shape(link,['from','to','requires'],path);
+      const from=index(link.from,path+'.from'),to=index(link.to,path+'.to');
+      check(from!==finish&&from!==to&&!pairs.has(from+':'+to),'WORLD_LINK',
+        'Use a unique directed connection from a non-final level to another level.',path);
+      pairs.add(from+':'+to);
+      list(link.requires,0,8,path+'.requires');
+      const requires=link.requires.map(id=>index(id,path+'.requires'));
+      check(new Set(requires).size===requires.length,'WORLD_PASS','Repeated pass requirement.',path);
+      return {from,to,requires};
+    });
+    const {first,count}=graph(levels,links,start,finish);
+    check(globalThis.crypto?.subtle,'CRYPTO','Use Web Crypto on localhost, HTTPS or offline.');
+    const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes(A.canonical(world)));
+    const base=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+    const initial=()=>({format:'le-journey/1',base,legs:[{level:world.start,walk:''}]});
+    const solution=initial();
+    solution.legs[0].walk=levels[start].first;
+    for(let s=first;s.best;s=s.best.next)
+      solution.legs.push({level:levels[s.best.next.i].id,walk:s.best.walk});
+
+    // Restore only by replay. A save cannot assert an inventory, position or win.
+    function review(journey=initial()){
+      shape(journey,['format','base','legs'],'journey');
+      check(journey.format==='le-journey/1','JOURNEY','Expected le-journey/1.');
+      check(journey.base===base,'STALE','This journey belongs to a different campaign revision.');
+      list(journey.legs,1,256,'legs');
+      const progress=levels.map(l=>({id:l.id,visits:0,relays:0,cleared:false}));
+      let state=first,pos,steps=0;
+      for(const [j,leg] of journey.legs.entries()){
+        const path='legs.'+j;
+        shape(leg,['level','walk'],path);
+        if(j){
+          const edge=state.edges.find(e=>levels[e.next.i].id===leg.level);
+          check(edge,'JOURNEY_LINK','No open connection to this level.',path);
+          state=edge.next;
+        }
+        const {id,g}=levels[state.i],record=progress[state.i];
+        check(leg.level===id,'JOURNEY_START','Begin at '+world.start+'.',path);
+        check(typeof leg.walk==='string'&&/^[NESW]*$/.test(leg.walk),'JOURNEY_WALK','Use NESW moves.',path);
+        steps+=leg.walk.length;
+        check(steps<=80000,'JOURNEY_LIMIT','Use at most 80,000 total moves.',path);
+        pos=g.start;
+        record.visits++;
+        for(let t=0;t<leg.walk.length;t++){
+          const next=pos!==g.exit&&L.move(g,pos,record.relays,L.compass.indexOf(leg.walk[t]));
+          check(next,'JOURNEY_MOVE',id+' · illegal move '+(t+1)+'.',path+'.walk');
+          pos=next.pos;record.relays=next.mask;
+        }
+        if(pos===g.exit)record.cleared=true;
+        else check(j===journey.legs.length-1,'JOURNEY_EXIT','Reach E before travelling.',path);
+      }
+      const {g,id}=levels[state.i],mask=progress[state.i].relays;
+      const atExit=pos===g.exit,complete=atExit&&state.i===finish;
+      const route=atExit?'':L.routeFrom(g,pos,mask);
+      const exits=links.filter(l=>l.from===state.i).map(l=>{
+        const missing=l.requires.filter(i=>!progress[i].cleared).map(i=>levels[i].pass);
+        return {to:levels[l.to].id,missing,open:atExit&&!missing.length};
+      });
+      return {format:'le-campaign/1',base,states:count,optimalSteps:levels[start].first.length+first.cost,
+        solution,journey,steps,progress,level:id,at:[pos%g.w,Math.floor(pos/g.w)],atExit,complete,
+        passes:levels.filter((_,i)=>progress[i].cleared).map(l=>l.pass),exits,
+        remaining:route.length+state.cost,route,next:state.best?levels[state.best.next.i].id:null};
+    }
+    return {base,review};
+  }
+  return {prepare};
+})();
+if(typeof module!=='undefined')module.exports=WorldBuilder;

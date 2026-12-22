@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>Level Edit · The Bridge · QSOL-IMC</title>
+<title>Level Edit · The World Builder · QSOL-IMC</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
   <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="currentColor"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LEVEL<span>EDIT</span></div>
-  <span class="tag">LE–015</span>
+  <span class="tag">LE–016</span>
   <div class="spacer"></div>
   <button id="examples">Maps ▾</button>
   <button id="import">Import JSON</button>
@@ -41,6 +41,7 @@
       <h2 id="status" aria-live="polite"></h2>
       <div id="metrics"></div>
       <div id="issues"></div>
+      <button id="openWorld" class="wide accent">World Builder · Campaigns</button>
       <button id="director" class="wide accent">Director · Encounters</button>
       <button id="combat" class="wide primary">Combat Lab · Fight</button>
       <button id="openDebrief" class="wide accent">Debrief · AI replays</button>
@@ -84,6 +85,91 @@
     <div class="notice"><i></i> Offline · No model connected</div>
   </aside>
 </main>
+<dialog id="worldPanel" aria-labelledby="wcTitle">
+  <form class="dialogtop" method="dialog">
+    <span class="caption">LE–016 &nbsp; / &nbsp; WORLD BUILDER</span>
+    <button aria-label="Close World Builder">✕</button>
+  </form>
+  <div class="wcTop">
+    <h2 id="wcTitle">Campaign</h2>
+    <button id="wcPlay" aria-pressed="true">Play</button>
+    <button id="wcBuild" aria-pressed="false">Edit world</button>
+    <button id="wcImport">Import JSON ↑</button>
+    <input id="wcFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <p id="wcMsg" role="status"></p>
+  <div id="wcGame" hidden>
+    <div class="wcGrid">
+      <div class="wcLeft">
+        <div class="wcInfo"><b id="wcMap"></b><span id="wcVisit"></span></div>
+        <canvas id="wcBoard" aria-label="Current level, player and suggested path"></canvas>
+        <div class="wcStrip"><span id="wcRelays"></span><span id="wcStats"></span></div>
+        <div class="wcBar">
+          <div id="wcPad" aria-label="Walk one tile">
+            <button data-step="W" aria-label="West">←</button><button data-step="N" aria-label="North">↑</button>
+            <button data-step="S" aria-label="South">↓</button><button data-step="E" aria-label="East">→</button>
+          </div>
+          <button id="wcHint" aria-pressed="true">Route</button>
+          <button id="wcWalk">Walk to exit</button>
+          <button id="wcAuto" class="primary">Auto run</button>
+        </div>
+        <p id="wcHelp"></p>
+        <div id="wcDoors"></div>
+      </div>
+      <div class="wcRight">
+        <div class="wcInfo"><b>Campaign</b><span id="wcProgress"></span></div>
+        <div id="wcCards"></div>
+        <div class="wcProof">
+          <div class="caption">Verified itinerary</div>
+          <div id="wcProof"></div>
+          <button class="subtle" id="wcSolution">Save solution ↓</button>
+        </div>
+      </div>
+    </div>
+    <div class="wcBar wcFooter">
+      <button id="wcSave">Save journey ↓</button>
+      <button id="wcExport">World JSON ↓</button>
+      <button id="wcReset">Restart</button>
+      <span id="wcStorage"></span>
+    </div>
+  </div>
+  <div id="wcEdit" hidden>
+    <div class="wcBar">
+      <label>Campaign name<input id="wcName" maxlength="52"></label>
+      <label>Start<select id="wcStart"></select></label>
+      <label>Final exit<select id="wcFinish"></select></label>
+    </div>
+    <div class="wcGrid">
+      <div>
+        <div class="wcInfo"><b>Levels</b><span>2–8 maps</span></div>
+        <div id="wcLevels"></div>
+        <div class="wcBar">
+          <button id="wcAdd">+ Editor map</button>
+          <button id="wcUpload">+ Map file</button>
+          <input id="wcMapFile" type="file" accept=".json,application/json" hidden>
+          <button id="wcNew">New from editor</button>
+        </div>
+        <p id="wcEditor"></p>
+      </div>
+      <div>
+        <div class="wcInfo"><b>Connections</b><span>Exit → Spawn</span></div>
+        <div id="wcLinks"></div>
+        <div class="wcBar">
+          <label>From<select id="wcFrom"></select></label>
+          <label>To<select id="wcTo"></select></label>
+        </div>
+        <fieldset id="wcNeeds"><legend>Required passes</legend></fieldset>
+        <button id="wcConnect">+ Connect</button>
+      </div>
+    </div>
+    <div class="wcBar wcFooter">
+      <button class="primary" id="wcApply">Verify &amp; play</button>
+      <button id="wcDiscard">Discard edits</button>
+      <button id="wcDemo">Load demo draft</button>
+    </div>
+    <p>Verify &amp; play starts a new journey when the world changes. Save your current journey first. Draft edits stay separate until verification.</p>
+  </div>
+</dialog>
 <dialog id="factory" aria-labelledby="fxTitle">
   <form method="dialog" class="dialogtop"><span class="caption">LE–013 &nbsp; / &nbsp; THE FACTORY</span><button aria-label="Close Factory">✕</button></form>
   <h2 id="fxTitle">Run a batch</h2>
@@ -122,7 +208,7 @@
   <div class="dbar">
     <label>Example <select id="apiExample">
       <option>inspect</option><option>validate</option><option>compile</option><option>export</option>
-      <option>direct</option><option>simulate</option><option>evolve</option><option>capabilities</option><option>schema</option>
+      <option>direct</option><option>simulate</option><option>evolve</option><option>world</option><option>capabilities</option><option>schema</option>
     </select></label>
     <button id="apiReset">Reset example</button>
     <button id="apiSave">Request ↓</button>
@@ -550,6 +636,7 @@
 <script src="src/trails.js"></script>
 <script src="src/gear.js"></script>
 <script src="src/lab.js"></script>
+<script src="src/world.js"></script>
 <script src="src/contracts.js"></script>
 <script src="src/api.js"></script>
 <script src="src/generator.js"></script>
@@ -557,4 +644,5 @@
 <script src="sdk/javascript/index.js"></script>
 <script src="src/editor.js"></script>
 <script src="src/factory-ui.js"></script>
+<script src="src/world-ui.js"></script>
 </body></html>

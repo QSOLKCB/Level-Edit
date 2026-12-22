@@ -12,6 +12,7 @@ const LevelEdit=(()=>{
   const E=cjs?require('./evolution.js'):Evolution;
   const T=cjs?require('./translator.js'):Translator;
   const W=cjs?require('./playtester.js'):Playtester;
+  const Wld=cjs?require('./world.js'):WorldBuilder;
   const {api,commands,limits}=meta;
   const bytes=value=>new TextEncoder().encode(value);
   const copy=value=>JSON.parse(JSON.stringify(value));
@@ -79,6 +80,7 @@ const LevelEdit=(()=>{
     switch(op){
       case 'capabilities':return meta;
       case 'schema':return schema(q.name);
+      case 'world':return (await Wld.prepare(q.world)).review(q.journey);
       case 'validate':return checked(map);
       case 'revision':return A.revision(map);
       case 'inspect':{

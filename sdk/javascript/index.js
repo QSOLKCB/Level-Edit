@@ -45,6 +45,9 @@
     async call(op,fields={}){return unwrap(await this.request(op,fields));}
     capabilities(){return this.call('capabilities');}
     schema(name){return this.call('schema',{name});}
+    world(world,journey){
+      return this.call('world',journey===undefined?{world}:{world,journey});
+    }
     level(source){return new Level(source,this);}
     async batch(requests){
       // Snapshot the entire batch before the first await. Keep rejected rows.

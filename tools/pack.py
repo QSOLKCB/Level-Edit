@@ -17,6 +17,7 @@ items+=['API.md','level-edit','cli/level-edit.cjs','src/api.js','src/contracts.j
         'schemas/request.json','schemas/response.json','examples/requests.jsonl']
 items+=['SDK.md','sdk/javascript/index.js','sdk/javascript/index.mjs','sdk/javascript/example.mjs',
         'sdk/python/leveledit/__init__.py','sdk/python/example.py','build/LevelEditSDK.js']
+items+=['WORLD.md','src/world.js','examples/tide.world.json','examples/tide.journey.json']
 items+=['BRIDGE.md','cli/mcp.cjs','cli/http.cjs','examples/bridge.py']
 items+=['EVOLUTION.md','src/evolution.js']
 items+=['FACTORY.md','schemas/factory.json','examples/factory.json','src/generator.js','src/factory.js',

@@ -1,0 +1,51 @@
+{
+  "format": "le-world/1",
+  "name": "The Tidal Array",
+  "start": "hub",
+  "finish": "beacon",
+  "levels": [
+    {"id":"hub","pass":"Transit","map":{"format":"le/1","name":"Switchyard","rows":[
+      "###############",
+      "#...#.....#...#",
+      "#.#.###.#.#.#.#",
+      "#S..A.......#E#",
+      "###.#####.#.#.#",
+      "#..a..#~~~#...#",
+      "###############"
+    ]}},
+    {"id":"pump","pass":"Coolant","map":{"format":"le/1","name":"Saltwater pumps","rows":[
+      "#############",
+      "#S....#....b#",
+      "#.###.#.###.#",
+      "#...#...#...#",
+      "#~~.#####B###",
+      "#~~.......E.#",
+      "#############"
+    ]}},
+    {"id":"turbine","pass":"Power","map":{"format":"le/1","name":"Turbine hall","rows":[
+      "#############",
+      "#a...#.....E#",
+      "###..#B######",
+      "#S..A...#...#",
+      "#.##~##.#.#.#",
+      "#...~....b..#",
+      "#############"
+    ]}},
+    {"id":"beacon","pass":"Beacon","map":{"format":"le/1","name":"Signal tower","rows":[
+      "###############",
+      "#S....#.......#",
+      "##.##.#.#####.#",
+      "#a..#...#..b#.#",
+      "###.#####.#.#.#",
+      "#...A.....#B.E#",
+      "###############"
+    ]}}
+  ],
+  "links": [
+    {"from":"hub","to":"pump","requires":[]},
+    {"from":"hub","to":"turbine","requires":[]},
+    {"from":"pump","to":"hub","requires":[]},
+    {"from":"turbine","to":"hub","requires":[]},
+    {"from":"hub","to":"beacon","requires":["pump","turbine"]}
+  ]
+}

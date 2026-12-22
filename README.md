@@ -2,11 +2,21 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-015 · The Bridge** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-016 · The World Builder** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Build a campaign
+
+Open **World Builder · Campaigns** to play **The Tidal Array**. Restore both branches, revisit the switchyard with its gate already open and unlock the signal tower. A verified route takes 125 moves. **Edit world** turns your own maps into a linked campaign. Save the world and journey as portable JSON or resume on this device.
+
+```sh
+./level-edit world examples/tide.world.json --journey examples/tide.journey.json --raw
+```
+
+[Campaign editor, persistence and verification](WORLD.md)
 
 ## Connect a local agent
 
-[The Bridge](BRIDGE.md) exposes all 22 API operations to MCP clients over standard input and output. Launch `bun cli/level-edit.cjs mcp` from your client. For a quick test, run `python3 examples/bridge.py` from the kit root. It starts a private subprocess and inspects Cinder.
+[The Bridge](BRIDGE.md) exposes all 23 API operations to MCP clients over standard input and output. Launch `bun cli/level-edit.cjs mcp` from your client. For a quick test, run `python3 examples/bridge.py` from the kit root. It starts a private subprocess and inspects Cinder.
 
 For a local HTTP client, explicitly run `./level-edit http` on the same machine. In the editor, choose **AI handoff → API & SDKs · Try a request**, save **Request ↓**, then select **MCP · stdio** or **HTTP · local** under **Replay in**. Compare the returned receipt with **Run locally**. Opening the editor starts no service.
 
@@ -33,7 +43,7 @@ Open **AI handoff → Factory · Run a batch** to generate plans, compare agent 
 
 [JavaScript and Python guide](SDK.md) · [JavaScript example](sdk/javascript/example.mjs) · [Python example](sdk/python/example.py)
 
-Load a plan, preview a revision-bound patch, apply it to a new copy and simulate an encounter. Both clients use API 1.0.0 and expose all 22 operations. The Python client uses the standard library and a local Bun or Node runtime. The browser SDK runs directly in the editor. Run the matching examples from the checkout or extracted AI kit.
+Load a plan, preview a revision-bound patch, apply it to a new copy and simulate an encounter. Both clients use API 1.0.0 and expose all 23 operations. The Python client uses the standard library and a local Bun or Node runtime. The browser SDK runs directly in the editor. Run the matching examples from the checkout or extracted AI kit.
 
 ```sh
 bun sdk/javascript/example.mjs
@@ -42,7 +52,7 @@ python3 sdk/python/example.py
 
 ## Use Level-Edit from an AI agent
 
-Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.3.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
+Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.4.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
 
 ```sh
 bun cli/level-edit.cjs capabilities --compact
@@ -291,6 +301,7 @@ bun tests/combat.cjs
 bun tests/debrief.cjs
 bun tests/pathfinder.cjs
 bun tests/proving.cjs
+bun tests/world.cjs
 python3 -S tests/bridge.py
 bun tests/factory.cjs
 python3 -S tests/factory.py
@@ -316,6 +327,6 @@ GitHub Pages serves the root of `main`. The root `index.html` loads its scripts 
 
 ## Scope
 
-The editor uses one floor, cardinal movement and two optional permanent relays. It supports 5–48 columns and 3–32 rows. Revision checks use Web Crypto, available on HTTPS, localhost and modern browsers opening the file directly. There is no built-in language model. Plans and tile maps remain game-neutral. The optional PhaseOne adapter targets the Relay Lab simulation. It does not author the existing missions.
+Each individual map uses one floor, cardinal movement and two optional permanent relays. It supports 5–48 columns and 3–32 rows. Revision checks use Web Crypto, available on HTTPS, localhost and modern browsers opening the file directly. There is no built-in language model. Plans and tile maps remain game-neutral. The optional PhaseOne adapter targets the Relay Lab simulation. It does not author the existing missions.
 
 [Roadmap](ROADMAP.md) · QSOL-IMC · [Apache-2.0](LICENSE)

@@ -741,6 +741,90 @@ with sync_playwright() as p:
             assert summary['agents']==288 and summary['wins']==190
             assert not requests,requests
 
+    def campaign(tag):
+        def open_world():
+            page.click('#openWorld')
+            page.wait_for_selector('#wcBoard:visible')
+        def at(level):
+            page.wait_for_function("name=>document.querySelector('#wcMap').textContent===name", arg=level)
+        def travel(destination):
+            page.click('#wcWalk')
+            page.click(f'#wcDoors [data-to="{destination}"]')
+        def upload(data):
+            page.set_input_files('#wcFile', {'name':'sample.json', 'mimeType':'application/json',
+                                              'buffer':json.dumps(data).encode()})
+        def download(selector):
+            with page.expect_download() as item:
+                page.click(selector)
+            return json.loads(item.value.path().read_bytes())
+
+        open_world()
+        page.click('#wcReset')
+        assert '125 steps' in page.inner_text('#wcProof')
+        assert download('#wcSolution')==json.loads((root/'examples/tide.journey.json').read_text())
+        assert download('#wcExport')==json.loads((root/'examples/tide.world.json').read_text())
+        page.keyboard.press('ArrowRight')
+        page.click('#wcPad [data-step=E]')
+        assert page.inner_text('#wcStats').startswith('2 steps')
+        page.click('#wcWalk')
+        assert page.is_disabled('#wcDoors [data-to=beacon]')
+        page.click('#wcDoors [data-to=pump]')
+        travel('hub')
+        assert 'Visit 2' in page.inner_text('#wcVisit')
+        assert '16 steps to exit' in page.inner_text('#wcHelp')
+        assert 'A ✓' in page.inner_text('#wcRelays')
+        save=download('#wcSave')
+        assert len(save['legs'])==3 and save['legs'][-1]['walk']==''
+        capture(tag+'-world')
+        page.reload()
+        open_world()
+        assert download('#wcSave')==save
+        page.click('#wcReset')
+        upload(save)
+        page.wait_for_function("document.querySelector('#wcVisit').textContent.includes('Visit 2')")
+        upload(dict(save,base='0'*64))
+        page.wait_for_function("document.querySelector('#wcMsg').textContent.includes('STALE')")
+        assert download('#wcSave')==save
+        travel('turbine')
+        travel('hub')
+        travel('beacon')
+        at('Signal tower')
+        page.click('#wcWalk')
+        assert 'Campaign complete · 125' in page.inner_text('#wcHelp')
+        assert download('#wcSave')==json.loads((root/'examples/tide.journey.json').read_text())
+        page.click('#wcBuild')
+        page.click('#wcNew')
+        page.click('#wcApply')
+        assert 'WORLD_LIST' in page.inner_text('#wcMsg')
+        page.set_input_files('#wcMapFile',root/'examples/lock.plan.json')
+        page.wait_for_selector('#wcLevels .wcItem:nth-child(2)')
+        page.select_option('#wcFrom','zone1')
+        page.select_option('#wcTo','zone2')
+        page.click('#wcConnect')
+        page.fill('#wcName','Coastal line')
+        capture(tag+'-world-builder')
+        page.set_viewport_size({'width':390,'height':844})
+        assert page.eval_on_selector('#worldPanel','d=>d.scrollWidth<=d.clientWidth')
+        page.click('#wcApply')
+        page.wait_for_function("document.querySelector('#wcTitle').textContent==='Coastal line'")
+        page.wait_for_selector('#wcBoard:visible')
+        assert page.eval_on_selector('#worldPanel','d=>d.scrollWidth<=d.clientWidth')
+        capture(tag+'-world-mobile')
+        page.set_viewport_size({'width':1440,'height':900})
+        assert len(download('#wcExport')['levels'])==2
+        page.click('#wcBuild')
+        page.click('#wcDemo')
+        page.click('#wcApply')
+        at('Switchyard')
+        page.click('#wcAuto')
+        page.wait_for_function("parseInt(document.querySelector('#wcStats').textContent)>=2")
+        page.click('#wcAuto')
+        assert page.inner_text('#wcAuto')=='Auto run'
+        page.click('#wcReset')
+        page.keyboard.press('Escape')
+        page.wait_for_selector('#worldPanel',state='hidden')
+        assert json.loads(page.evaluate("JSON.stringify(current)"))==json.loads((root/'examples/cinder.plan.json').read_text())
+
     def interface():
         page.click('#openApi')
         assert page.input_value('#apiExample')=='inspect'
@@ -833,6 +917,7 @@ with sync_playwright() as p:
                     assert page.goto(origin).status==200
                     page.wait_for_function("document.querySelector('#status').innerText.includes('Survey passed')")
                     assert origin+'src/editor.js' in requests and origin+'src/style.css' in requests
+                    campaign('served')
                     evolution('served')
                     factory('served')
                     page.goto(origin)
@@ -858,6 +943,7 @@ with sync_playwright() as p:
         project_path()
         paired_launch()
         load('build/Level-Edit.html')
+        campaign('offline')
         evolution('offline')
         factory('offline')
         assert not requests,requests
