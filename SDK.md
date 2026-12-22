@@ -119,3 +119,7 @@ Run a [campaign brief](DESIGN.md) with `await client.design(brief)` in JavaScrip
 Use the [World Builder](WORLD.md) with `await client.world(world, journey)` in JavaScript or `client.world(world, journey)` in Python. Omit journey to start fresh. Feed the returned solution back as the second argument to verify completion.
 
 Run `python3 -S tests/sdk.py`. The Python suite also launches the JavaScript suite, checks all 24 named operations and compares 1,000 individual agent replies, failures and Unicode handling. To exercise the browser and both extracted examples, run `python3 tools/pack.py` before the existing browser suite.
+
+## 3D exports
+
+[The Exporter](EXPORT.md) accepts `await level.export({format:"godot"})` or `level.export(format="godot")`. Choose godot, three or glb. Decode the content according to encoding and compare sha256 with the file digest. An omitted format returns the legacy PhaseOne proof.

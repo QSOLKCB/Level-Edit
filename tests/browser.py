@@ -1,6 +1,7 @@
 """End-to-end offline coverage. Uses Python Playwright with the runner's Chrome."""
 import json
 import base64
+import hashlib
 import subprocess
 import sys
 import zipfile
@@ -534,6 +535,25 @@ with sync_playwright() as p:
         with page.expect_download() as event:
             page.click('#saveTarget')
         assert json.loads(event.value.path().read_text())==data
+        assert page.input_value('#exStep')=='0'
+        page.click('#exNext')
+        assert 'B open' in page.inner_text('#exMask') and 'Exit locked' in page.inner_text('#exMask')
+        page.click('#exNext')
+        assert 'Exit open' in page.inner_text('#exMask')
+        page.click('#exRotate')
+        for fmt,ext in [('godot','tscn'),('three','mjs'),('glb','glb')]:
+            with page.expect_download() as event:
+                page.click(f'[data-format="{fmt}"]')
+            assert event.value.suggested_filename=='cinder-exchange.'+ext
+            blob=event.value.path().read_bytes()
+            cmd=[shutil.which('bun') or 'node',root/'cli/level-edit.cjs','export',
+                 root/'examples/cinder.plan.json','--format',fmt,'--asset']
+            assert blob==subprocess.check_output(cmd)
+            assert hashlib.sha256(blob).hexdigest()==page.get_attribute('#exReceipt','title')
+        page.set_viewport_size({'width':390,'height':844})
+        assert page.eval_on_selector('#translator','e=>e.scrollWidth<=e.clientWidth')
+        capture('mobile-export')
+        page.set_viewport_size({'width':1440,'height':900})
         page.keyboard.press('Escape')
     def survey():
         assert 'Survey passed' in page.inner_text('#status')
@@ -736,6 +756,8 @@ with sync_playwright() as p:
             assert result==json.loads(subprocess.check_output([sys.executable,'-S',root/'sdk/python/example.py']))
             count=page.evaluate('async m=>(await new LevelEditSDK.Level(m).evolve({generations:1})).evaluated',source)
             assert count==9
+            asset=page.evaluate("async m=>await new LevelEditSDK.Level(m).export({format:'glb'})",source)
+            assert base64.b64decode(asset['content'])[:4]==b'glTF'
             job=json.loads((root/'examples/factory.json').read_bytes())
             summary=page.evaluate('async q=>(await new LevelEditSDK.Client().factory(q,{workers:2})).result.summary',job)
             assert summary['agents']==288 and summary['wins']==190
@@ -900,6 +922,12 @@ with sync_playwright() as p:
         upload(expedition)
         at('Foundry 42')
         assert download('#wcExport')==expedition['world']
+        page.click('#wcScene')
+        assert 'Foundry 42' in page.inner_text('#targetMap')
+        assert download('#saveTarget')['name']=='Foundry 42'
+        page.keyboard.press('Escape')
+        page.wait_for_selector('#translator',state='hidden')
+        assert download('#wcSave')['legs']==[{'level':'bay1','actions':''}]
         upload(expedition['journey'])
         at('Foundry 44')
         assert page.inner_text('#wcHp')=='5 HP'

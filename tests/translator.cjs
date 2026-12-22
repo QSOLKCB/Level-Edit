@@ -20,3 +20,4 @@ assert.equal(lane.edges,'2aaa');
 assert.equal(lane.events,'aA.E');
 assert.deepEqual(JSON.parse(Buffer.from(fragment(lane).slice(4),'base64')),lane);
 console.log('PhaseOne translation, fixtures, proof, Unicode and refusal cases passed');
+require('./exporter.cjs')().catch(e=>{console.error(e);process.exitCode=1;});

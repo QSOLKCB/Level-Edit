@@ -18,7 +18,7 @@ function download(name,value,compact=false){
   anchor.download=name;document.body.appendChild(anchor);anchor.click();anchor.remove();
   setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
 }
-function slug(){return level.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'map';}
+function slug(name=level.name){return name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'map';}
 function render(){
   const w=map.clientWidth,h=map.clientHeight,ratio=Math.min(devicePixelRatio||1,2);
   if(!w||!h)return;
@@ -161,7 +161,7 @@ function refresh(){
   $('openEvolution').disabled=$('openProving').disabled=$('director').disabled=$('openPaths').disabled=$('openDebrief').disabled=$('combat').disabled=!report.route;
   $('director').textContent=Studio.match(level)?'Director · Applied':'Director · Encounters';
   $('translate').disabled=!report.ok;
-  $('translate').title=report.ok?'Export or open in Relay Lab':'Resolve validation issues first';
+  $('translate').title=report.ok?'Export for Godot, Three.js, GLB or PhaseOne':'Resolve validation issues first';
   refreshSurvey();
   render();
 }
@@ -188,16 +188,7 @@ $('name').onchange=()=>{
 $('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
 $('plan').onclick=()=>download(slug()+'.plan.json',current);
 $('export').onclick=()=>download(slug()+'.level.json',level);
-$('translate').onclick=()=>{
-  const data=Translator.phaseOne(level);
-  const [x,z,heading]=data.spawn;
-  $('targetMap').textContent=data.name+' · '+data.route.length+' steps · '+data.route.length*2+' m';
-  $('targetProof').textContent='Spawn X '+x/1000+' m / Z '+z/1000+' m · Facing '+heading+
-    '\n2 m cells · 250 mm clearance\n'+data.events.replaceAll('.','').split('').join(' → ');
-  $('launch').href='https://qsolkcb.github.io/PhaseOne/relay.html'+Translator.fragment(data);
-  $('saveTarget').onclick=()=>download(slug()+'.phaseone.json',data);
-  $('translator').showModal();
-};
+$('translate').onclick=()=>showExport(level);
 $('report').onclick=()=>download(slug()+'.check.json',report);
 $('examples').onclick=()=>$('maps').showModal();
 for(const sample of samples){

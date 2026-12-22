@@ -1,4 +1,6 @@
 """Check real OS pipes independently of the JS runtime's spawn implementation."""
+import base64
+import hashlib
 import json
 from pathlib import Path
 import select
@@ -24,3 +26,12 @@ with subprocess.Popen([*cli, 'batch'], stdin=subprocess.PIPE, stdout=subprocess.
         if agent.poll() is None:
             agent.kill()
 print('One-shot and interactive CLI pipes passed')
+
+# File output must not pass through UTF-8 text or acquire a trailing newline.
+for fmt in ('godot','three','glb'):
+    args = [*cli, 'export', root/'examples/cinder.plan.json', '--format', fmt]
+    raw = subprocess.check_output([*args, '--asset'], timeout=15)
+    file = json.loads(subprocess.check_output(args, timeout=15))['result']
+    assert len(raw) == file['bytes'] and hashlib.sha256(raw).hexdigest() == file['sha256']
+    assert raw == (base64.b64decode(file['content']) if fmt=='glb' else file['content'].encode())
+print('Three engine files matched CLI envelopes')

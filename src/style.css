@@ -145,7 +145,23 @@ summary{cursor:pointer}
 }
 @media(max-width:900px){#properties{grid-template-columns:repeat(4,1fr)}#properties label:nth-child(-n+2){grid-column:span 2}#removeRoom{grid-column:span 2}}
 @media(max-width:760px){#architect,#route{padding:7px;font-size:11px}#undo,#redo{padding:3px 6px}.mapbar{gap:5px}#name{flex:1;width:0}#panes{grid-template-columns:1fr}#legend{gap:7px;font-size:10px}.actions button{padding:8px}#plan{display:block}.tabs{gap:5px}.tabs button{padding:7px}}
-#translator{max-width:min(94vw,460px)}
+#translator{max-width:min(96vw,1040px);max-height:94dvh;overflow:auto}
+#translator h2{margin:8px 0 15px}
+.exLayout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:18px}
+#translator .exLayout section{min-width:0;border:0;padding:0;margin:0}
+#translator .exLayout .exPreview{padding:14px;background:radial-gradient(ellipse at 50% 38%,#172938,#0b121a 75%);border:1px solid #354758;border-radius:10px;align-self:start}
+#exView{width:100%;height:auto;display:block}
+#exStep{width:100%;accent-color:var(--cool);margin:12px 0}
+.exRow,.exAsset{display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.exRow{font:12px var(--mono);color:#afc3d6}
+.exRow button{font:12px system-ui;padding:6px 10px}
+#targetMap{color:var(--text);flex:1;min-width:100px}
+#translator .exFiles p{margin:0 0 10px}
+#translator .exFiles .transfer,#exReceipt{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.exAsset{width:100%;margin-bottom:7px;text-align:left;white-space:normal;background:#1a2836}
+.exAsset span,#exState{color:var(--cool);font:12px var(--mono)}
+.exAsset small{width:100%;font-weight:400;color:#b3c7d7}
+@media(max-width:800px){.exLayout{grid-template-columns:minmax(0,1fr)}#translator{padding:12px}}
 #targetProof{white-space:pre-wrap;overflow-wrap:anywhere;max-height:9em;overflow:auto;border-left:3px solid var(--cool);background:var(--bg);padding:13px;font:13px/1.8 var(--mono)}
 #targetMap{overflow-wrap:anywhere}
 #launch{display:block;text-align:center;background:var(--a);color:#121920;font-weight:700;padding:10px;border-radius:7px;text-decoration:none}

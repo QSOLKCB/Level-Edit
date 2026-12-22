@@ -4,6 +4,16 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-019 · The Exporter
+
+Open **3D export · PhaseOne** to preview the relay sequence, download a playable **Godot 4** scene, export a Three.js module or import a GLB into Blender. You can also export the current map from World Builder. [Controls, geometry and CLI reference](EXPORT.md)
+
+```sh
+./level-edit export examples/cinder.plan.json --format godot --asset > cinder.tscn
+```
+
+Drop the scene into a Godot project and press F6. Move with WASD, turn with Q/E and reset with R. For a ready-to-import example project run `python3 tools/pack.py --samples`, extract build/Level-Edit-Exporter.zip and import Godot/project.godot.
+
 ## LE-018 · The Autonomous Architect
 
 Open **World Builder → Autonomous Architect → Generate & test**. Give the local agent a trial budget, inspect its repairs, then play a verified campaign or export the expedition to PhaseOne Relay Lab. [Design guide](DESIGN.md) · [Ember Line brief](examples/ember.brief.json) · [Winning expedition](examples/ember.expedition.json)
@@ -66,7 +76,7 @@ python3 sdk/python/example.py
 
 ## Use Level-Edit from an AI agent
 
-Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.5.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
+Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.6.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
 
 ```sh
 bun cli/level-edit.cjs capabilities --compact
@@ -234,7 +244,7 @@ Only accepted moves are recorded. The editor keeps the latest walk and one pinne
 ## Walk your design in PhaseOne
 
 1. Open Cinder Exchange or your own map. Resolve any failed validation or survey first.
-2. Select **PhaseOne** below Validation. Review the spawn, distance and order of relay pickups, gate crossings and exit.
+2. Select **3D export · PhaseOne** below Validation. Review the spawn, distance and order of relay pickups, gate crossings and exit.
 3. **Open in PhaseOne** sends the map to [Relay Lab](https://qsolkcb.github.io/PhaseOne/relay.html) in a URL fragment. The fragment stays out of the HTTP request but can appear in browser history or shared links. For offline use choose **Download .phaseone.json** and **Open level** in PhaseOne-Relay-Lab.html.
 4. Check the game’s verification result. Walk the level or select **Run route**. Try the annex in Architect and translate again to see a shorter walk.
 

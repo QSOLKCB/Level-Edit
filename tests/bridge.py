@@ -152,6 +152,7 @@ with launch('http', '--port', '0') as server, launch('mcp') as proc:
                 dict(api=version, op='simulate', map=level, agents=0),
                 dict(api=version, op='validate', map=dict(format='le/1', name='Blocked', rows=['#####','#S#E#','#####'])),
                 dict(api=version, op='inspect', map='/tmp/plan.json')]
+    queries += [dict(api=version, op='export', map=level, format=f) for f in ('godot','three','glb')]
     baseline = subprocess.run([*cli, 'batch'], input=b''.join(encode(q)+b'\n' for q in queries),
                               capture_output=True, timeout=90)
     assert baseline.returncode == 2

@@ -1,6 +1,6 @@
 // QSOL-IMC · Apache-2.0. One command table drives discovery, CLI parsing and request schemas.
 const InterfaceContracts=(()=>{
-  const api='1.0.0',cli='2.5.0';
+  const api='1.0.0',cli='2.6.0';
   const limits={documentBytes:100000,requestBytes:512000,agents:1000};
   const commands={};
   function define(op,description,positionals=[],options={}){
@@ -15,7 +15,7 @@ const InterfaceContracts=(()=>{
   define('revision','Hash the editable source, including its survey.',['map']);
   define('apply','Apply a revision-bound patch to a copy.',['map','patch'],{dryRun:'flag'});
   define('compare','Compare two checked sources and their shortest routes.',['map','other']);
-  define('export','Export a checked PhaseOne route proof.',['map'],{format:'exportFormat'});
+  define('export','Export a checked PhaseOne proof, Godot scene, Three.js module or GLB model.',['map'],{format:'exportFormat'});
   define('review','Review an accepted walk.',['map','run']);
   define('direct','Suggest a deterministic encounter layout.',['map'],{style:'style'});
   define('encounters','Analyse pressure and cover for a layout.',['map','layout']);
@@ -46,7 +46,8 @@ const InterfaceContracts=(()=>{
       frameBytes:limits.requestBytes+8192},
     factory:{format:'le-factory/1',modes:['generate','simulate','requests'],
       commands:['factory run','factory benchmark'],schema:'schemas/factory.json',example:'examples/factory.json',guide:'FACTORY.md'},
-    flags:['--json','--compact','--raw','--help','--version']};
+    exportTargets:{phaseone:'phaseone/1',godot:'tscn',three:'mjs',glb:'glb'},
+    flags:['--asset','--json','--compact','--raw','--help','--version']};
   const ref=name=>({$ref:'#/$defs/'+name});
   const int=(minimum,maximum)=>({type:'integer',minimum,maximum});
   const str=(minLength,maxLength,pattern)=>({type:'string',minLength,maxLength,pattern});
@@ -97,7 +98,7 @@ const InterfaceContracts=(()=>{
     combat:obj({format:literal(formats.combat),layout:ref('director'),settings:obj({power:int(50,200),armour:int(50,200)}),
       actions:str(0,16384,'^(?:[NESW.rq]|[stx][0-9ab])*$')}),
     run:obj({format:literal(formats.run),base:hash,origin:{enum:['manual','auto','mixed','example']},plan:walk,route:walk}),
-    schemaName:{enum:schemas},point,turn:int(0,8191),flag:{type:'boolean'},exportFormat:{enum:['phaseone'],default:'phaseone'},
+    schemaName:{enum:schemas},point,turn:int(0,8191),flag:{type:'boolean'},exportFormat:{enum:['phaseone','godot','three','glb'],default:'phaseone'},
     style:{enum:['light','standard','intense'],default:'standard'},goal:{enum:[35,65,90],default:65},
     pace:{...int(0,100),default:25},generations:{...int(1,6),default:3},
     evolutionSeed:{...int(0,4294967295),default:42},

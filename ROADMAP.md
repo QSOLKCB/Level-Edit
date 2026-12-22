@@ -22,6 +22,6 @@
 | LE-016 · The World Builder | Implemented. [Connect levels, earn passes and resume campaigns](WORLD.md). | Verify the 125-step Tidal Array journey, preserve gates on return, reject traps and replay saves. |
 | LE-017 · The Frontline | Implemented. [Combat campaigns](WORLD.md) with persistent health, weapons, enemies and ammunition across Level-Edit and PhaseOne. | Replay Black Current through six visits, recover the same inventory and finish with 40 HP. |
 | LE-018 · The Autonomous Architect | Implemented. [Generate, repair, simulate and export](DESIGN.md) linked combat campaigns for PhaseOne. | Finish within a declared budget and return reproducible evidence and playable candidates for human review. |
-| LE-019 · The Exporter | Planned. More engine adapters and 3D geometry exports. | Reproduce spawn, solid boundaries, scale and gate behaviour in each target. |
+| LE-019 · The Exporter | Implemented. [Godot 4 and Three.js adapters, GLB geometry and PhaseOne handoff](EXPORT.md). | Replay spawn, boundaries, scale and gate state in the engines. Verify GLB transforms and lock metadata after import. |
 
 Keep each level readable as data, keep the checker usable without a browser and preserve an offline path for humans and agents.

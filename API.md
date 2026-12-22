@@ -1,4 +1,4 @@
-# Level-Edit API 1.0.0 · CLI 2.5.0
+# Level-Edit API 1.0.0 · CLI 2.6.0
 
 Run locally from a checkout or the extracted AI kit. Bun 1.4.5 is the tested CLI runtime. No installation step, service, credentials or network connection is required once Bun is available. The standalone HTML exposes the same API through `globalThis.LevelEdit`. In the editor, open **AI handoff → API & SDKs · Try a request** to inspect your current source, edit a request and download either side of the exchange. Closing the dialog discards the experiment.
 
@@ -70,7 +70,7 @@ Use `level-edit COMMAND` or `bun cli/level-edit.cjs COMMAND`. Each uppercase pos
 | `revision MAP` | Source digest, including edits that leave the grid unchanged |
 | `apply MAP PATCH [--dry-run]` | New source or a preview with changed cells and resulting revision. API field `dryRun` is boolean |
 | `compare MAP OTHER` | Two source revisions, shortest lengths and grid, room and source differences |
-| `export MAP [--format phaseone]` | Validated phaseone/1 proof |
+| `export MAP [--format phaseone or godot or three or glb]` | [3D scene and engine exports](EXPORT.md). PhaseOne remains the default. Use CLI-only `--asset` for exact Godot, Three.js or GLB bytes. |
 | `review MAP RUN` | Recorded walk and detours |
 | `direct MAP [--style standard]` | Suggested layout. Styles are light, standard and intense |
 | `encounters MAP LAYOUT` | Pressure, cover and patrols |

@@ -18,6 +18,7 @@ function help(){
   return ['Level-Edit '+info.cli+' · API '+info.api,'Usage  level-edit COMMAND [--json | --raw] [--compact]',
     'Use - for one input document on stdin. Only Factory checkpoints write files.',
     ...info.operations.map(op=>'  '+usage(op)+'\n    '+commands[op].description),
+    '  export MAP --format godot|three|glb --asset   Emit file bytes on stdout',
     '  request [FILE|-]   Run one API request',
     '  batch [FILE|-]     JSONL in and out, one reply per line',
     '  mcp                Serve local MCP tools on stdin/stdout',
@@ -163,10 +164,21 @@ async function main(args){
       if(!process.stdout.write(JSON.stringify(response)+'\n'))await once(process.stdout,'drain');
     });
   }
-  const raw=args.includes('--raw'),compact=args.includes('--compact');
-  const filtered=args.filter(x=>!['--raw','--compact','--json'].includes(x));
+  const asset=args.includes('--asset'),raw=args.includes('--raw'),compact=args.includes('--compact');
+  const filtered=args.filter(x=>!['--asset','--raw','--compact','--json'].includes(x));
   const op=filtered.shift();
   try{
+    if(asset){
+      if(op!=='export'||raw||compact||args.includes('--json')||args.indexOf('--asset')!==args.lastIndexOf('--asset'))
+        fail('FLAGS','Use --asset only with export, without JSON output flags.');
+      const reply=await command(op,filtered);
+      if(!reply.ok)return await write(reply,false,true);
+      const file=reply.result;
+      if(file.format!=='le-asset/1')fail('FLAGS','Choose --format godot, three or glb with --asset.');
+      const bytes=Buffer.from(file.content,file.encoding);
+      if(!process.stdout.write(bytes))await once(process.stdout,'drain');
+      return;
+    }
     if(op==='factory'){
       if(raw)fail('FLAGS','Factory emits a result and execution statistics. Omit --raw.');
       return await require('./factory.cjs').main(filtered,read);
@@ -179,6 +191,6 @@ async function main(args){
       return await write(await api.run(await read(path,limits.requestBytes)),compact,raw);
     }
     await write(await command(op,filtered),compact,raw);
-  }catch(e){await write(error(e),compact||op==='batch',raw);}
+  }catch(e){await write(error(e),compact||op==='batch',raw||asset);}
 }
 main(process.argv.slice(2));

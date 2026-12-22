@@ -134,6 +134,10 @@ Use `bun tools/check.cjs candidate.json` or `node tools/check.cjs candidate.json
 
 Return the candidate JSON only unless the user asks for a report. State which checks ran if reporting. Keep transfer archives under 1 MB. Do not send the entire editor back.
 
+## 3D export targets
+
+Use [The Exporter](EXPORT.md) for Godot 4, Three.js and GLB. Validate the editable source first. Choose `export` with format godot, three or glb. To emit an actual file use the CLI flag `--asset`. Verify the byte count and SHA-256 on the decoded file. Keep labels as data and never insert author text in generated scripts. A GLB is a static model. Preserve the original map for the movement proof.
+
 ## PhaseOne target
 
 For a requested game export, run `bun tools/check.cjs --phaseone candidate.json > candidate.phaseone.json` after the survey passes. Keep the original editable JSON. A failed check returns diagnostics and a nonzero status. Never repair an export by hand.

@@ -97,7 +97,9 @@ const LevelEdit=(()=>{
         // A repair can start from a structurally sound but unsolved map.
         return q.dryRun?{revision:await A.revision(next),...A.diff(map,next)}:next;
       }
-      case 'export':return T.phaseOne(map);
+      case 'export':
+        if(!q.format||q.format==='phaseone')return T.phaseOne(map);
+        return (cjs?require('./exporter.js'):Exporter).asset(map,q.format);
       case 'review':return W.review(map,q.run);
     }
     const kit=await D.prepare(map);
