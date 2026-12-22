@@ -87,7 +87,7 @@ const LevelFactory=(()=>{
       worker=new Worker(require.resolve('../cli/worker.cjs'));
     }else{
       const inline=typeof bundledWorker==='string'?bundledWorker:globalThis.document?.getElementById('factorySource')?.textContent;
-      if(inline)url=URL.createObjectURL(new Blob([inline],{type:'text/javascript'}));
+      if(inline)url=URL.createObjectURL(new Blob(['const RainlineData=',JSON.stringify(RainlineData),';\n',inline],{type:'text/javascript'}));
       try{worker=new Worker(url||new URL('src/factory-worker.js',document.baseURI));}
       catch(e){if(url)URL.revokeObjectURL(url);throw e;}
     }

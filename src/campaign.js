@@ -136,12 +136,17 @@ light_energy = 0.65
 [node name="Rainline" type="Node3D"]
 script = ExtResource("1")
 packet = "${E.encode(utf8(A.canonical(data)))}"
+foundry = "${library.foundry}"
+foundry_size = ${library.foundrySize}
 meshes = "${library.meshes}"
 unpacked = ${library.size}
 `;
-    const play=`LE-021  /  RAINLINE     Seed ${seed}
+    const play=`LE-022  /  RAINLINE     Seed ${seed}
 Import project.godot into Godot 4, press F5 and click once to enter.
-WASD move, mouse look, left fire, right focus, R reload, 1/2 equip.
+WASD move, mouse look, left fire, right focus, R reload, 1–9 or wheel equip.
+Tab opens the Field Armoury. Click a model, part or swatch. Drag to orbit.
+Arrows cycle models and paint. O/F/B change optic, front and optional stock.
+Tab returns. C cycles paint in play. K saves the entire loadout with the run.
 X sends a short pulse without ammo. P toggles rain. Esc pauses.
 Use E at the cyan relay and collect the gold case for ammo and health.
 Clear every drone. Break contact with runners, take cover from sentries,
@@ -152,7 +157,8 @@ to this world revision and seed. Positions and attack timers reset.
 The outdoor campaign uses world links, passes and drone types. It starts
 fresh and does not replay tactical tile actions, patrols or ambush zones.
 
-QSOL-IMC / Level-Edit / Apache-2.0
+QSOL-IMC / Level-Edit and Weapon Model Foundry / Apache-2.0
+Adapted Blender meshes and WMF-003A panels, Foundry 4b53549.
 `;
     const bytes=archive({'project.godot':project.replace('Level-Edit Campaign','Level-Edit Rainline')
       .replace('viewport_height=800','viewport_height=720'),'main.tscn':scene,
