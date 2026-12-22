@@ -621,7 +621,12 @@ with sync_playwright() as p:
                 page.click(button)
             return json.loads(file.value.path().read_bytes())
 
-        original=download('#plan')
+        # Campaign exercises repeated downloads, dialog focus and viewport changes.
+        # Start Evolution in a fresh document on both Pages and file://.
+        page.reload()
+        page.wait_for_function("document.querySelector('#status').innerText.includes('Survey passed')")
+        original=json.loads((root/'examples/cinder.plan.json').read_text())
+        assert page.evaluate('() => current') == original
         page.click('#openEvolution')
         page.wait_for_selector('#evOutput',timeout=25000)
         report=download('#evReport')
