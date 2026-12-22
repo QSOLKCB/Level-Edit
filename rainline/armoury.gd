@@ -19,6 +19,7 @@ var materials := {}
 var parts := {}
 var camera := Camera3D.new()
 var gun := Node3D.new()
+var image := TextureRect.new()
 var rack := Rack.new()
 var slot := 0
 var spec: Dictionary
@@ -45,7 +46,6 @@ func setup(encoded:String, size:int):
     backdrop.size = viewport.size
     add_child(backdrop)
     backdrop.hide()
-    var image := TextureRect.new()
     image.texture = viewport.get_texture()
     image.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(image)
@@ -112,9 +112,9 @@ func texture(id:String) -> Texture2D:
             for channel in inks[skin.rows[v].unicode_at(u)-48]:
                 pixels[j]=clampi(channel+d,0,255)
                 j+=1
-    var image := Image.create_from_data(256,128,false,Image.FORMAT_RGB8,pixels)
-    image.generate_mipmaps()
-    textures[id]=ImageTexture.create_from_image(image)
+    var panel := Image.create_from_data(256,128,false,Image.FORMAT_RGB8,pixels)
+    panel.generate_mipmaps()
+    textures[id]=ImageTexture.create_from_image(panel)
     return textures[id]
 
 func decode_part(surfaces:Array) -> ArrayMesh:
@@ -197,13 +197,11 @@ func pose(aim:bool, flash:float):
     gun.position.z=0
     if open:
         var centre := Vector3(0,spec.pivot,spec.low+spec.span*.5)
-        var distance := maxf(spec.span*1.25/1.778,spec.fit*.85)/(2*tan(deg_to_rad(16)))+.06
-        camera.fov=32
-        camera.position=centre+Vector3(-cos(yaw),.20,sin(yaw))*distance
+        camera.position=centre+Vector3(-cos(yaw),.16,sin(yaw))*spec.span*1.6
         camera.look_at(centre)
-        camera.h_offset=-distance*.092
+        fit_preview()
         return
-    camera.h_offset=0
+    image.position=Vector2.ZERO if aim else Vector2(95,70)
     gun.position.z=flash*.25
     if aim:
         camera.fov=40
@@ -212,6 +210,20 @@ func pose(aim:bool, flash:float):
         camera.fov=58
         camera.position=Vector3(spec.hip[0][0],spec.hip[0][1],spec.hip[0][2])
         camera.look_at(Vector3(spec.hip[1][0],spec.hip[1][1],spec.hip[1][2]))
+
+# Fit all eight projected corners per active part between the controls.
+# Shift the transparent layer in pixels to preserve the lens and centre ray.
+func fit_preview():
+    var view := camera.transform.affine_inverse()
+    var bounds := Rect2(Vector2.ZERO,Vector2.ZERO)
+    for part in parts.values():
+        var box:AABB=part.get_aabb()
+        for i in 8:
+            var p:Vector3=view*box.get_endpoint(i)
+            bounds=bounds.expand(Vector2(-p.x,p.y)/p.z)
+    var pixels := minf(844/bounds.size.x,304/bounds.size.y)
+    camera.fov=rad_to_deg(2*atan(360/pixels))
+    image.position=(Vector2(775,316)-Vector2(640,360)-bounds.get_center()*pixels).round()
 
 func select(key:String, value):
     if key=="close":

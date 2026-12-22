@@ -25,7 +25,7 @@ func _draw():
     var a=get_parent()
     targets.clear()
     text(42,47,"RAINLINE    /    FIELD ARMOURY",22,SEA)
-    text(367,47,"WEAPON MODEL FOUNDRY     ·     09 MODELS    /    15 FINISHES",16,QUIET)
+    text(420,47,"WEAPON MODEL FOUNDRY     ·     09 MODELS    /    15 FINISHES",16,QUIET)
     button(Rect2(1053,18,184,44),"close",0,true)
     text(1074,47,"TAB   /   RETURN",17,DARK)
     draw_line(Vector2(42,78),Vector2(1237,78),TILE,2)
@@ -36,7 +36,7 @@ func _draw():
         text(58,y+29,"0"+str(i+1),16,DARK if selected else QUIET)
         text(101,y+29,a.title(i).to_upper(),18,DARK if selected else INK)
     text(335,118,a.title(a.slot).to_upper(),27)
-    text(335,146,a.spec.category.to_upper(),15,QUIET)
+    text(335,146,a.spec.category.get_slice(" / ",1).to_upper(),15,QUIET)
     text(825,117,"%d MAG     /     %d DMG     /     %d M     /     %.2f S"%[
         a.CAPS[a.slot],a.POWER[a.slot],a.REACH[a.slot],a.DELAY[a.slot]],17,SEA)
     text(335,470,"DRAG TO ORBIT",14,QUIET)

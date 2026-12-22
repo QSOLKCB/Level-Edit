@@ -52,6 +52,7 @@ func run():
         g.eye.rotation=Vector3.ZERO
         g.equip(8)
         g.arsenal.select("swatches",9)
+        g._process(0)
         g.set_process(false)
         g.arsenal.pose(true,0)
         g.eye.fov=g.arsenal.ZOOM[8]
@@ -220,6 +221,20 @@ func armoury():
         g.reload_mag()
         assert(g.state.mag[i]==start and g.state.stock[i]==a.STOCK[i]-1)
     assert(configs==600 and a.textures.size()==10)
+    # Orbit every family through the four cardinal views and oblique angles.
+    g.toggle_rack()
+    for i in a.NAMES.size():
+        g.equip(i)
+        for step in 16:
+            a.yaw=step*TAU/16
+            a.pose(false,0)
+            for part in a.parts.values():
+                for corner in 8:
+                    var p=part.get_aabb().get_endpoint(corner)
+                    var pixel=a.camera.unproject_position(p)+a.image.position
+                    assert(Rect2(349,160,852,312).has_point(pixel))
+    a.yaw=-.32
+    g.toggle_rack()
     print("600 Foundry configurations, all nine magazines and cooldowns")
     g.restart()
     g.capture(true)
