@@ -25,6 +25,7 @@ var land := Node3D.new()
 var player := CharacterBody3D.new()
 var eye := Camera3D.new()
 var gun := Node3D.new()
+var indicators := []
 var rain := MultiMeshInstance3D.new()
 var hud := Label.new()
 var hint := Label.new()
@@ -37,6 +38,7 @@ var notice := 0.0
 var wait := 0.0
 var flash := 0.0
 var weather := 0.0
+var drops := PackedVector3Array()
 var active := false
 
 func _ready():
@@ -298,11 +300,18 @@ void fragment(){
 
 func atmosphere():
     var env := Environment.new()
-    env.background_mode = Environment.BG_COLOR
-    env.background_color = Color("85a6bc")
+    var sky := ProceduralSkyMaterial.new()
+    sky.sky_top_color = Color("172c43")
+    sky.sky_horizon_color = Color("99afbd")
+    sky.sky_curve = .32
+    sky.ground_horizon_color = sky.sky_horizon_color
+    sky.sun_angle_max = 1.0
+    env.background_mode = Environment.BG_SKY
+    env.sky = Sky.new()
+    env.sky.sky_material = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = Color("d1e3f0")
-    env.ambient_light_energy = .72
+    env.ambient_light_energy = .54
     env.fog_enabled = true
     env.fog_density = .015
     env.fog_light_color = Color("85a6bc")
@@ -310,22 +319,29 @@ func atmosphere():
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-37,-34,0)
     sun.light_color = Color("ffe1bb")
+    sun.light_energy = .85
     sun.shadow_enabled = true
     add_child(sun)
     var m := MultiMesh.new()
     m.transform_format = MultiMesh.TRANSFORM_3D
     var drop := BoxMesh.new()
-    drop.size = Vector3(.009,.34,.009)
+    drop.size = Vector3(.009,.28,.009)
     var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color("afd5e5")
+    mat.albedo_color = Color("afd5e57a")
+    mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     drop.material = mat
     m.mesh = drop
-    m.instance_count = 380
+    m.instance_count = 520
+    var random := Layout.new()
+    random.state = int(campaign.seed)
+    for i in m.instance_count:
+        drops.append(Vector3(random.roll(23999)*.001,random.roll(10999)*.001,random.roll(23999)*.001))
     rain.multimesh = m
     rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(rain)
 
 func equip(i:int):
+    indicators.clear()
     state.weapon = i
     for child in gun.get_children(): child.free()
     var d := .49 if i==0 else .35
@@ -344,6 +360,18 @@ func equip(i:int):
     block(gun,Vector3(0,.072,-d*.85),Vector3(.022,.04,.024),"19222c")
     block(gun,Vector3(0,.093,-d*.85),Vector3(.009,.012,.012),"89feff")
     block(gun,Vector3(0,.008,0),Vector3(.108,.062,.01),"080e16")
+    block(gun,Vector3(0,.024,.006),Vector3(.081,.007,.005),accent)
+    block(gun,Vector3(0,.059,-.041),Vector3(.093,.008,.065),"52616a")
+    block(gun,Vector3(0,.064,-.041),Vector3(.077,.004,.046),"121e24")
+    for j in CAPS[i]:
+        var strip := Vector3((j-(CAPS[i]-1)*.5)*.012,.067,-.041)
+        block(gun,strip,Vector3(.008,.003,.03),"82f2ec")
+        indicators.append(gun.get_child(-1))
+    for j in 4:
+        block(gun,Vector3(-.071,.018,-d*.71+j*.025),Vector3(.006,.035,.014),"24323c")
+    if i==1:
+        block(gun,Vector3(0,.073,-.19),Vector3(.107,.024,.064),"25343b")
+        block(gun,Vector3(0,.083,-.155),Vector3(.08,.011,.008),accent)
     gun.position = Vector3(.20,-.19,-.24)
 
 func tell(s:String):
@@ -489,6 +517,7 @@ func valid(d) -> bool:
     if not d is Dictionary or d.size()!=state.size(): return false
     for key in state:
         if not d.has(key): return false
+    if not d.format is String or not d.base is String or not number(d.seed,4294967295): return false
     if d.format!="rainline/2" or d.base!=campaign.base or d.seed!=campaign.seed: return false
     if not number(d.hp,100) or d.hp<1 or not number(d.weapon,1) or not d.won is bool: return false
     var n:int = campaign.levels.size()
@@ -502,7 +531,8 @@ func valid(d) -> bool:
             if not number(d.enemies[j][i],ARMOUR[int(roles[i])]): return false
     for i in 2:
         if not number(d.mag[i],CAPS[i]) or not number(d.stock[i],[30,16][i]+d.used.count(true)*CAPS[i]): return false
-    if not d.route is Array or d.route.is_empty() or d.route[0]!=campaign.start: return false
+    if not d.route is Array or d.route.is_empty(): return false
+    if not number(d.route[0],n-1) or d.route[0]!=campaign.start: return false
     var prev := -1
     var visited := []
     for visit in d.route:
@@ -526,7 +556,9 @@ func valid(d) -> bool:
 func restore_run():
     var file=FileAccess.open(save_path,FileAccess.READ)
     if not file or file.get_length()>100000: return false
-    var d=JSON.parse_string(file.get_as_text())
+    var decoder := JSON.new()
+    if decoder.parse(file.get_as_text())!=OK: return false
+    var d=decoder.data
     if not valid(d): return false
     # Godot decodes JSON numbers as floats. Pass lookup uses integer IDs.
     d.route=d.route.map(func(v): return int(v))
@@ -595,18 +627,21 @@ func _process(dt):
     hud.modulate=Color("ff8070") if damage>0 else Color.WHITE
     var aim := active and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
     eye.fov = 52 if aim else 76
-    gun.position=Vector3(.076 if aim else .2,-.16 if aim else -.19,-.24+flash*.5)
+    gun.position=Vector3(0 if aim else .2,-.117 if aim else -.19,-.24+flash*.5)
     if rain.visible:
         weather+=dt
         rain.position=player.position
         var tilt:=Basis(Vector3.FORWARD,.16)
         for i in rain.multimesh.instance_count:
-            var p:=Vector3(fposmod(i*7.31-weather*2,24)-12,fposmod(i*2.41-weather*14,11),fposmod(i*9.89,24)-12)
+            var base := drops[i]
+            var p:=Vector3(fposmod(base.x-weather*2,24)-12,fposmod(base.y-weather*14,11),base.z-12)
+            if p.x*p.x+p.z*p.z<1.6: p.y+=11
             var w:=p+player.position
             for c in land_huts:
                 if absf(w.x-c.x)<3.25 and absf(w.z-c.z)<2.75 and p.y<3.15: p.y+=11
             rain.multimesh.set_instance_transform(i,Transform3D(tilt,p))
     var k:int = state.weapon
+    for j in indicators.size(): indicators[j].visible=j<state.mag[k]
     var lead: String = "LE–021   /   RAINLINE    •    "+campaign.levels[site_id()].name+"    /    "+str(site_seed())
     var warn := ""
     for b in bots:

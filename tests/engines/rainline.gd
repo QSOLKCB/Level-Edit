@@ -22,6 +22,14 @@ func run():
     await physics_frame
     await physics_frame
     assert(g.art.size()==14)
+    for key in g.state:
+        for wrong in [null,"",[],{},-999,2.5]:
+            var invalid=g.state.duplicate(true)
+            invalid[key]=wrong
+            assert(not g.valid(invalid))
+    var wrong_route=g.state.duplicate(true)
+    wrong_route.route=[{}]
+    assert(not g.valid(wrong_route))
     if g.campaign.levels.size()>2:
         await branches()
         return
