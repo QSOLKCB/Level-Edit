@@ -280,12 +280,15 @@ export function mount(THREE,canvas,onChange=()=>{}){
     const scene=G.build(source),[extension,mime]=formats[target];
     const binary=target==='glb',content=binary?G.glb(scene):target==='godot'?godot(scene):three(scene);
     const bytes=binary?content:new TextEncoder().encode(content);
+    return receipt(target,extension,mime,bytes,binary);
+  }
+  async function receipt(target,extension,mime,bytes,binary){
     if(!globalThis.crypto?.subtle)throw Object.assign(Error(),{issue:{code:'CRYPTO',message:'Use HTTPS, localhost or the standalone editor.'}});
     const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);
     const sha256=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
     return {format:'le-asset/1',target,extension,mime,bytes:bytes.length,sha256,
-      encoding:binary?'base64':'utf8',content:binary?encode(content):content};
+      encoding:binary?'base64':'utf8',content:binary?encode(bytes):new TextDecoder().decode(bytes)};
   }
-  return {asset};
+  return {asset,receipt,encode};
 })();
 if(typeof module!=='undefined')module.exports=Exporter;

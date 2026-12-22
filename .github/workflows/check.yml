@@ -67,6 +67,16 @@ jobs:
             python3 -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['stats']['reused']==3 and r['result']['complete']" "$RUNNER_TEMP/full.json"
           )
           git diff --exit-code -- src/samples.js
+      - name: Verify exported campaigns in Godot 4.5.1
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          release=Godot_v4.5.1-stable_linux.x86_64
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/$release.zip" -o "$RUNNER_TEMP/godot.zip"
+          echo "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          export GODOT="$RUNNER_TEMP/$release"
+          xvfb-run -a -s "-screen 0 1440x900x24" python3 tests/campaign.py --render
       - name: Test Chrome under /Level-Edit/ and offline
         run: |
           python3 -m venv "$RUNNER_TEMP/check"

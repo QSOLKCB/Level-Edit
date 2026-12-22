@@ -250,6 +250,22 @@
     timer=setInterval(()=>report.atExit?advance('',report.next):advance(report.route[0]),120);
   };
   el('Save').onclick=()=>{pause();download('campaign.journey.json',report.journey,true);};
+  el('Godot').onclick=async()=>{
+    pause();
+    const button=el('Godot');
+    button.disabled=true;
+    try{
+      const reply=await LevelEdit.run({api:LevelEdit.version,op:'world',world,journey:report.journey,format:'godot'});
+      if(!reply.ok)return problem({issue:reply.issues[0]});
+      const file=reply.result,link=tag('a');
+      const bytes=Uint8Array.from(atob(file.content),ch=>ch.charCodeAt(0));
+      link.href=URL.createObjectURL(new Blob([bytes],{type:file.mime}));
+      link.download='Level-Edit-Campaign.zip';
+      link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      message('All maps + journey · Extract, import project.godot and press F5 · SHA-256 '+file.sha256.slice(0,16)+'…');
+    }catch{message('Cannot create the Godot project. Check the world and journey.',true);}
+    finally{button.disabled=false;}
+  };
   el('Scene').onclick=()=>{pause();showExport(find(report.level).map);};
   el('Export').onclick=()=>download('campaign.world.json',world,true);
   el('Solution').onclick=()=>download('solution.journey.json',report.solution,true);

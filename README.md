@@ -4,6 +4,16 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-020 · Field Command
+
+In **World Builder**, open **Black Current** and select **Godot 4 · Campaign ZIP**. Extract the project, import `project.godot` in Godot 4 and press F5. The game opens at your current turn. Press N then Enter for a fresh start. [Campaign guide and controls](CAMPAIGN.md)
+
+```sh
+./level-edit world examples/current.world.json --format godot --asset > black-current.zip
+```
+
+This project includes every map, pass, ambush and patrol. Gear travels with you. Cleared relays, damaged enemies and patrol clocks stay on their map. Use K to save a journey and L to replay it.
+
 ## LE-019 · The Exporter
 
 Open **3D export · PhaseOne** to preview the relay sequence, download a playable **Godot 4** scene, export a Three.js module or import a GLB into Blender. You can also export the current map from World Builder. [Controls, geometry and CLI reference](EXPORT.md)
@@ -76,7 +86,7 @@ python3 sdk/python/example.py
 
 ## Use Level-Edit from an AI agent
 
-Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.6.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
+Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.7.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
 
 ```sh
 bun cli/level-edit.cjs capabilities --compact

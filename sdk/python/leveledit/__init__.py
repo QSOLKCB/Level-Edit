@@ -145,6 +145,12 @@ class Client:
     def design(self, brief: Document) -> Document:
         return self.call("design", brief=brief)
 
+    def godot_campaign(self, world: Document, journey: Document | None = None) -> Document:
+        fields = {"world": world, "format": "godot"}
+        if journey is not None:
+            fields["journey"] = journey
+        return self.call("world", **fields)
+
     def world(self, world: Document, journey: Document | None = None) -> Document:
         fields = {"world": world}
         if journey is not None:

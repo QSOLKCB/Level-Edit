@@ -46,6 +46,9 @@
     capabilities(){return this.call('capabilities');}
     schema(name){return this.call('schema',{name});}
     design(brief){return this.call('design',{brief});}
+    godotCampaign(world,journey){
+      return this.call('world',{world,format:'godot',...(journey===undefined?{}:{journey})});
+    }
     world(world,journey){
       return this.call('world',journey===undefined?{world}:{world,journey});
     }

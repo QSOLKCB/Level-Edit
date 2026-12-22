@@ -1,5 +1,7 @@
 # LE-016 · The World Builder
 
+**[Export to Godot 4](CAMPAIGN.md)** from the Play tab to continue the current journey with every linked map.
+
 Connect two to eight existing Level-Edit maps. Each map awards a named pass at its exit. A connection can require several passes, and a return visit keeps the relays you activated last time. All play, route checks and saves run locally.
 
 ## Play The Tidal Array

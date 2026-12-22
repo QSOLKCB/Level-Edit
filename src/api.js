@@ -81,7 +81,10 @@ const LevelEdit=(()=>{
       case 'capabilities':return meta;
       case 'schema':return schema(q.name);
       case 'design':return (cjs?require('./design.js'):CampaignDesign).run(q.brief);
-      case 'world':return (await Wld.prepare(q.world)).review(q.journey);
+      case 'world':{
+        const report=(await Wld.prepare(q.world)).review(q.journey);
+        return q.format==='godot'?(cjs?require('./campaign.js'):GodotCampaign).asset(q.world,report):report;
+      }
       case 'validate':return checked(map);
       case 'revision':return A.revision(map);
       case 'inspect':{

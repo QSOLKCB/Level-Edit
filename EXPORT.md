@@ -1,5 +1,7 @@
 # LE-019 · The Exporter
 
+For complete worlds, choose **Godot 4 · Campaign ZIP** in World Builder. [Field Command](CAMPAIGN.md) includes combat and the current journey. The instructions below cover individual maps.
+
 Use **3D export · PhaseOne** on a map that passes its survey. In World Builder choose **3D export · This map** for the current stage. Rotate the cutaway or step through the route to see the relay locks change. **Next event** visits activations, gate crossings and the exit. All downloads begin at the original spawn, even after scrubbing. Keep the editable source separately.
 
 | Target | Output | How to play or inspect |

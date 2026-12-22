@@ -1,6 +1,6 @@
 // QSOL-IMC · Apache-2.0. One command table drives discovery, CLI parsing and request schemas.
 const InterfaceContracts=(()=>{
-  const api='1.0.0',cli='2.6.0';
+  const api='1.0.0',cli='2.7.0';
   const limits={documentBytes:100000,requestBytes:512000,agents:1000};
   const commands={};
   function define(op,description,positionals=[],options={}){
@@ -31,7 +31,7 @@ const InterfaceContracts=(()=>{
   define('recommend','Return an improved Director layout or NO_IMPROVEMENT.',['map'],trial);
   define('versus','Compare two layouts on paired agents.',['map','layout','challenger'],{target:'goal'});
 
-  define('world','Verify campaign links, geometric routes and movement or combat saves.',['world'],{journey:'journey'});
+  define('world','Verify campaign links, geometric routes and movement or combat saves. Choose godot to export a playable project.',['world'],{journey:'journey',format:'worldFormat'});
   define('design','Generate, repair and replay combat campaigns within a fixed trial budget.',['brief']);
   const fields={brief:'brief',world:'world',name:'schemaName',map:'source',other:'source',patch:'patch',run:'run',layout:'director',
     challenger:'director',combat:'combat',turn:'turn'};
@@ -46,7 +46,7 @@ const InterfaceContracts=(()=>{
       frameBytes:limits.requestBytes+8192},
     factory:{format:'le-factory/1',modes:['generate','simulate','requests'],
       commands:['factory run','factory benchmark'],schema:'schemas/factory.json',example:'examples/factory.json',guide:'FACTORY.md'},
-    exportTargets:{phaseone:'phaseone/1',godot:'tscn',three:'mjs',glb:'glb'},
+    worldTargets:{godot:'zip'},exportTargets:{phaseone:'phaseone/1',godot:'tscn',three:'mjs',glb:'glb'},
     flags:['--asset','--json','--compact','--raw','--help','--version']};
   const ref=name=>({$ref:'#/$defs/'+name});
   const int=(minimum,maximum)=>({type:'integer',minimum,maximum});
@@ -98,7 +98,7 @@ const InterfaceContracts=(()=>{
     combat:obj({format:literal(formats.combat),layout:ref('director'),settings:obj({power:int(50,200),armour:int(50,200)}),
       actions:str(0,16384,'^(?:[NESW.rq]|[stx][0-9ab])*$')}),
     run:obj({format:literal(formats.run),base:hash,origin:{enum:['manual','auto','mixed','example']},plan:walk,route:walk}),
-    schemaName:{enum:schemas},point,turn:int(0,8191),flag:{type:'boolean'},exportFormat:{enum:['phaseone','godot','three','glb'],default:'phaseone'},
+    schemaName:{enum:schemas},point,turn:int(0,8191),flag:{type:'boolean'},worldFormat:{enum:['godot']},exportFormat:{enum:['phaseone','godot','three','glb'],default:'phaseone'},
     style:{enum:['light','standard','intense'],default:'standard'},goal:{enum:[35,65,90],default:65},
     pace:{...int(0,100),default:25},generations:{...int(1,6),default:3},
     evolutionSeed:{...int(0,4294967295),default:42},

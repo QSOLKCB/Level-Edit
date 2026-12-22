@@ -18,6 +18,7 @@ function help(){
   return ['Level-Edit '+info.cli+' · API '+info.api,'Usage  level-edit COMMAND [--json | --raw] [--compact]',
     'Use - for one input document on stdin. Only Factory checkpoints write files.',
     ...info.operations.map(op=>'  '+usage(op)+'\n    '+commands[op].description),
+    '  world WORLD [--journey FILE] --format godot --asset   Emit a project ZIP',
     '  export MAP --format godot|three|glb --asset   Emit file bytes on stdout',
     '  request [FILE|-]   Run one API request',
     '  batch [FILE|-]     JSONL in and out, one reply per line',
@@ -128,7 +129,7 @@ async function command(op,args){
       case 'point':q[key]=[number(),number()];break;
       case 'generations':case 'pace':case 'evolutionSeed':
       case 'seed':case 'count':case 'goal':case 'turn':q[key]=number();break;
-      case 'schemaName':case 'style':case 'exportFormat':q[key]=take();break;
+      case 'schemaName':case 'style':case 'worldFormat':case 'exportFormat':q[key]=take();break;
       default:q[key]=take();files.push(key);
     }
   }
@@ -169,12 +170,12 @@ async function main(args){
   const op=filtered.shift();
   try{
     if(asset){
-      if(op!=='export'||raw||compact||args.includes('--json')||args.indexOf('--asset')!==args.lastIndexOf('--asset'))
-        fail('FLAGS','Use --asset only with export, without JSON output flags.');
+      if(!['world','export'].includes(op)||raw||compact||args.includes('--json')||args.indexOf('--asset')!==args.lastIndexOf('--asset'))
+        fail('FLAGS','Use --asset only with export or world, without JSON output flags.');
       const reply=await command(op,filtered);
       if(!reply.ok)return await write(reply,false,true);
       const file=reply.result;
-      if(file.format!=='le-asset/1')fail('FLAGS','Choose --format godot, three or glb with --asset.');
+      if(file.format!=='le-asset/1')fail('FLAGS','Choose --format godot for a world, or godot, three or glb for a map.');
       const bytes=Buffer.from(file.content,file.encoding);
       if(!process.stdout.write(bytes))await once(process.stdout,'drain');
       return;

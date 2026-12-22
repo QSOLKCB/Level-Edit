@@ -41,6 +41,8 @@ class Toolsmith(unittest.TestCase):
             'prove': level.prove(layout=layout), 'recommend': challenger, 'versus': level.versus(layout, challenger)
         }
         self.assertEqual(sorted(results), sorted(results['capabilities']['operations']))
+        game = client.godot_campaign(example('current.world'), example('current.journey'))
+        self.assertEqual((game['target'], game['extension']), ('godot-campaign', 'zip'))
         for fmt in ('godot', 'three', 'glb'):
             self.assertEqual(level.export(format=fmt)['target'], fmt)
         self.assertEqual(level.preview(patch)['revision'], trial.revision())
