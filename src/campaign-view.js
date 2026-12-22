@@ -1,5 +1,5 @@
 // Apache-2.0 · Packaged as view.gd. The 3D board has no authority over turns.
-const GodotView=String.raw`extends Node3D
+const GodotView=`extends Node3D
 # Level-Edit · Field Command · Apache-2.0
 @export var packet: String
 const Game = preload("res://rules.gd")

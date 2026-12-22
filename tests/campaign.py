@@ -30,10 +30,16 @@ with tempfile.TemporaryDirectory() as tmp:
         cmd = [*cli, folder/'world.json', '--journey', folder/'journey.json', '--format', 'godot', '--asset']
         assert subprocess.check_output(cmd) == project.read_bytes()
         shutil.copyfile(parent/(name+'.json'), folder/'reference.json')
+        if name == 'ember':
+            shutil.copyfile(parent/'agents.json', folder/'agents.json')
         shutil.copyfile(root/'tests/engines/campaign.gd', folder/'verify.gd')
         flags = ['--audio-driver', 'Dummy'] if '--render' in sys.argv else ['--headless']
-        run = subprocess.run([engine, *flags, '--script', 'verify.gd'], cwd=folder,
-                             capture_output=True, text=True, timeout=40)
+        try:
+            run = subprocess.run([engine, *flags, '--script', 'verify.gd'], cwd=folder,
+                                 capture_output=True, text=True, timeout=60)
+        except subprocess.TimeoutExpired as exc:
+            print(name, exc.stdout, exc.stderr)
+            raise
         print(run.stdout, run.stderr)
         assert run.returncode == 0 and 'CAMPAIGN PASS' in run.stdout
         assert 'ERROR:' not in run.stderr

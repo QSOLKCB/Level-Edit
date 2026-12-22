@@ -67,6 +67,14 @@ func run():
             count += 1
         assert(view.restore(g.journey))
         assert(sample(view.game) == sample(g))
+    if FileAccess.file_exists("res://agents.json"):
+        var samples = JSON.parse_string(FileAccess.get_file_as_string("res://agents.json"))
+        assert(samples.size() == 1000)
+        for row in samples:
+            var g = view.Game.new(view.data)
+            assert(g.replay(row[0]))
+            assert(sample(g) == row[1])
+        print("Matched ", samples.size(), " seeded outcomes")
     if view.data.name == "Black Current":
         press(KEY_N)
         press(KEY_ENTER)

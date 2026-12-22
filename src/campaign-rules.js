@@ -1,5 +1,5 @@
 // Apache-2.0 · Packaged as rules.gd, also used by the engine parity tests.
-const GodotRules=String.raw`extends RefCounted
+const GodotRules=`extends RefCounted
 # Level-Edit · LE-020 · Apache-2.0
 # All mutable state belongs to one playthrough. The only portable state is a
 # journey of validated inputs. Instantiate a fresh game for each load attempt.

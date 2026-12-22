@@ -880,10 +880,14 @@ with sync_playwright() as p:
             assert json.loads(z.read('journey.json')) == save
             assert json.loads(z.read('world.json')) == json.loads((root/'examples/current.world.json').read_bytes())
             assert 'res://main.tscn' in z.read('project.godot').decode()
-        expected = subprocess.check_output(['bun', root/'cli/level-edit.cjs', 'world',
+        expected = subprocess.check_output([shutil.which('bun') or 'node', root/'cli/level-edit.cjs', 'world',
             root/'examples/current.world.json', '--journey', '-', '--format', 'godot', '--asset'],
             input=json.dumps(save).encode())
-        assert project.value.path().read_bytes() == expected
+        actual = project.value.path().read_bytes()
+        if actual != expected:
+            (out/'browser.zip').write_bytes(actual)
+            (out/'cli.zip').write_bytes(expected)
+            raise AssertionError(f'Campaign ZIP mismatch, browser {len(actual)}, CLI {len(expected)}')
         page.reload()
         open_world()
         assert page.get_attribute('#wcTern','aria-pressed')=='true'

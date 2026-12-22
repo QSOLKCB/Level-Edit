@@ -26,6 +26,37 @@ function trace(kit,journey){
   }
   return rows;
 }
+// Vary combat decisions on all three Ember Line stages. Bind the resulting
+// inventory and outcomes to a World Builder replay before passing them on.
+async function agents(kit,world){
+  const D=require('../src/director.js'),C=require('../src/combat.js');
+  const stages=await Promise.all(world.levels.map(l=>D.prepare(l.map)));
+  const samples=[];
+  let wins=0,total=0;
+  for(let seed=1;seed<=1000;seed++){
+    let previous,slot=0;
+    const legs=[];
+    for(const [i,level] of world.levels.entries()){
+      const {p}=C.simulate(stages[i],level.layout,C.defaults,seed,true,previous);
+      const actions=p.log.replace(/[strq]/g,key=>{
+        const next=Number('tq'.includes(key));
+        if(slot===next)return key;
+        slot=next;
+        return String(slot+1)+key;
+      });
+      legs.push({level:level.id,actions});
+      previous=p;
+      if(p.status!=='won')break;
+    }
+    const journey={base:kit.base,format:'le-journey/2',legs};
+    const report=kit.review(journey);
+    total+=report.combat.turns;
+    if(report.complete)wins++;
+    samples.push([journey,snapshot(report)]);
+  }
+  console.log('1,000 Ember Line replays',wins,'wins',total,'turns');
+  return samples;
+}
 async function main(){
   const client=new Client();
   const out=process.argv[2];
@@ -49,6 +80,7 @@ async function main(){
       }
     }
     if(out){
+      if(name==='ember')writeFileSync(out+'/agents.json',JSON.stringify(await agents(kit,world)));
       writeFileSync(out+'/'+name+'.zip',bytes);
       writeFileSync(out+'/'+name+'.json',JSON.stringify(runs));
     }
