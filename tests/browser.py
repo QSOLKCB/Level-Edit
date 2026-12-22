@@ -873,6 +873,21 @@ with sync_playwright() as p:
         assert '6/10' in page.inner_text('#wcSwift')
         save=download('#wcSave')
         assert save['legs'][0]['actions']=='s0s0r2'
+        with page.expect_download() as project:
+            page.click('#wcGodot')
+        with zipfile.ZipFile(project.value.path()) as z:
+            assert z.testzip() is None
+            assert json.loads(z.read('journey.json')) == save
+            assert json.loads(z.read('world.json')) == json.loads((root/'examples/current.world.json').read_bytes())
+            assert 'res://main.tscn' in z.read('project.godot').decode()
+        expected = subprocess.check_output([shutil.which('bun') or 'node', root/'cli/level-edit.cjs', 'world',
+            root/'examples/current.world.json', '--journey', '-', '--format', 'godot', '--asset'],
+            input=json.dumps(save).encode())
+        actual = project.value.path().read_bytes()
+        if actual != expected:
+            (out/'browser.zip').write_bytes(actual)
+            (out/'cli.zip').write_bytes(expected)
+            raise AssertionError(f'Campaign ZIP mismatch, browser {len(actual)}, CLI {len(expected)}')
         page.reload()
         open_world()
         assert page.get_attribute('#wcTern','aria-pressed')=='true'

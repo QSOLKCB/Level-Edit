@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>Level Edit · The Exporter · QSOL-IMC</title>
+<title>Level Edit · Field Command · QSOL-IMC</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
   <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="currentColor"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LEVEL<span>EDIT</span></div>
-  <span class="tag">LE–019</span>
+  <span class="tag">LE–020</span>
   <div class="spacer"></div>
   <button id="examples">Maps ▾</button>
   <button id="import">Import JSON</button>
@@ -114,7 +114,7 @@
 </dialog>
 <dialog id="worldPanel" aria-labelledby="wcTitle">
   <form class="dialogtop" method="dialog">
-    <span class="caption">LE–018 &nbsp; / &nbsp; WORLD BUILDER</span>
+    <span class="caption">LE–020 &nbsp; / &nbsp; WORLD BUILDER</span>
     <button aria-label="Close World Builder">✕</button>
   </form>
   <div class="wcTop">
@@ -169,6 +169,7 @@
     </div>
     <div class="wcBar wcFooter">
       <button id="wcSave">Save journey ↓</button>
+      <button class="accent" id="wcGodot" title="All maps and the current journey · Extract and import project.godot">Godot 4 · Campaign ZIP ↓</button>
       <button id="wcScene">3D export · This map</button>
       <button id="wcExport">World JSON ↓</button>
       <button id="wcReset">Restart</button>
@@ -699,6 +700,9 @@
 <script src="src/gear.js"></script>
 <script src="src/lab.js"></script>
 <script src="src/world.js"></script>
+<script src="src/campaign-rules.js"></script>
+<script src="src/campaign-view.js"></script>
+<script src="src/campaign.js"></script>
 <script src="src/contracts.js"></script>
 <script src="src/api.js"></script>
 <script src="src/generator.js"></script>

@@ -1,4 +1,4 @@
-# Level-Edit API 1.0.0 · CLI 2.6.0
+# Level-Edit API 1.0.0 · CLI 2.7.0
 
 Run locally from a checkout or the extracted AI kit. Bun 1.4.5 is the tested CLI runtime. No installation step, service, credentials or network connection is required once Bun is available. The standalone HTML exposes the same API through `globalThis.LevelEdit`. In the editor, open **AI handoff → API & SDKs · Try a request** to inspect your current source, edit a request and download either side of the exchange. Closing the dialog discards the experiment.
 
@@ -81,7 +81,7 @@ Use `level-edit COMMAND` or `bun cli/level-edit.cjs COMMAND`. Each uppercase pos
 | `simulate MAP [--layout FILE] [--agents 24] [--seed 1]` | Shortest-route wins, losses, timeouts, turns and win fraction. Seeds increment modulo 2³² |
 | `balance MAP [--layout FILE] [--target 65]` | Proposed power and armour settings using stock baseline |
 | `design BRIEF` | [Run the Autonomous Architect](DESIGN.md) and return ranked expeditions with trial evidence |
-| `world WORLD [--journey JOURNEY]` | [Verify a campaign and replay a journey](WORLD.md) with per-level relays and passes. Version 2 worlds include combat and derive persistent inventory from the action log |
+| `world WORLD [--journey JOURNEY] [--format godot]` | [Verify a campaign and replay a journey](WORLD.md) with per-level relays and passes. Version 2 worlds include combat and derive persistent inventory from the action log. [Godot mode](CAMPAIGN.md) returns a project asset. Add --asset for ZIP bytes. |
 | `evolve MAP [--layout FILE] [--target 65] [--pace 25] [--generations 3] [--seed 42]` | [Held-out trade-offs between route diversity, pace and difficulty](EVOLUTION.md) |
 | `prove MAP [--layout FILE] [--target 65]` | Proving Ground report for a single encounter change |
 | `recommend MAP [--layout FILE] [--target 65]` | Improved layout only if validated |
