@@ -60,6 +60,14 @@ async function agents(kit,world){
 async function main(){
   const client=new Client();
   const out=process.argv[2];
+  const outside=await client.rainline(demo);
+  assert.equal(outside.target,'godot-rainline');
+  assert.deepEqual(outside,await client.rainline(demo,21021));
+  assert.notEqual(outside.sha256,(await client.rainline(demo,0)).sha256);
+  for(const fields of [{seed:0,format:'godot'},{journey:win},{seed:-1},{seed:1.1},{seed:4294967296}]){
+    const r=await client.request('world',{world:demo,format:'rainline',...fields});
+    assert(!r.ok&&r.exit===2);
+  }
   const cases=[['current',demo,win],['tide',read('tide.world'),read('tide.journey')],
     ['ember',ember.world,ember.journey]];
   for(const [name,world,journey] of cases){

@@ -46,6 +46,9 @@
     capabilities(){return this.call('capabilities');}
     schema(name){return this.call('schema',{name});}
     design(brief){return this.call('design',{brief});}
+    rainline(world,seed=21021){
+      return this.call('world',{world,format:'rainline',seed});
+    }
     godotCampaign(world,journey){
       return this.call('world',{world,format:'godot',...(journey===undefined?{}:{journey})});
     }

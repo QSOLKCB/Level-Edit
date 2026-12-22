@@ -119,6 +119,46 @@ light_energy = 0.65
       'world.json':A.canonical(world),'journey.json':A.canonical(report.journey),'PLAY.txt':guide});
     return E.receipt('godot-campaign','zip','application/zip',bytes,true);
   }
-  return {asset};
+  // Project world connectivity and Director rosters onto seeded outdoor sites.
+  // A real-time run has its own clock and checkpoints, independent of the grid.
+  function rainline(world,report,seed=21021){
+    const library=node?require('./rainline-data.js'):RainlineData;
+    const number=id=>world.levels.findIndex(level=>level.id===id);
+    const levels=world.levels.map(({id,map,pass,layout})=>({
+      name:map.name,pass,roles:(layout?.units||[]).map(u=>['runner','sentry','heavy'].indexOf(u.kind)),
+      exits:world.links.filter(l=>l.from===id).map(l=>({to:number(l.to),requires:l.requires.map(number)}))
+    }));
+    const data={base:report.base,seed,levels,start:number(world.start),finish:number(world.finish)};
+    const scene=`[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://range.gd" id="1"]
+
+[node name="Rainline" type="Node3D"]
+script = ExtResource("1")
+packet = "${E.encode(utf8(A.canonical(data)))}"
+meshes = "${library.meshes}"
+unpacked = ${library.size}
+`;
+    const play=`LE-021  /  RAINLINE     Seed ${seed}
+Import project.godot into Godot 4, press F5 and click once to enter.
+WASD move, mouse look, left fire, right focus, R reload, 1/2 equip.
+X sends a short pulse without ammo. P toggles rain. Esc pauses.
+Use E at the cyan relay and collect the gold case for ammo and health.
+Clear every drone. Break contact with runners, take cover from sentries,
+and step out of a heavy's lock. Stay inside the storm perimeter.
+Use E at the lime arch, then choose a numbered link. E cancels.
+K saves, L restores at the landing, N starts over. Checkpoints are local
+to this world revision and seed. Positions and attack timers reset.
+The outdoor campaign uses world links, passes and drone types. It starts
+fresh and does not replay tactical tile actions, patrols or ambush zones.
+
+QSOL-IMC / Level-Edit / Apache-2.0
+`;
+    const bytes=archive({'project.godot':project.replace('Level-Edit Campaign','Level-Edit Rainline')
+      .replace('viewport_height=800','viewport_height=720'),'main.tscn':scene,
+      ...library.files,'world.json':A.canonical(world),'PLAY.txt':play});
+    return E.receipt('godot-rainline','zip','application/zip',bytes,true);
+  }
+  return {asset,rainline};
 })();
 if(typeof module!=='undefined')module.exports=GodotCampaign;

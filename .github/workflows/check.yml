@@ -51,6 +51,7 @@ jobs:
           echo "868453dd34e6caff4be2a349b34ae2b0dfe3af77d85528ca2a224dc32bbe55b7  level-cinder.json" | sha256sum -c -
           bun tools/check.cjs examples/cinder.plan.json
           bun tools/check.cjs --compile examples/lock.plan.json | bun tools/check.cjs
+          python3 tools/rainline.py --check
           python3 tools/pack.py
           unzip -q build/Level-Edit-AI-Kit.zip -d "$RUNNER_TEMP/kit"
           (cd "$RUNNER_TEMP/kit" && sha256sum -c SHA256SUMS && ./level-edit batch examples/requests.jsonl)
@@ -77,6 +78,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
           export GODOT="$RUNNER_TEMP/$release"
           xvfb-run -a -s "-screen 0 1440x900x24" python3 tests/campaign.py --render
+          xvfb-run -a -s "-screen 0 1440x900x24" python3 tests/rainline.py --render
       - name: Test Chrome under /Level-Edit/ and offline
         run: |
           python3 -m venv "$RUNNER_TEMP/check"

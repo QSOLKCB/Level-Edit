@@ -145,6 +145,9 @@ class Client:
     def design(self, brief: Document) -> Document:
         return self.call("design", brief=brief)
 
+    def rainline(self, world: Document, seed: int = 21021) -> Document:
+        return self.call("world", world=world, format="rainline", seed=seed)
+
     def godot_campaign(self, world: Document, journey: Document | None = None) -> Document:
         fields = {"world": world, "format": "godot"}
         if journey is not None:
