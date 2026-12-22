@@ -872,6 +872,32 @@ with sync_playwright() as p:
         page.click('#wcDemo')
         page.click('#wcApply')
         page.wait_for_selector('#wcAuto:visible')
+        # A search is a preview. Replacing a journey is a separate action.
+        page.click('#wcDesign')
+        page.click('#designRun')
+        page.wait_for_selector('#designResults article')
+        expedition=json.loads((root/'examples/ember.expedition.json').read_text())
+        assert download('#designResults article:first-child button:nth-child(2)')==expedition
+        evidence=download('#designReport')
+        assert evidence['result']['simulations']==36
+        assert evidence['result']['candidates'][0]['expedition']==expedition
+        page.set_viewport_size({'width':390,'height':844})
+        assert page.eval_on_selector('#designPanel','d=>d.scrollWidth<=d.clientWidth')
+        capture(tag+'-architect-trials')
+        page.fill('#briefForm [name=minSteps]','6144')
+        assert page.is_disabled('#designReport')
+        page.click('#designRun')
+        page.wait_for_selector('#designReport:enabled')
+        assert not download('#designReport')['result']['candidates']
+        page.keyboard.press('Escape')
+        page.set_viewport_size({'width':1440,'height':900})
+        assert download('#wcSave')['legs'][0]['walk']==''
+        upload(expedition)
+        at('Foundry 42')
+        assert download('#wcExport')==expedition['world']
+        upload(expedition['journey'])
+        at('Foundry 44')
+        assert page.inner_text('#wcHp')=='5 HP'
         page.keyboard.press('Escape')
         page.wait_for_selector('#worldPanel',state='hidden')
         assert json.loads(page.evaluate("JSON.stringify(current)"))==json.loads((root/'examples/cinder.plan.json').read_text())

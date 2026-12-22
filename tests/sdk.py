@@ -28,6 +28,7 @@ class Toolsmith(unittest.TestCase):
         trial = level.apply(patch)
         challenger = level.recommend(layout=layout)
         results = {
+            'design': client.design(example('ember.brief')),
             'world': client.world(example('tide.world')), 'capabilities': client.capabilities(), 'schema': client.schema('plan'),
             'validate': level.validate(), 'inspect': level.inspect(), 'compile': level.compile(),
             'revision': level.revision(), 'apply': trial.source, 'compare': level.compare(trial),
@@ -72,7 +73,7 @@ class Toolsmith(unittest.TestCase):
         self.assertEqual(len(replies), len(js['replies']))
         for i, r in enumerate(replies):
             self.assertEqual(r, js['replies'][i], i)
-        print('23 operations, 1,000 seeded replies, Unicode and rejected requests matched across SDKs')
+        print('24 operations, 1,000 seeded replies, Unicode and rejected requests matched across SDKs')
 
     def test_errors_and_snapshots(self):
         source = example('cinder.plan')

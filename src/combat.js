@@ -142,8 +142,12 @@ const Combat=(()=>{
   }
   // Seeded agents share the solver's path but vary their reaction time, threat
   // tolerance and sidearm preference. They have no access to concealed enemies.
-  function simulate(kit,layout,settings,seed){
-    const battle=start(kit,layout,settings),{g,p,targets,dist,occupied,step}=battle;
+  function simulate(kit,layout,settings,seed,campaign=false,previous=null){
+    const battle=start(kit,layout,settings,campaign),{g,p,targets,dist,occupied,step}=battle;
+    if(previous){
+      const {hp,ammo,kills,spent}=previous;
+      Object.assign(p,{hp,ammo:ammo.map(a=>({...a})),kills,spent});
+    }
     let cursor=0,rng=seed;
     const roll=()=>((rng=Math.imul(1664525,rng)+1013904223>>>0)>>>8)%100;
     const policy=seed%3;

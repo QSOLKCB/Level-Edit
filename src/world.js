@@ -230,6 +230,38 @@ const WorldBuilder=(()=>{
     }
     return {base,review};
   }
-  return {prepare};
+  // A portable expedition contains an entire winning action history, never
+  // a trusted score. Split token pairs before exposing live takeover points.
+  async function expedition(input){
+    const data=JSON.parse(JSON.stringify(input));
+    shape(data,['format','world','journey'],'expedition');
+    const {world,journey}=data;
+    check(data.format==='le-expedition/1'&&world?.format==='le-world/2'&&journey?.format==='le-journey/2',
+      'EXPEDITION','Expected a combat world and its winning journey.');
+    list(world.levels,2,4,'levels');
+    list(journey.legs,world.levels.length,world.levels.length,'legs');
+    const kit=await prepare(world),win=kit.review(journey);
+    check(win.complete&&win.combat.status==='won'&&win.combat.turns<=2048,
+      'EXPEDITION','Finish the campaign in at most 2,048 turns.');
+    let first=0;
+    const stages=journey.legs.map(({level,actions},i)=>{
+      const stage=world.levels[i];
+      check(level===stage.id,'EXPEDITION','Visit each stage once in listed order.');
+      const turns=actions.match(/[12]*(?:[stx][0-9ab]|[NESW.rq])/g);
+      const row={name:stage.map.name,first,count:turns.length,turns};
+      first+=turns.length;
+      return row;
+    });
+    function checkpoint(index,turn){
+      const stage=stages[index];
+      check(Number.isInteger(index)&&stage&&Number.isInteger(turn)&&turn>=0&&turn<=stage.count,
+        'EXPEDITION','Choose a stage and turn within the recording.');
+      const legs=journey.legs.slice(0,index).map(leg=>({...leg}));
+      legs.push({level:journey.legs[index].level,actions:stage.turns.slice(0,turn).join('')});
+      return kit.review({format:journey.format,base:kit.base,legs});
+    }
+    return {world,kit,win,stages,checkpoint};
+  }
+  return {prepare,expedition};
 })();
 if(typeof module!=='undefined')module.exports=WorldBuilder;

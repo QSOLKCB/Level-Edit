@@ -114,6 +114,8 @@ In the editor, choose **AI handoff → API & SDKs · Try a request**. Download t
 
 ## Verify locally
 
+Run a [campaign brief](DESIGN.md) with `await client.design(brief)` in JavaScript or `client.design(brief)` in Python. Check for an empty candidates array before choosing a campaign.
+
 Use the [World Builder](WORLD.md) with `await client.world(world, journey)` in JavaScript or `client.world(world, journey)` in Python. Omit journey to start fresh. Feed the returned solution back as the second argument to verify completion.
 
-Run `python3 -S tests/sdk.py`. The Python suite also launches the JavaScript suite, checks all 23 named operations and compares 1,000 individual agent replies, failures and Unicode handling. To exercise the browser and both extracted examples, run `python3 tools/pack.py` before the existing browser suite.
+Run `python3 -S tests/sdk.py`. The Python suite also launches the JavaScript suite, checks all 24 named operations and compares 1,000 individual agent replies, failures and Unicode handling. To exercise the browser and both extracted examples, run `python3 tools/pack.py` before the existing browser suite.

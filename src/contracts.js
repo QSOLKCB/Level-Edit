@@ -1,6 +1,6 @@
 // QSOL-IMC · Apache-2.0. One command table drives discovery, CLI parsing and request schemas.
 const InterfaceContracts=(()=>{
-  const api='1.0.0',cli='2.4.0';
+  const api='1.0.0',cli='2.5.0';
   const limits={documentBytes:100000,requestBytes:512000,agents:1000};
   const commands={};
   function define(op,description,positionals=[],options={}){
@@ -32,9 +32,10 @@ const InterfaceContracts=(()=>{
   define('versus','Compare two layouts on paired agents.',['map','layout','challenger'],{target:'goal'});
 
   define('world','Verify campaign links, geometric routes and movement or combat saves.',['world'],{journey:'journey'});
-  const fields={world:'world',name:'schemaName',map:'source',other:'source',patch:'patch',run:'run',layout:'director',
+  define('design','Generate, repair and replay combat campaigns within a fixed trial budget.',['brief']);
+  const fields={brief:'brief',world:'world',name:'schemaName',map:'source',other:'source',patch:'patch',run:'run',layout:'director',
     challenger:'director',combat:'combat',turn:'turn'};
-  const formats={combatWorld:'le-world/2',combatJourney:'le-journey/2',world:'le-world/1',journey:'le-journey/1',plan:'plan/1',level:'le/1',patch:'patch/1',director:'le-director/1',run:'le-run/1',combat:'le-combat/1'};
+  const formats={brief:'le-brief/1',expedition:'le-expedition/1',combatWorld:'le-world/2',combatJourney:'le-journey/2',world:'le-world/1',journey:'le-journey/1',plan:'plan/1',level:'le/1',patch:'patch/1',director:'le-director/1',run:'le-run/1',combat:'le-combat/1'};
   const schemas=[...Object.keys(formats),'source','request','response'];
   const exitCodes={0:'success',1:'rejected',2:'input',3:'internal'};
   const meta={api,cli,offline:true,deterministic:true,formats,schemas,limits,exitCodes,
@@ -68,6 +69,10 @@ const InterfaceContracts=(()=>{
   const envelope={api:literal(api),id:one(id,{type:'null'}),op:one(op,{type:'null'})};
   const levelId=str(1,20,'^[a-z][a-z0-9-]*$');
   const defs={
+    brief:obj({format:literal(formats.brief),name:title,seed:int(0,4294967295),
+      stages:int(2,4),size:{enum:['compact','standard','large']},minSteps:int(0,6144),
+      target:{enum:[35,65,90]},style:{enum:['light','standard','intense']},budget:int(1,12)}),
+    expedition:obj({format:literal(formats.expedition),world:ref('combatWorld'),journey:ref('combatJourney')}),
     world:one(ref('travelWorld'),ref('combatWorld')),
     journey:one(ref('travelJourney'),ref('combatJourney')),
     combatWorld:obj({format:literal(formats.combatWorld),name:title,start:levelId,finish:levelId,

@@ -2,7 +2,15 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-017 · The Frontline** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## LE-018 · The Autonomous Architect
+
+Open **World Builder → Autonomous Architect → Generate & test**. Give the local agent a trial budget, inspect its repairs, then play a verified campaign or export the expedition to PhaseOne Relay Lab. [Design guide](DESIGN.md) · [Ember Line brief](examples/ember.brief.json) · [Winning expedition](examples/ember.expedition.json)
+
+```sh
+./level-edit design examples/ember.brief.json --compact
+```
 
 ## Fight a campaign
 
@@ -22,7 +30,7 @@ Open **World Builder · Campaigns** to play **The Tidal Array**. Restore both br
 
 ## Connect a local agent
 
-[The Bridge](BRIDGE.md) exposes all 23 API operations to MCP clients over standard input and output. Launch `bun cli/level-edit.cjs mcp` from your client. For a quick test, run `python3 examples/bridge.py` from the kit root. It starts a private subprocess and inspects Cinder.
+[The Bridge](BRIDGE.md) exposes all 24 API operations to MCP clients over standard input and output. Launch `bun cli/level-edit.cjs mcp` from your client. For a quick test, run `python3 examples/bridge.py` from the kit root. It starts a private subprocess and inspects Cinder.
 
 For a local HTTP client, explicitly run `./level-edit http` on the same machine. In the editor, choose **AI handoff → API & SDKs · Try a request**, save **Request ↓**, then select **MCP · stdio** or **HTTP · local** under **Replay in**. Compare the returned receipt with **Run locally**. Opening the editor starts no service.
 
@@ -49,7 +57,7 @@ Open **AI handoff → Factory · Run a batch** to generate plans, compare agent 
 
 [JavaScript and Python guide](SDK.md) · [JavaScript example](sdk/javascript/example.mjs) · [Python example](sdk/python/example.py)
 
-Load a plan, preview a revision-bound patch, apply it to a new copy and simulate an encounter. Both clients use API 1.0.0 and expose all 23 operations. The Python client uses the standard library and a local Bun or Node runtime. The browser SDK runs directly in the editor. Run the matching examples from the checkout or extracted AI kit.
+Load a plan, preview a revision-bound patch, apply it to a new copy and simulate an encounter. Both clients use API 1.0.0 and expose all 24 operations. The Python client uses the standard library and a local Bun or Node runtime. The browser SDK runs directly in the editor. Run the matching examples from the checkout or extracted AI kit.
 
 ```sh
 bun sdk/javascript/example.mjs
@@ -58,7 +66,7 @@ python3 sdk/python/example.py
 
 ## Use Level-Edit from an AI agent
 
-Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.4.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
+Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.5.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
 
 ```sh
 bun cli/level-edit.cjs capabilities --compact

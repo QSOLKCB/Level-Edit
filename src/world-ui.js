@@ -262,7 +262,11 @@
   }
   el('File').onchange=()=>readFile(el('File'),async data=>{
     if(['le-journey/1','le-journey/2'].includes(data?.format))await load(world,data);
-    else await load(data);
+    else if(data?.format==='le-expedition/1'){
+      const verified=await WorldBuilder.expedition(data);
+      await load(verified.world);
+      message('Winning run verified · '+verified.win.combat.turns+' turns. Your run starts at spawn.');
+    }else await load(data);
   });
 
   function add(map){
@@ -363,5 +367,77 @@
       }
       await load(candidate,Architect.canonical(candidate)===Architect.canonical(world)?report.journey:undefined);}
     catch(e){problem(e);}
+  };
+  const designer=$('designPanel'),form=$('briefForm'),results=$('designResults');
+  const status=text=>{$('designStatus').textContent=text;};
+  const fields=Object.keys(emberBrief).filter(k=>k!=='format');
+  for(const key of fields)form.elements.namedItem(key).value=emberBrief[key];
+  function brief(){
+    const value={format:emberBrief.format};
+    for(const k of fields){
+      const raw=form.elements.namedItem(k).value;
+      value[k]=typeof emberBrief[k]==='number'?Number(raw):raw;
+    }
+    return value;
+  }
+  el('Design').onclick=()=>{pause();designer.showModal();};
+  $('designBrief').onclick=()=>{if(form.reportValidity())download('campaign.brief.json',brief());};
+  let designTicket=0;
+  function invalidate(){
+    designTicket++;
+    results.replaceChildren();
+    $('designReport').disabled=true;
+    $('designRun').disabled=false;
+    status('Run this brief to compare new drafts.');
+  }
+  form.oninput=invalidate;
+  function reviewDesign(reply){
+    const {trials,candidates,simulations,brief}=reply.result;
+    $('designReport').disabled=false;
+    $('designReport').onclick=()=>download('campaign.evidence.json',reply,true);
+    status(trials.length+' trials · '+simulations+' simulations · target '+brief.target+'% · '+
+      (candidates.length?'Ranked by distance to target. Open Expedition JSON in PhaseOne.':
+      'No winning run. Check the trial log, change the seed or relax the brief.'));
+    for(const {trial,expedition} of candidates){
+      const card=tag('article'),t=trials[trial-1],win=t.outcomes.find(o=>o.seed===t.witness);
+      const maps=tag('div'),bar=tag('div'),r=t.repair;
+      maps.className='designMaps';bar.className='wcBar';
+      card.append(tag('b','Trial '+trial+' · '+t.wins+'/'+t.outcomes.length+' clears · '+win.turns+' turns · '+win.hp+' HP at finish'),
+        tag('p',r?'Trial '+r.parent+' repair · '+r.level+' drone '+r.unit+' · '+r.from+' → '+r.to:'Generated from seed '+t.seed));
+      for(const [i,l] of expedition.world.levels.entries()){
+        const figure=tag('figure');
+        figure.append(miniature(l.map),tag('figcaption',l.map.name+' · '+t.steps[i]+' steps · '+l.layout.units.length+' drones'));
+        maps.append(figure);
+      }
+      const start=button('Play in World Builder',async()=>{
+        if(!el('Edit').hidden||report?.journey.legs.some(l=>l.actions||l.walk)){
+          if(!confirm('Replace the current draft and journey with this campaign?'))return;
+        }
+        try{await load(clone(expedition.world));designer.close();}
+        catch(e){status(e.message);}
+      });
+      start.className='primary';
+      bar.append(start,button('Expedition JSON ↓',()=>download('trial-'+trial+'.expedition.json',expedition,true)),
+        button('Winning journey ↓',()=>download('trial-'+trial+'.journey.json',expedition.journey,true)));
+      card.append(maps,bar);results.append(card);
+    }
+    const log=tag('details');
+    log.open=!candidates.length;
+    log.append(tag('summary','Trial log · receipt '+reply.receipt.slice(0,12)));
+    for(const row of trials)log.append(tag('p','#'+row.trial+' · '+
+      (row.repair?'Repair of '+row.repair.parent:'Seed '+row.seed)+' · '+
+      (row.rejected?row.rejected.issue+' '+(row.rejected.level||''):row.wins+' clears · winning agent '+row.witness)));
+    results.append(log);
+  }
+  form.onsubmit=async e=>{
+    e.preventDefault();invalidate();
+    const ticket=designTicket,request={api:LevelEdit.version,op:'design',brief:brief()};
+    $('designRun').disabled=true;
+    status('Checking survey routes and simulating campaigns…');
+    const reply=await LevelEdit.run(request);
+    if(ticket!==designTicket)return;
+    $('designRun').disabled=false;
+    if(!reply.ok)return status(reply.issues[0].message);
+    reviewDesign(reply);
   };
 })();

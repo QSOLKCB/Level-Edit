@@ -886,3 +886,4 @@ const currentWorld = {
     }
   ]
 };
+const emberBrief = {"format": "le-brief/1", "name": "Ember Line", "seed": 42, "size": "compact", "stages": 3, "minSteps": 24, "style": "standard", "target": 65, "budget": 6};

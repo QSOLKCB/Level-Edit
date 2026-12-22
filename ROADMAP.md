@@ -21,7 +21,7 @@
 | LE-015 · The Bridge | Implemented. [Local MCP tools and optional loopback HTTP API](BRIDGE.md). | Match all 22 operations and receipts against CLI replies while the editor stays offline. |
 | LE-016 · The World Builder | Implemented. [Connect levels, earn passes and resume campaigns](WORLD.md). | Verify the 125-step Tidal Array journey, preserve gates on return, reject traps and replay saves. |
 | LE-017 · The Frontline | Implemented. [Combat campaigns](WORLD.md) with persistent health, weapons, enemies and ammunition across Level-Edit and PhaseOne. | Replay Black Current through six visits, recover the same inventory and finish with 40 HP. |
-| LE-018 · The Autonomous Architect | Planned. An agent takes a brief through generation, repair, simulation and export. | Finish within a declared budget and return reproducible evidence and playable candidates for human review. |
+| LE-018 · The Autonomous Architect | Implemented. [Generate, repair, simulate and export](DESIGN.md) linked combat campaigns for PhaseOne. | Finish within a declared budget and return reproducible evidence and playable candidates for human review. |
 | LE-019 · The Exporter | Planned. More engine adapters and 3D geometry exports. | Reproduce spawn, solid boundaries, scale and gate behaviour in each target. |
 
 Keep each level readable as data, keep the checker usable without a browser and preserve an offline path for humans and agents.
