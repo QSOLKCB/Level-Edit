@@ -71,6 +71,9 @@
     if(ticket!==epoch)return;
     world=source;kit=next;report=checked;draft=null;
     el('Title').textContent=world.name;
+    el('Outdoor').textContent='Fresh outdoor run · '+world.levels.length+' sites · '+
+      (world.format==='le-world/2'?world.levels.reduce((n,l)=>n+l.layout.units.length,0)+' drones':'exploration only')+
+      '. Keeps links and passes. Your tactical save stays here.';
     mode(false);
     if(remember)persist();
   }
@@ -232,7 +235,7 @@
   }
   for(const b of el('Pad').children)b.onclick=()=>{pause();advance(b.dataset.step);};
   panel.onkeydown=e=>{
-    if(el('Target').contains(e.target))return;
+    if(e.target.closest('select,input,textarea'))return;
     if(el('Game').hidden||!kit||report.atExit||e.altKey||e.metaKey||e.ctrlKey)return;
     if(report.combat){
       const key=({f:'Fire',r:'Reload',x:'Pulse','1':'Swift','2':'Tern','.':'Wait'})[e.key.toLowerCase()];
@@ -250,22 +253,27 @@
     timer=setInterval(()=>report.atExit?advance('',report.next):advance(report.route[0]),120);
   };
   el('Save').onclick=()=>{pause();download('campaign.journey.json',report.journey,true);};
-  el('Godot').onclick=async()=>{
+  el('Godot').onclick=()=>project('Godot',world);
+  el('Rain').onclick=()=>project('Rain',world);
+  el('Range').onclick=()=>project('Range',rainlineWorld);
+  async function project(id,source){
     pause();
-    const button=el('Godot');
+    const button=el(id),fps=id!=='Godot';
+    if(fps&&!el('Seed').reportValidity())return;
+    const options=fps?{format:'rainline',seed:el('Seed').valueAsNumber}:{format:'godot',journey:report.journey};
     button.disabled=true;
     try{
-      const reply=await LevelEdit.run({api:LevelEdit.version,op:'world',world,journey:report.journey,format:'godot'});
+      const reply=await LevelEdit.run({api:LevelEdit.version,op:'world',world:source,...options});
       if(!reply.ok)return problem({issue:reply.issues[0]});
       const file=reply.result,link=tag('a');
       const bytes=Uint8Array.from(atob(file.content),ch=>ch.charCodeAt(0));
       link.href=URL.createObjectURL(new Blob([bytes],{type:file.mime}));
-      link.download='Level-Edit-Campaign.zip';
+      link.download=fps?'Rainline-'+options.seed+'.zip':'Level-Edit-Campaign.zip';
       link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-      message('All maps + journey · Extract, import project.godot and press F5 · SHA-256 '+file.sha256.slice(0,16)+'…');
+      message((fps?'Rainline · '+source.name:'All maps + journey')+' · Extract, import project.godot and press F5 · SHA-256 '+file.sha256.slice(0,16)+'…');
     }catch{message('Cannot create the Godot project. Check the world and journey.',true);}
     finally{button.disabled=false;}
-  };
+  }
   el('Scene').onclick=()=>{pause();showExport(find(report.level).map);};
   el('Export').onclick=()=>download('campaign.world.json',world,true);
   el('Solution').onclick=()=>download('solution.journey.json',report.solution,true);

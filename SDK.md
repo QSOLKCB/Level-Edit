@@ -1,5 +1,8 @@
 # LE-012 · The Toolsmith
 
+Use `await client.rainline(world, 21021)` in JavaScript or `client.rainline(world, 21021)` in Python for a [seeded Godot FPS project](RAINLINE.md). The returned asset contains a base64 ZIP. Each FPS run starts fresh.
+
+
 **Godot campaigns** · Use `await client.godotCampaign(world, journey)` in JavaScript or `client.godot_campaign(world, journey)` in Python. Omit the journey to start fresh. [ZIP decoding and verification](CAMPAIGN.md)
 
 The JavaScript and Python clients share [Level-Edit API 1.0.0](API.md). They run offline on a checkout or an extracted AI kit. Keep the kit together so the clients can find the engine. No package installation, tokens or server are needed.

@@ -1,0 +1,119 @@
+{
+  "format": "le-world/2",
+  "name": "Rainline",
+  "start": "ridge",
+  "finish": "headwater",
+  "levels": [
+    {
+      "id": "ridge",
+      "pass": "Uplink",
+      "map": {
+        "format": "le/1",
+        "name": "Ridge",
+        "rows": [
+          "#################",
+          "#...............#",
+          "#...#....#...#..#",
+          "#S............AE#",
+          "#...#....#...#..#",
+          "#.......a.......#",
+          "#################"
+        ]
+      },
+      "layout": {
+        "format": "le-director/1",
+        "base": "314f321b77e0801e409a51de37afc4c3a0be79ab1d7c64e9ad77e9de700c767b",
+        "units": [
+          {
+            "kind": "runner",
+            "path": [
+              [
+                5,
+                3
+              ]
+            ]
+          },
+          {
+            "kind": "sentry",
+            "path": [
+              [
+                9,
+                3
+              ]
+            ]
+          },
+          {
+            "kind": "heavy",
+            "path": [
+              [
+                13,
+                3
+              ]
+            ]
+          }
+        ],
+        "zones": []
+      }
+    },
+    {
+      "id": "headwater",
+      "pass": "Rescue",
+      "map": {
+        "format": "le/1",
+        "name": "Headwater",
+        "rows": [
+          "#################",
+          "#...............#",
+          "#...#....#...#..#",
+          "#S............AE#",
+          "#...#....#...#..#",
+          "#.......a.......#",
+          "#################"
+        ]
+      },
+      "layout": {
+        "format": "le-director/1",
+        "base": "fdddf76d42199548da0098390d0cb5927ac182adc82ef21e7dd7673ea2e95cfc",
+        "units": [
+          {
+            "kind": "runner",
+            "path": [
+              [
+                5,
+                3
+              ]
+            ]
+          },
+          {
+            "kind": "sentry",
+            "path": [
+              [
+                9,
+                3
+              ]
+            ]
+          },
+          {
+            "kind": "heavy",
+            "path": [
+              [
+                13,
+                3
+              ]
+            ]
+          }
+        ],
+        "zones": []
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "ridge",
+      "to": "headwater",
+      "requires": [
+        "ridge"
+      ]
+    }
+  ]
+}

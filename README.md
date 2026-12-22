@@ -4,6 +4,12 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-021 · Rainline
+
+In **World Builder** choose **Two-site combat demo** or load **Black Current** and select **This world · FPS ZIP**. Extract the ZIP, import `project.godot` in Godot 4 and press F5. Click to enter. Activate the cyan relay, clear the drones and use the lime arch.
+
+The terrain seed controls the open-air layout. Linked sites keep health, ammunition, drone damage and earned passes. Each FPS run starts fresh with its own checkpoints. [Controls, seed rules and export guide](RAINLINE.md)
+
 ## LE-020 · Field Command
 
 In **World Builder**, open **Black Current** and select **Godot 4 · Campaign ZIP**. Extract the project, import `project.godot` in Godot 4 and press F5. The game opens at your current turn. Press N then Enter for a fresh start. [Campaign guide and controls](CAMPAIGN.md)
@@ -86,7 +92,7 @@ python3 sdk/python/example.py
 
 ## Use Level-Edit from an AI agent
 
-Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.7.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
+Open **AI handoff → API & SDKs · Try a request**. Run an example against a copy of your map, download the request and replay it with Bun. No model connection or server is involved. [API 1.0.0 and CLI 2.8.0 reference](API.md) · [Request schema](schemas/request.json) · [Example batch](examples/requests.jsonl)
 
 ```sh
 bun cli/level-edit.cjs capabilities --compact

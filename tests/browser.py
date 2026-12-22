@@ -878,7 +878,18 @@ with sync_playwright() as p:
         assert '6/10' in page.inner_text('#wcSwift')
         save=download('#wcSave')
         assert save['legs'][0]['actions']=='s0s0r2'
-        with page.expect_download() as project:
+        page.fill('#wcSeed','21020')
+        page.press('#wcSeed','ArrowUp')
+        assert page.input_value('#wcSeed')=='21021'
+        for button,example in [('#wcRain','current'),('#wcRange','rainline')]:
+            with page.expect_download(timeout=15000) as fps:
+                page.click(button)
+            data=fps.value.path().read_bytes()
+            expected=subprocess.check_output([shutil.which('bun') or 'node',root/'cli/level-edit.cjs','world',
+                root/('examples/'+example+'.world.json'),'--format','rainline','--seed','21021','--asset'])
+            assert data==expected
+        assert download('#wcSave')==save
+        with page.expect_download(timeout=15000) as project:
             page.click('#wcGodot')
         with zipfile.ZipFile(project.value.path()) as z:
             assert z.testzip() is None

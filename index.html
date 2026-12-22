@@ -114,7 +114,7 @@
 </dialog>
 <dialog id="worldPanel" aria-labelledby="wcTitle">
   <form class="dialogtop" method="dialog">
-    <span class="caption">LE–020 &nbsp; / &nbsp; WORLD BUILDER</span>
+    <span class="caption">LE–021 &nbsp; / &nbsp; WORLD BUILDER</span>
     <button aria-label="Close World Builder">✕</button>
   </form>
   <div class="wcTop">
@@ -167,6 +167,17 @@
         </div>
       </div>
     </div>
+    <section class="wcRain" aria-label="Rainline export">
+      <div>
+        <b>Rainline · Godot 4 FPS</b>
+        <p id="wcOutdoor"></p>
+      </div>
+      <div class="wcBar">
+        <label>Terrain seed <input id="wcSeed" type="number" min="0" max="4294967295" required value="21021"></label>
+        <button class="primary" id="wcRain">This world · FPS ZIP ↓</button>
+        <button id="wcRange">Two-site combat demo ↓</button>
+      </div>
+    </section>
     <div class="wcBar wcFooter">
       <button id="wcSave">Save journey ↓</button>
       <button class="accent" id="wcGodot" title="All maps and the current journey · Extract and import project.godot">Godot 4 · Campaign ZIP ↓</button>
@@ -702,6 +713,7 @@
 <script src="src/world.js"></script>
 <script src="src/campaign-rules.js"></script>
 <script src="src/campaign-view.js"></script>
+<script src="src/rainline-data.js"></script>
 <script src="src/campaign.js"></script>
 <script src="src/contracts.js"></script>
 <script src="src/api.js"></script>
