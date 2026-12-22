@@ -50,6 +50,9 @@ with zipfile.ZipFile(out,'w') as z:
     for item in items:
         name=item.removeprefix('build/')
         data=(relay if name=='PhaseOne-Relay-Lab.html' else root/item).read_bytes()
+        # Reuse the SDK's data copy. Both standalone browser builds stay intact.
+        if name=='src/rainline-data.js':
+            data=b"module.exports=require('../LevelEditSDK.js');\n"
         if relay and name=='Level-Edit.html':
             remote=b'https://qsolkcb.github.io/PhaseOne/relay.html'
             if data.count(remote)!=1:

@@ -1,8 +1,11 @@
-# LE-021 · Rainline · World Builder real-time campaign · Apache-2.0
+# LE-022 · Rainline · World Builder real-time campaign · Apache-2.0
 extends Node3D
 
 const Layout = preload("res://layout.gd")
-const CAPS = [6,4]
+const Armoury = preload("res://armoury.gd")
+const CAPS = Armoury.CAPS
+@export var foundry: String
+@export var foundry_size: int
 const KINDS = ["runner","sentry","heavy"]
 const ARMOUR = [2,3,5]
 const ARCH = Vector3(0,0,-24)
@@ -24,8 +27,8 @@ var art := {}
 var land := Node3D.new()
 var player := CharacterBody3D.new()
 var eye := Camera3D.new()
-var gun := Node3D.new()
-var indicators := []
+var arsenal := Armoury.new()
+var resume_after_rack := false
 var rain := MultiMeshInstance3D.new()
 var hud := Label.new()
 var hint := Label.new()
@@ -43,7 +46,7 @@ var active := false
 
 func _ready():
     campaign = JSON.parse_string(Marshalls.base64_to_utf8(packet))
-    save_path = "user://rainline-2-%s-%d.json" % [campaign.base,campaign.seed]
+    save_path = "user://rainline-3-%s-%d.json" % [campaign.base,campaign.seed]
     var raw := Marshalls.base64_to_raw(meshes).decompress(unpacked,FileAccess.COMPRESSION_DEFLATE)
     var data = JSON.parse_string(raw.get_string_from_utf8())
     for id in data.meshes:
@@ -88,7 +91,10 @@ func _ready():
     player.add_child(eye)
     eye.position.y = 1.62
     eye.near = 0.035
-    eye.add_child(gun)
+    add_child(arsenal)
+    arsenal.setup(foundry,foundry_size)
+    arsenal.changed.connect(equip)
+    arsenal.closed.connect(toggle_rack)
     atmosphere()
     var layer := CanvasLayer.new()
     add_child(layer)
@@ -125,8 +131,9 @@ func _ready():
     restart()
 
 func restart():
-    state = {"format":"rainline/2","base":campaign.base,"seed":campaign.seed,
-        "route":[int(campaign.start)],"hp":100,"weapon":0,"mag":[6,4],"stock":[30,16],
+    state = {"format":"rainline/3","base":campaign.base,"seed":campaign.seed,
+        "route":[int(campaign.start)],"hp":100,"weapon":0,"mag":CAPS.duplicate(),"stock":Armoury.STOCK.duplicate(),
+        "loadout":arsenal.defaults(),
         "power":[],"used":[],"enemies":[],"won":false}
     for level in campaign.levels:
         state.power.append(false)
@@ -341,38 +348,19 @@ func atmosphere():
     add_child(rain)
 
 func equip(i:int):
-    indicators.clear()
-    state.weapon = i
-    for child in gun.get_children(): child.free()
-    var d := .49 if i==0 else .35
-    var accent := "ed8538" if i==0 else "86ccbc"
-    block(gun,Vector3(0,0,-d/2),Vector3(.13,.115,d),"1d2931")
-    block(gun,Vector3(0,-.052,-.114),Vector3(.143,.055,.24),"354652")
-    block(gun,Vector3(0,.04,-d*.68),Vector3(.138,.048,d*.48),accent)
-    block(gun,Vector3(0,0,-d),Vector3(.087,.079,.14),"0a141b")
-    block(gun,Vector3(0,0,-d-.045),Vector3(.092,.083,.014),accent)
-    for side in [-1,1]:
-        block(gun,Vector3(.036*side,.076,-.08),Vector3(.016,.052,.04),"19222c")
-        block(gun,Vector3(.036*side,.093,-.058),Vector3(.009,.009,.006),"92f5ff")
-        block(gun,Vector3(.065*side,.005,-.14),Vector3(.012,.047,.21),accent)
-    for j in 6:
-        block(gun,Vector3(0,.062,-.115-j*.024),Vector3(.086,.018,.012),"536979")
-    block(gun,Vector3(0,.072,-d*.85),Vector3(.022,.04,.024),"19222c")
-    block(gun,Vector3(0,.093,-d*.85),Vector3(.009,.012,.012),"89feff")
-    block(gun,Vector3(0,.008,0),Vector3(.108,.062,.01),"080e16")
-    block(gun,Vector3(0,.024,.006),Vector3(.081,.007,.005),accent)
-    block(gun,Vector3(0,.059,-.041),Vector3(.093,.008,.065),"52616a")
-    block(gun,Vector3(0,.064,-.041),Vector3(.077,.004,.046),"121e24")
-    for j in CAPS[i]:
-        var strip := Vector3((j-(CAPS[i]-1)*.5)*.012,.067,-.041)
-        block(gun,strip,Vector3(.008,.003,.03),"82f2ec")
-        indicators.append(gun.get_child(-1))
-    for j in 4:
-        block(gun,Vector3(-.071,.018,-d*.71+j*.025),Vector3(.006,.035,.014),"24323c")
-    if i==1:
-        block(gun,Vector3(0,.073,-.19),Vector3(.107,.024,.064),"25343b")
-        block(gun,Vector3(0,.083,-.155),Vector3(.08,.011,.008),accent)
-    gun.position = Vector3(.20,-.19,-.24)
+    state.weapon=i
+    arsenal.equip(i,state.loadout[i])
+
+func toggle_rack():
+    if choosing or state.hp<=0 or state.won: return
+    if not arsenal.open: resume_after_rack=active
+    arsenal.display(not arsenal.open)
+    hud.visible=not arsenal.open
+    hint.visible=not arsenal.open
+    reticle.visible=not arsenal.open
+    queued_shot=false
+    queued_pulse=false
+    capture(resume_after_rack and not arsenal.open)
 
 func tell(s:String):
     note = s
@@ -399,7 +387,7 @@ func activate():
     elif pt.distance_to(cache)<2.6 and not state.used[site]:
         state.used[site] = true
         state.hp = mini(100,state.hp+25)
-        for w in 2: state.stock[w] += CAPS[w]
+        for w in CAPS.size(): state.stock[w] += CAPS[w]
         for obj in land.get_children():
             if obj is MeshInstance3D and obj.mesh==art.cache: obj.visible=false
         tell("Cache recovered")
@@ -442,14 +430,14 @@ func fire(pulse:=false):
             tell("R   reload    /    X   short-range pulse")
             return
         state.mag[w]-=1
-        wait=[.22,.46][w]
+        wait=Armoury.DELAY[w]
     flash=.09
-    var reach:float = 3.5 if pulse else [32,19][w]
+    var reach:float = 3.5 if pulse else Armoury.REACH[w]
     var hit = ray(eye.global_position,eye.global_position-eye.global_basis.z*reach,3)
     if hit.is_empty() or not hit.collider.has_meta("unit"): return
     var id:int = hit.collider.get_meta("unit")
     var health = state.enemies[site_id()]
-    health[id] = maxi(0,health[id]-(1 if pulse else [1,2][w]))
+    health[id] = maxi(0,health[id]-(1 if pulse else Armoury.POWER[w]))
     hit_mark=.14
     for b in bots:
         if b.id!=id: continue
@@ -518,19 +506,20 @@ func valid(d) -> bool:
     for key in state:
         if not d.has(key): return false
     if not d.format is String or not d.base is String or not number(d.seed,4294967295): return false
-    if d.format!="rainline/2" or d.base!=campaign.base or d.seed!=campaign.seed: return false
-    if not number(d.hp,100) or d.hp<1 or not number(d.weapon,1) or not d.won is bool: return false
+    if d.format!="rainline/3" or d.base!=campaign.base or d.seed!=campaign.seed: return false
+    if not number(d.hp,100) or d.hp<1 or not number(d.weapon,CAPS.size()-1) or not d.won is bool: return false
+    if not arsenal.valid(d.loadout): return false
     var n:int = campaign.levels.size()
     for key in ["power","used","enemies","mag","stock"]:
-        if not d[key] is Array or d[key].size()!=(2 if key in ["mag","stock"] else n): return false
+        if not d[key] is Array or d[key].size()!=(CAPS.size() if key in ["mag","stock"] else n): return false
     for j in n:
         if not d.used[j] is bool or not d.power[j] is bool: return false
         var roles = campaign.levels[j].roles
         if not d.enemies[j] is Array or d.enemies[j].size()!=roles.size(): return false
         for i in roles.size():
             if not number(d.enemies[j][i],ARMOUR[int(roles[i])]): return false
-    for i in 2:
-        if not number(d.mag[i],CAPS[i]) or not number(d.stock[i],[30,16][i]+d.used.count(true)*CAPS[i]): return false
+    for i in CAPS.size():
+        if not number(d.mag[i],CAPS[i]) or not number(d.stock[i],Armoury.STOCK[i]+d.used.count(true)*CAPS[i]): return false
     if not d.route is Array or d.route.is_empty(): return false
     if not number(d.route[0],n-1) or d.route[0]!=campaign.start: return false
     var prev := -1
@@ -554,11 +543,22 @@ func valid(d) -> bool:
     return not d.won or (prev==campaign.finish and cleared(d,prev))
 
 func restore_run():
-    var file=FileAccess.open(save_path,FileAccess.READ)
+    var legacy := not FileAccess.file_exists(save_path)
+    var path := save_path.replace("rainline-3-","rainline-2-") if legacy else save_path
+    var file=FileAccess.open(path,FileAccess.READ)
     if not file or file.get_length()>100000: return false
     var decoder := JSON.new()
     if decoder.parse(file.get_as_text())!=OK: return false
     var d=decoder.data
+    if legacy:
+        if not d is Dictionary or d.get("format")!="rainline/2" or d.has("loadout"): return false
+        if not number(d.get("weapon"),1): return false
+        for key in ["mag","stock"]:
+            if not d.get(key) is Array or d[key].size()!=2: return false
+        d.mag.append_array(CAPS.slice(2))
+        d.stock.append_array(Armoury.STOCK.slice(2))
+        d.loadout=arsenal.defaults()
+        d.format="rainline/3"
     if not valid(d): return false
     # Godot decodes JSON numbers as floats. Pass lookup uses integer IDs.
     d.route=d.route.map(func(v): return int(v))
@@ -569,6 +569,12 @@ func restore_run():
     return true
 
 func _unhandled_input(event):
+    if arsenal.open:
+        if event is InputEventKey and event.pressed and not event.echo: arsenal.rack.key(event.keycode)
+        return
+    if event is InputEventMouseButton and event.pressed and active and not choosing:
+        if event.button_index==MOUSE_BUTTON_WHEEL_UP: arsenal.select("slot",state.weapon-1)
+        if event.button_index==MOUSE_BUTTON_WHEEL_DOWN: arsenal.select("slot",state.weapon+1)
     if event is InputEventMouseMotion and active and not choosing:
         player.rotate_y(-event.relative.x*.0023)
         eye.rotation.x=clampf(eye.rotation.x-event.relative.y*.0023,-1.42,1.42)
@@ -578,6 +584,7 @@ func _unhandled_input(event):
         elif not choosing: queued_shot=true
     if event is InputEventKey and event.pressed and not event.echo:
         match event.keycode:
+            KEY_TAB: toggle_rack()
             KEY_ESCAPE: capture(false)
             KEY_N: restart()
             KEY_L: tell("Checkpoint loaded" if restore_run() else "No valid checkpoint")
@@ -591,9 +598,12 @@ func _unhandled_input(event):
                     elif event.keycode>=KEY_1 and event.keycode<=KEY_7:
                         travel(event.keycode-KEY_1)
                     return
+                if event.keycode>=KEY_1 and event.keycode<=KEY_9:
+                    equip(event.keycode-KEY_1)
+                    return
                 match event.keycode:
                     KEY_K: tell("Checkpoint written" if store_run() else "Write failed")
-                    KEY_1, KEY_2: equip(event.keycode-KEY_1)
+                    KEY_C: arsenal.cycle(1)
                     KEY_R: reload_mag()
                     KEY_X: queued_pulse=true
                     KEY_E: activate()
@@ -626,8 +636,8 @@ func _process(dt):
     reticle.modulate=Color("ffbf63") if hit_mark>0 else Color.WHITE
     hud.modulate=Color("ff8070") if damage>0 else Color.WHITE
     var aim := active and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-    eye.fov = 52 if aim else 76
-    gun.position=Vector3(0 if aim else .2,-.117 if aim else -.19,-.24+flash*.5)
+    eye.fov = Armoury.ZOOM[state.weapon] if aim else 76
+    arsenal.pose(aim,flash)
     if rain.visible:
         weather+=dt
         rain.position=player.position
@@ -641,12 +651,11 @@ func _process(dt):
                 if absf(w.x-c.x)<3.25 and absf(w.z-c.z)<2.75 and p.y<3.15: p.y+=11
             rain.multimesh.set_instance_transform(i,Transform3D(tilt,p))
     var k:int = state.weapon
-    for j in indicators.size(): indicators[j].visible=j<state.mag[k]
-    var lead: String = "LE–021   /   RAINLINE    •    "+campaign.levels[site_id()].name+"    /    "+str(site_seed())
+    var lead: String = "LE–022   /   RAINLINE    •    "+campaign.levels[site_id()].name+"    /    "+str(site_seed())
     var warn := ""
     for b in bots:
         if b.wind>0: warn+="   ! "+KINDS[b.i].to_upper()
-    hud.text=lead+"\n%d HP    /    %s   %d + %d    /    %d DRONES    /    RELAY %s"%[state.hp,["SWIFT S6","TERN P4"][k],state.mag[k],state.stock[k],bots.size(),"ON" if state.power[site_id()] else "OFF"]
+    hud.text=lead+"\n%d HP    /    %s   %d + %d    /    %d DRONES    /    RELAY %s"%[state.hp,arsenal.title(k).to_upper()+"   ·   "+arsenal.build.swatches.to_upper(),state.mag[k],state.stock[k],bots.size(),"ON" if state.power[site_id()] else "OFF"]
     if warn: hud.text+="\n"+warn
     var target := relay if not state.power[site_id()] else Vector3(0,0,-24)
     var label := "RELAY" if not state.power[site_id()] else "ARCH"
@@ -662,7 +671,7 @@ func _process(dt):
         elif player.position.distance_to(cache)<2.6 and not state.used[site_id()]: status="E   recover supplies"
         elif player.position.distance_to(ARCH)<2.8 and cleared(state,site_id()): status="E   use arch"
     if player.position.length()>34: status="Storm edge    /    turn back"
-    if not active: status="CLICK TO ENTER    /    N   restart    /    P   rain    /    L   load"
+    if not active: status="CLICK TO ENTER    /    TAB   armoury    /    N   restart    /    P   rain    /    L   load"
     if state.hp<=0: status="SIGNAL LOST    /    N   restart    /    L   load"
     if state.won: status="CAMPAIGN COMPLETE    /    N   restart"
-    hint.text=status+"\nWASD   move     LMB   fire     RMB   focus     1 / 2   equip     R   reload     X   pulse     E   use     K / L   save / load     Esc   pause"
+    hint.text=status+"\nWASD   move     LMB   fire     RMB   focus     1–9   equip     Tab   armoury     R   reload     X   pulse     E   use     K / L   save / load     Esc   pause"

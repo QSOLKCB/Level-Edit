@@ -25,5 +25,6 @@
 | LE-019 · The Exporter | Implemented. [Godot 4 and Three.js adapters, GLB geometry and PhaseOne handoff](EXPORT.md). | Replay spawn, boundaries, scale and gate state in the engines. Verify GLB transforms and lock metadata after import. |
 | LE-020 · Field Command | Implemented. [Export full Godot 4 campaigns](CAMPAIGN.md) with tactical combat, branching travel and portable checkpoints. | Match all three campaign replays, both dock returns and the final inventory. Reject illegal saves without replacing play. |
 | LE-021 · Rainline | Implemented. [Real-time Godot 4 FPS campaigns](RAINLINE.md) with seeded outdoor sites, rain, 14 original models and persistent combat. | Reproduce 1,000 layouts, complete both demo sites, revisit the hub, enforce pass locks and restore a checkpoint. |
+| LE-022 · Field Armoury | Implemented. [Foundry models and skins](RAINLINE.md) in every Rainline export. | Exercise 40 assemblies × 15 finishes, cooldowns, inventory, checkpoint migration and offline export parity. |
 
 Keep each level readable as data, keep the checker usable without a browser and preserve an offline path for humans and agents.

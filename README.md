@@ -4,6 +4,10 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-022 · Field Armoury
+
+Press **Tab** in [Rainline](RAINLINE.md) to inspect and equip nine [Weapon Model Foundry](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY) models. Drag to rotate, select parts and pick a finish. Use **1–9** or the wheel to switch, **C** to cycle paint and **K** to save your kit with the campaign. All 600 combinations ship inside each Godot FPS export.
+
 ## LE-021 · Rainline
 
 In **World Builder** choose **Two-site combat demo** or load **Black Current** and select **This world · FPS ZIP**. Extract the ZIP, import `project.godot` in Godot 4 and press F5. Click to enter. Activate the cyan relay, clear the drones and use the lime arch.

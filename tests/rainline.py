@@ -21,6 +21,12 @@ with tempfile.TemporaryDirectory() as tmp:
         path = root/'examples'/f'{name}.world.json'
         world = json.loads(path.read_bytes())
         payload = subprocess.check_output([*cli, path, '--format','rainline','--seed',str(seed),'--asset'])
+        if name=='rainline' and (root/'build/Level-Edit-AI-Kit.zip').exists():
+            kit=parent/'kit'
+            with zipfile.ZipFile(root/'build/Level-Edit-AI-Kit.zip') as z:
+                z.extractall(kit)
+            assert subprocess.check_output([cli[0],kit/'cli/level-edit.cjs','world',
+                kit/'examples/rainline.world.json','--format','rainline','--asset'],cwd=kit)==payload
         file = client.rainline(world,seed)
         assert file['target'] == 'godot-rainline' and base64.b64decode(file['content']) == payload
         archive = parent/(name+'.zip')
@@ -28,7 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
         folder = parent/name
         with zipfile.ZipFile(archive) as z:
             assert z.testzip() is None
-            assert set(z.namelist()) == {'range.gd','layout.gd','project.godot','world.json','main.tscn','PLAY.txt'}
+            assert set(z.namelist()) == {'armoury.gd','rack.gd','range.gd','layout.gd','project.godot','world.json','main.tscn','PLAY.txt'}
             assert json.loads(z.read('world.json')) == world
             z.extractall(folder)
         scene = (folder/'main.tscn').read_text()
@@ -49,6 +55,6 @@ with tempfile.TemporaryDirectory() as tmp:
         assert result.returncode==0 and 'RAINLINE PASS' in result.stdout and 'ERROR:' not in result.stderr
         if render:
             (root/'build').mkdir(exist_ok=True)
-            for shot in ('landing','shelter'):
+            for shot in ('landing','shelter','armoury','focus'):
                 shutil.copyfile(folder/(shot+'.png'),root/'build'/('rainline-'+shot+'.png'))
             shutil.copyfile(archive,root/'build/Rainline-21021.zip')

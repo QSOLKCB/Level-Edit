@@ -18,7 +18,7 @@ func run():
     print("1000 repeatable layouts, 1000 unique, central lane reserved")
     g=load("res://main.tscn").instantiate()
     root.add_child(g)
-    g.save_path="user://rainline-test-"+str(OS.get_process_id())+".json"
+    g.save_path="user://rainline-3-test-"+str(OS.get_process_id())+".json"
     await physics_frame
     await physics_frame
     assert(g.art.size()==14)
@@ -33,6 +33,7 @@ func run():
     if g.campaign.levels.size()>2:
         await branches()
         return
+    await armoury()
     assert(g.bots.size()==3)
     var click=InputEventMouseButton.new()
     click.pressed=true
@@ -49,6 +50,16 @@ func run():
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png("res://shelter.png")
         g.eye.rotation=Vector3.ZERO
+        g.equip(8)
+        g.arsenal.select("swatches",9)
+        g.set_process(false)
+        g.arsenal.pose(true,0)
+        g.eye.fov=g.arsenal.ZOOM[8]
+        await process_frame
+        await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_png("res://focus.png")
+        g.set_process(true)
+        g.equip(0)
     assert(g.ray(Vector3(0,1,24),Vector3(0,1,-26),1).is_empty())
     for h in g.land_huts:
         assert(g.ray(h+Vector3(0,1,4),h+Vector3(0,1,-4),1).is_empty())
@@ -78,6 +89,8 @@ func run():
     g.reload_mag()
     assert(g.state.mag[0]==6 and g.state.stock[0]==29)
     g.equip(1)
+    g.arsenal.cycle(1)
+    var paint=g.arsenal.build.swatches
     g.player.position=g.relay+Vector3(0,0,1)
     g.activate()
     assert(g.state.power[0])
@@ -87,7 +100,7 @@ func run():
     assert(g.choosing)
     g.travel(0)
     assert(g.site_id()==1 and g.state.weapon==1 and g.state.hp==91 and g.state.stock[0]==29)
-    assert(g.state.mag[1]==2)
+    assert(g.state.mag[1]==2 and g.arsenal.build.swatches==paint)
     await physics_frame
     g.player.position=g.cache
     g.activate()
@@ -162,3 +175,95 @@ func branches():
     assert(not g.valid(bad))
     print("RAINLINE PASS / branches, pass locks and return")
     quit(0)
+
+func press(code):
+    var event=InputEventKey.new()
+    event.pressed=true
+    event.keycode=code
+    g._unhandled_input(event)
+
+func armoury():
+    var a=g.arsenal
+    var configs=0
+    for i in a.NAMES.size():
+        g.equip(i)
+        var options=a.spec.choices
+        for stock in options.get("stock",{"":""}):
+            if stock!="": a.build.stock=stock
+            for optic in options.optic:
+                a.build.optic=optic
+                for front in options.front:
+                    a.build.front=front
+                    for finish in a.finishes():
+                        a.build.swatches=finish
+                        g.equip(i)
+                        assert(a.parts.size()==options.size()+a.spec.base.size())
+                        for id in options: assert(a.parts.has(a.build[id]))
+                        for part in a.parts.values():
+                            assert(part.mesh.get_surface_count()>0)
+                        var coat=a.materials[a.spec.roles[0]]
+                        assert((coat.albedo_texture!=null)==a.library.skins.has(finish))
+                        assert(g.valid(g.state))
+                        a.pose(true,0)
+                        assert(is_equal_approx(a.camera.position.y,a.spec.ads[optic]))
+                        assert(a.camera.fov==40 and a.camera.position.x==0)
+                        configs+=1
+        var start=g.state.mag[i]
+        g.wait=0
+        g.eye.rotation.x=1
+        g.fire()
+        assert(g.state.mag[i]==start-1)
+        press(KEY_C)
+        g.fire()
+        assert(g.state.mag[i]==start-1 and g.wait>0)
+        g.wait=0
+        g.reload_mag()
+        assert(g.state.mag[i]==start and g.state.stock[i]==a.STOCK[i]-1)
+    assert(configs==600 and a.textures.size()==10)
+    print("600 Foundry configurations, all nine magazines and cooldowns")
+    g.restart()
+    g.capture(true)
+    g.queued_shot=true
+    press(KEY_TAB)
+    assert(a.open and not g.active and not g.queued_shot)
+    press(KEY_3)
+    press(KEY_B)
+    press(KEY_F)
+    press(KEY_O)
+    press(KEY_LEFT)
+    assert(a.slot==2 and a.build.stock=="PDW" and a.build.swatches=="Kintsugi")
+    assert(a.parts.has("PDW") and a.parts.has("Sleeve") and a.parts.has("Irons"))
+    await process_frame
+    if DisplayServer.get_name()!="headless":
+        await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_png("res://armoury.png")
+    press(KEY_TAB)
+    assert(not a.open and g.active)
+    g.capture(false)
+    assert(g.store_run())
+    var expected=g.state.loadout.duplicate(true)
+    g.restart()
+    assert(g.restore_run() and g.state.weapon==2 and g.state.loadout==expected)
+    assert(a.parts.has("PDW") and a.build.swatches=="Kintsugi")
+    for value in [null,17,{},[],"Imaginary","Porcelain"]:
+        for key in a.build:
+            var bad=g.state.duplicate(true)
+            bad.loadout[2][key]=value
+            assert(not g.valid(bad))
+    DirAccess.remove_absolute(g.save_path)
+    var legacy=g.state.duplicate(true)
+    legacy.format="rainline/2"
+    legacy.erase("loadout")
+    legacy.mag=[1,2]
+    legacy.stock=[2,3]
+    legacy.weapon=1
+    var path=g.save_path.replace("rainline-3-","rainline-2-")
+    var file=FileAccess.open(path,FileAccess.WRITE)
+    file.store_string(JSON.stringify(legacy))
+    file.close()
+    assert(g.restore_run() and g.state.mag[0]==1 and g.state.stock[1]==3)
+    assert(g.state.weapon==1 and g.state.mag.size()==9 and g.valid(g.state))
+    DirAccess.remove_absolute(path)
+    g.restart()
+    await physics_frame
+    await physics_frame

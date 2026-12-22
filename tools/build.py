@@ -26,12 +26,21 @@ dest.mkdir(exist_ok=True)
 # A standalone browser client with no editor, DOM or network dependencies.
 core=('engine','architect','translator','geometry','exporter','playtester','director','combat','debrief',
       'pathfinder','proving','evolution','world','campaign-rules','campaign-view','rainline-data','campaign','contracts','api','generator','design','factory')
-scripts=[(root/'src'/f'{name}.js').read_text() for name in core]
+scripts=[(root/'src'/f'{name}.js').read_text() for name in core if name!='rainline-data']
 # Keep a copy of the worker source in the offline file. No importScripts over file://.
 worker='\n'.join([*scripts,(root/'src/factory-worker.js').read_text()])
 inline='<script type="text/plain" id="factorySource">'+worker.replace('</script',r'<\/script')+'</script>'
 # The editor checks for the embedded worker synchronously during startup.
 (dest/'Level-Edit.html').write_text(page.replace('<body>','<body>\n'+inline,1))
-# The standalone SDK can also create a worker with no paths or server.
-bundle='// QSOL-IMC · Apache-2.0\n(()=>{\nconst module=undefined;\nconst bundledWorker='+json.dumps(worker)+';\n'+'\n'.join([*scripts,sdk])+'\n})();\n'
+# Reuse the browser core as worker source. The kit's CLI can also read
+# the data alone through CommonJS without initialising a second engine.
+assets=(root/'src/rainline-data.js').read_text()
+worker_entry=(root/'src/factory-worker.js').read_text()
+bundle='\n'.join([
+    '// QSOL-IMC · Apache-2.0', '(()=>{', assets,
+    'if(typeof module!=="undefined")return;',
+    '(function bootstrap(inWorker){', *scripts,
+    'if(inWorker){', worker_entry, 'return;}',
+    "const bundledWorker='('+bootstrap.toString()+')(true);';",
+    sdk, '})(false);', '})();', ''])
 (dest/'LevelEditSDK.js').write_text(bundle)
