@@ -229,6 +229,7 @@
   }
   for(const b of el('Pad').children)b.onclick=()=>{pause();advance(b.dataset.step);};
   panel.onkeydown=e=>{
+    if(el('Target').contains(e.target))return;
     if(el('Game').hidden||!kit||report.atExit||e.altKey||e.metaKey||e.ctrlKey)return;
     if(report.combat){
       const key=({f:'Fire',r:'Reload',x:'Pulse','1':'Swift','2':'Tern','.':'Wait'})[e.key.toLowerCase()];

@@ -821,6 +821,21 @@ with sync_playwright() as p:
         page.click('#wcAuto')
         assert page.inner_text('#wcAuto')=='Auto run'
         page.click('#wcReset')
+
+        # Put both drones in sight. The native selector owns arrows and
+        # numeric type-ahead, even when the player could walk east.
+        encounter=json.loads((root/'examples/current.world.json').read_text())
+        encounter['levels'][0]['layout']['units'][1]['path']=[[5,3]]
+        upload(encounter)
+        at('Flood dock')
+        page.focus('#wcTarget')
+        for key, value in [('2','1'),('ArrowUp','0'),('ArrowDown','1')]:
+            page.keyboard.press(key)
+            assert page.input_value('#wcTarget')==value, key
+        page.keyboard.press('ArrowRight')
+        assert page.get_attribute('#wcSwift','aria-pressed')=='true'
+        assert download('#wcSave')['legs']==[{'level':'dock','actions':''}]
+
         page.click('#wcCombatDemo')
         at('Flood dock')
         assert not page.is_visible('#wcAuto') and not page.is_visible('#wcWalk')
