@@ -56,3 +56,29 @@ The le-campaign/1 result includes solution, optimalSteps, states, journey, curre
 The verifier computes a shortest first visit and a shortest return for each map. It expands reachable pairs of exit level and earned passes. Because every exit requires all local relays, these pairs fully describe future movement costs. Reverse shortest paths give the cheapest continuation. Ties follow link order, then the level engine’s NESW order. Verification rejects an inaccessible finale, a reachable state with no way to finish, unreachable maps and links that can never open. Voluntary loops are allowed if a way out remains.
 
 Use the [SDKs](SDK.md) with `client.world(world)` or `client.world(world, journey)`, or call `level_edit_world` through [MCP](BRIDGE.md). HTTP and Factory request mode accept the same inline API request. Run `bun tests/world.cjs` to compare the campaign solver against an independent tile search over 1,000 seeded worlds.
+
+## LE-017 · The Frontline
+
+Open **World Builder → Black Current**. This loads the four-map demo into the campaign slot. Export the world and journey before replacing an existing run. Movement consumes one turn per tile. Fire with **F**, reload with **R**, switch with **1/2**, use **X** for a contact pulse and **.** to wait. Buttons offer the same actions. Select a visible drone from the target menu. The number matches the board marker. Red means it is winding up an attack. Breaking contact cancels a runner's strike. Move off a heavy's marked tile to dodge.
+
+The Swift S6 carries six rounds and reaches eight tiles. The Tern P4 carries four and reaches four. Switching is free. First activation of a relay restores up to 25 HP and adds a magazine to each reserve. Health, equipment, rounds, reloads and totals travel with you. Drones retain damage, deaths, patrol positions, charges and ambush state on their map. They pause during travel. The spawn tile stays clear. Reach E alive to transfer. Death or the 8,192-turn visit limit ends play until you restart or load a previous journey. Save a checkpoint before a hard fight.
+
+### Author and exchange
+
+Check **Combat campaign** in **Edit world**. Choose a style for missing layouts. **Verify & play** uses the Director to fill those slots. Short maps may have no legal spawn sites. **Layout ↑** imports a checked le-director/1 for the corresponding map. **Regenerate** drops that layout for the next verification. Replacing a map clears its layout. Turning combat off and applying the draft returns to movement-only play.
+
+Use World JSON and Save journey with PhaseOne's Open JSON, world first. The reverse uses Import JSON. When both apps share the GitHub Pages origin and browser storage, use From Level-Edit in PhaseOne or From PhaseOne here to copy the other app's last saved run. Neither overwrites the other app's slot. Movement-only saves retain their original contract.
+
+### Replay
+
+In le-world/2 every level adds a required layout to the original id, map and pass. The le-journey/2 base covers the complete world including layouts. Each leg contains level and actions. Use NESW moves, 1/2 to equip, r/q to reload Swift/Tern, a dot to wait, or s/t/x followed by a zero-based target digit 0–9, a or b for Swift/Tern/pulse. A weapon action requires that slot to be selected. Up to 256 visits and 80,000 action characters fit the existing document limits. The engine replays the log and rejects forged stats or illegal actions. Only a living player at E can travel. Death is a valid replay with complete false.
+
+The world operation returns le-campaign/2 with a combat snapshot. Geometric route hints ignore drones. Solution is null and automatic route playback is unavailable in combat. Require complete true on an actual replay to claim a win.
+
+```sh
+./level-edit world examples/current.world.json --journey examples/current.journey.json --raw
+bun tests/frontline.cjs
+python3 tools/relay.py
+```
+
+The fixture crosses six visits in 131 turns, defeats nine drones and finishes with 40 HP. The final command emits build/level-edit.mjs for the PhaseOne adapter.

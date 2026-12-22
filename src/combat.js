@@ -20,7 +20,7 @@ const Combat=(()=>{
   const letter=id=>id.toString(12);
   const fire=(slot,id)=>'stx'[slot]+letter(id);
   const reload=slot=>slot?'q':'r';
-  function start(kit,layout,settings=defaults){
+  function start(kit,layout,settings=defaults,reserveSpawn=false){
     kit.validate(layout);
     check(sameKeys(settings,['power','armour'])&&Object.values(settings).every(v=>Number.isInteger(v)&&v>=50&&v<=200),
       'Power and armour must be integers from 50 to 200.');
@@ -72,7 +72,7 @@ const Combat=(()=>{
         if(sees){
           if(!canAttack){
             const next=L.directions.map((_,d)=>L.move(g,index(b.at),p.mask,d))
-              .filter(n=>n&&n.pos!==g.exit&&!occupied(n.pos)&&sq(point,xy(n.pos))<distance2)
+              .filter(n=>n&&n.pos!==g.exit&&(!reserveSpawn||n.pos!==g.start)&&!occupied(n.pos)&&sq(point,xy(n.pos))<distance2)
               .sort((a,c)=>sq(point,xy(a.pos))-sq(point,xy(c.pos)))[0];
             if(next)b.at=xy(next.pos);
           }else{b.charge=spec.delay;b.lock=p.pos;}

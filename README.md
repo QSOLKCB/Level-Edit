@@ -2,7 +2,13 @@
 
 [**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
 
-**LE-016 · The World Builder** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**LE-017 · The Frontline** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+
+## Fight a campaign
+
+Open **World Builder → Black Current** for a four-map combat run. Fire twice at the approaching runner, reload and follow the route to the first relay. Take either branch. The dock stays cleared when you return. Health, the selected weapon, both magazines and reserves travel with you.
+
+Choose **Edit world → Combat campaign** to arm another world with suggested or imported Director encounters. Use **Save journey** and **World JSON** to continue in PhaseOne Relay Lab. See the [campaign controls and save format](WORLD.md).
 
 ## Build a campaign
 

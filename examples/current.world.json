@@ -1,0 +1,234 @@
+{
+  "format": "le-world/2",
+  "name": "Black Current",
+  "start": "dock",
+  "finish": "vault",
+  "levels": [
+    {
+      "id": "dock",
+      "pass": "Transit",
+      "map": {
+        "format": "le/1",
+        "name": "Flood dock",
+        "rows": [
+          "###############",
+          "#.....#.....#.#",
+          "#.###.#.###.#.#",
+          "#S....A......E#",
+          "###.###.###.#.#",
+          "#..a..#..~~...#",
+          "###############"
+        ]
+      },
+      "layout": {
+        "format": "le-director/1",
+        "base": "e7d2de873a33fb6dfcb914b41d8835658d4df5defe3dada50dfd6fd2ec6d1abf",
+        "units": [
+          {
+            "kind": "runner",
+            "path": [
+              [
+                4,
+                3
+              ]
+            ]
+          },
+          {
+            "kind": "sentry",
+            "path": [
+              [
+                11,
+                3
+              ]
+            ]
+          }
+        ],
+        "zones": []
+      }
+    },
+    {
+      "id": "mill",
+      "pass": "Rotor",
+      "map": {
+        "format": "le/1",
+        "name": "Rotor mill",
+        "rows": [
+          "#############",
+          "#S....#....b#",
+          "#.###.#.###.#",
+          "#...#...#...#",
+          "#~~.#####B###",
+          "#~~.......E.#",
+          "#############"
+        ]
+      },
+      "layout": {
+        "format": "le-director/1",
+        "base": "db5884dc1bf7bf710939be7853e4bcca14ce6ca144d1b18ba7050a94b45bdd05",
+        "units": [
+          {
+            "kind": "sentry",
+            "path": [
+              [
+                5,
+                1
+              ]
+            ]
+          },
+          {
+            "kind": "runner",
+            "path": [
+              [
+                9,
+                3
+              ],
+              [
+                10,
+                3
+              ]
+            ],
+            "wake": 1
+          }
+        ],
+        "zones": [
+          [
+            7,
+            3,
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "duct",
+      "pass": "Intake",
+      "map": {
+        "format": "le/1",
+        "name": "Intake ducts",
+        "rows": [
+          "#############",
+          "#a...#.....E#",
+          "###..#B######",
+          "#S..A...#...#",
+          "#.##~##.#.#.#",
+          "#...~....b..#",
+          "#############"
+        ]
+      },
+      "layout": {
+        "format": "le-director/1",
+        "base": "eb48906402036ad022cf2ddd6f13d80a8c70bd2b0961f12d87774ae57589876a",
+        "units": [
+          {
+            "kind": "runner",
+            "path": [
+              [
+                5,
+                3
+              ]
+            ]
+          },
+          {
+            "kind": "heavy",
+            "path": [
+              [
+                10,
+                1
+              ]
+            ]
+          }
+        ],
+        "zones": []
+      }
+    },
+    {
+      "id": "vault",
+      "pass": "Core",
+      "map": {
+        "format": "le/1",
+        "name": "Arc vault",
+        "rows": [
+          "###############",
+          "#S....#.......#",
+          "##.##.#.#####.#",
+          "#a..#...#..b#.#",
+          "#...A.....#B.E#",
+          "###############"
+        ]
+      },
+      "layout": {
+        "format": "le-director/1",
+        "base": "abd22930a283e24da2deb9f1cf8217e37bf805a4f236ecc8149404dbe2dae452",
+        "units": [
+          {
+            "kind": "heavy",
+            "path": [
+              [
+                5,
+                1
+              ]
+            ]
+          },
+          {
+            "kind": "runner",
+            "path": [
+              [
+                9,
+                4
+              ]
+            ],
+            "wake": 1
+          },
+          {
+            "kind": "sentry",
+            "path": [
+              [
+                12,
+                4
+              ]
+            ]
+          }
+        ],
+        "zones": [
+          [
+            7,
+            4,
+            1,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "dock",
+      "to": "mill",
+      "requires": []
+    },
+    {
+      "from": "dock",
+      "to": "duct",
+      "requires": []
+    },
+    {
+      "from": "mill",
+      "to": "dock",
+      "requires": []
+    },
+    {
+      "from": "duct",
+      "to": "dock",
+      "requires": []
+    },
+    {
+      "from": "dock",
+      "to": "vault",
+      "requires": [
+        "mill",
+        "duct"
+      ]
+    }
+  ]
+}

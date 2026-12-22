@@ -31,6 +31,9 @@ jobs:
           bun tests/proving.cjs
           bun tests/evolution.cjs
           bun tests/world.cjs
+          bun tests/frontline.cjs
+          python3 tools/relay.py
+          bun build/level-edit.mjs
           bun tests/interface.cjs
           python3 tests/pipes.py
           python3 -S tests/bridge.py
