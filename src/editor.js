@@ -611,7 +611,8 @@ print(json.dumps(Client().run(request), indent=2))`]
   }
   function example(){
     const op=$('apiExample').value,q={api:LevelEdit.version,op};
-    if(op==='world')q.world=clone(tideWorld);
+    if(op==='design')q.brief=clone(emberBrief);
+    else if(op==='world')q.world=clone(tideWorld);
     else if(op==='schema')q.name='request';
     else if(op!=='capabilities')q.map=clone(current);
     if(op==='simulate')Object.assign(q,{agents:24,seed:1});

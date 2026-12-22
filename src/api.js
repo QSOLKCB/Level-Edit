@@ -80,6 +80,7 @@ const LevelEdit=(()=>{
     switch(op){
       case 'capabilities':return meta;
       case 'schema':return schema(q.name);
+      case 'design':return (cjs?require('./design.js'):CampaignDesign).run(q.brief);
       case 'world':return (await Wld.prepare(q.world)).review(q.journey);
       case 'validate':return checked(map);
       case 'revision':return A.revision(map);

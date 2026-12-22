@@ -565,3 +565,19 @@ summary{cursor:pointer}
 #wcLevels .wcItem{flex-wrap:wrap}
 #wcLevels .wcLoadout{display:flex;align-items:center;gap:6px;flex-basis:100%}
 #wcCombatDemo{border-color:#e69b53;color:var(--a)}
+
+/* LE-018 · The brief and its ranked expeditions */
+#designPanel{max-width:min(94vw,900px);max-height:92dvh;overflow:auto}
+#designPanel h2{margin:10px 0}
+#designPanel p,#designPanel label,#designPanel summary{color:var(--muted);font-size:13px;line-height:1.6}
+.briefFields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.briefFields :is(select,input){width:100%;padding:8px;color:inherit;background:#0c141c;border:1px solid #415568;border-radius:6px;font:14px system-ui}
+#designResults{display:grid;gap:12px;overflow-wrap:anywhere}
+#designResults article{background:#0c141c;border:1px solid #344855;border-left:3px solid #71ffcd;border-radius:7px;padding:14px}
+#designResults article p{margin:6px 0}
+#designResults summary{cursor:pointer}
+.designMaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin:12px 0}
+.designMaps figure{margin:0;background:#17232f;border-radius:6px;padding:10px;text-align:center}
+.designMaps canvas{width:100%;max-width:170px;display:block;margin:auto}
+.designMaps figcaption{color:#a9c4d4;font:12px/1.6 var(--mono)}
+@media(max-width:650px){.briefFields{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -142,6 +142,9 @@ class Client:
     def schema(self, name: str) -> Document:
         return self.call("schema", name=name)
 
+    def design(self, brief: Document) -> Document:
+        return self.call("design", brief=brief)
+
     def world(self, world: Document, journey: Document | None = None) -> Document:
         fields = {"world": world}
         if journey is not None:

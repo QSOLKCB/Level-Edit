@@ -19,6 +19,7 @@ assert.deepEqual(patch,json('annex.patch'));
 const next=await level.apply(patch);
 const challenger=await level.recommend({layout});
 const results={
+  design:await client.design(json('ember.brief')),
   world:await client.world(json('tide.world')),capabilities:await client.capabilities(),schema:await client.schema('plan'),
   validate:await level.validate(),inspect:await level.inspect(),compile:await level.compile(),
   revision:await level.revision(),apply:next.source,compare:await level.compare(next),
