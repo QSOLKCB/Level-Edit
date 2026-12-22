@@ -1,0 +1,15 @@
+; QSOL-IMC · Apache-2.0 · Optional starter for the Cinder Exchange scene.
+config_version=5
+
+[application]
+config/name="Level-Edit | Cinder Exchange"
+run/main_scene="res://cinder.tscn"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

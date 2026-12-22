@@ -2,13 +2,16 @@
 import argparse
 import hashlib
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import zipfile
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--relay',type=Path,help='Include a trusted PhaseOne-Relay-Lab.html build and launch it locally')
-relay=parser.parse_args().relay
+parser.add_argument('--samples',action='store_true',help='Add a Godot starter project, Three.js module and GLB for Cinder')
+args=parser.parse_args()
+relay=args.relay
 root=Path(__file__).resolve().parents[1]
 subprocess.run([sys.executable,root/'tools/build.py'],check=True)
 items=['build/Level-Edit.html','AGENTS.md','LICENSE','src/engine.js','src/architect.js','src/translator.js','src/playtester.js','src/director.js','src/combat.js','src/debrief.js','src/pathfinder.js','src/proving.js','examples/cinder.combat.json','examples/cinder.director.json','examples/bypass.run.json','examples/annex.patch.json','tools/check.cjs',
@@ -18,12 +21,20 @@ items+=['API.md','level-edit','cli/level-edit.cjs','src/api.js','src/contracts.j
 items+=['SDK.md','sdk/javascript/index.js','sdk/javascript/index.mjs','sdk/javascript/example.mjs',
         'sdk/python/leveledit/__init__.py','sdk/python/example.py','build/LevelEditSDK.js']
 items+=['examples/current.world.json','examples/current.journey.json','WORLD.md','src/world.js','examples/tide.world.json','examples/tide.journey.json']
+items+=['EXPORT.md','src/geometry.js','src/exporter.js']
 items+=['DESIGN.md','examples/ember.brief.json','examples/ember.expedition.json','src/design.js']
 items+=['BRIDGE.md','cli/mcp.cjs','cli/http.cjs','examples/bridge.py']
 items+=['EVOLUTION.md','src/evolution.js']
 items+=['FACTORY.md','schemas/factory.json','examples/factory.json','src/generator.js','src/factory.js',
         'src/factory-worker.js','cli/worker.cjs','cli/factory.cjs']
-out=root/'build'/('Level-Edit-PhaseOne.zip' if relay else 'Level-Edit-AI-Kit.zip')
+samples={}
+if args.samples:
+    runner=shutil.which('bun') or 'node'
+    samples['Godot/project.godot']=(root/'examples/project.godot').read_bytes()
+    for target,name in [('godot','Godot/cinder.tscn'),('three','examples/cinder.mjs'),('glb','examples/cinder.glb')]:
+        samples[name]=subprocess.check_output([runner,root/'cli/level-edit.cjs','export',
+            root/'examples/cinder.plan.json','--format',target,'--asset'])
+out=root/'build'/('Level-Edit-Exporter.zip' if args.samples else 'Level-Edit-PhaseOne.zip' if relay else 'Level-Edit-AI-Kit.zip')
 if relay:
     items.append('README.md')
     items.append('ROADMAP.md')
@@ -44,6 +55,9 @@ with zipfile.ZipFile(out,'w') as z:
                 raise ValueError('Expected one PhaseOne launch target')
             data=data.replace(remote,b'./PhaseOne-Relay-Lab.html')
             data=data.replace(b'Opening Pages',b'Opening the bundled local player')
+        sums.append(hashlib.sha256(data).hexdigest()+'  '+name+'\n')
+        add(name,data)
+    for name,data in samples.items():
         sums.append(hashlib.sha256(data).hexdigest()+'  '+name+'\n')
         add(name,data)
     add('SHA256SUMS',''.join(sums).encode())

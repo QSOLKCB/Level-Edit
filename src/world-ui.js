@@ -250,6 +250,7 @@
     timer=setInterval(()=>report.atExit?advance('',report.next):advance(report.route[0]),120);
   };
   el('Save').onclick=()=>{pause();download('campaign.journey.json',report.journey,true);};
+  el('Scene').onclick=()=>{pause();showExport(find(report.level).map);};
   el('Export').onclick=()=>download('campaign.world.json',world,true);
   el('Solution').onclick=()=>download('solution.journey.json',report.solution,true);
   el('Reset').onclick=()=>{pause();report=kit.review();draw();persist();message('Journey restarted.');};
