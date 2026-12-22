@@ -180,7 +180,10 @@
   for(const [id,key] of Object.entries({Fire:'f',Reload:'r',Wait:'.',Pulse:'x',Swift:'1',Tern:'2'})){
     el(id).onclick=()=>{
       const slot=report.combat.slot,target=Number(el('Target').value);
+      const control=el(id),focused=document.activeElement===control;
       advance(key==='f'||key==='x'?Combat.fire(key==='x'?2:slot,target):key==='r'?Combat.reload(slot):key);
+      // A kill can disable Fire. Keep subsequent shortcuts inside the dialog.
+      if(focused&&control.disabled)el('Board').focus({preventScroll:true});
     };
   }
   function draw(){
