@@ -4,7 +4,7 @@ Design one original, playable level that meets the user's brief. Return one plai
 
 ## Create a campaign
 
-For a campaign brief, return one le-world/1 document with inline maps following [WORLD.md](WORLD.md). Use `./level-edit world WORLD` or `level_edit_world` and verify the returned solution as a journey. Require complete true on that replay. Check every reachable branch, earned pass, return route and survey. A journey is only valid for its world revision.
+For combat campaigns use le-world/2 with one revision-matched Director layout per level. Replay an le-journey/2 to demonstrate survival. For a movement campaign brief, return one le-world/1 document with inline maps following [WORLD.md](WORLD.md). Use `./level-edit world WORLD` or `level_edit_world` and verify the returned solution as a journey. Require complete true on that replay. Check every reachable branch, earned pass, return route and survey. A journey is only valid for its world revision.
 
 ## Connect through the Bridge
 

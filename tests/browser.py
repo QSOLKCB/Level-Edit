@@ -821,6 +821,57 @@ with sync_playwright() as p:
         page.click('#wcAuto')
         assert page.inner_text('#wcAuto')=='Auto run'
         page.click('#wcReset')
+
+        # Put both drones in sight. The native selector owns arrows and
+        # numeric type-ahead, even when the player could walk east.
+        encounter=json.loads((root/'examples/current.world.json').read_text())
+        encounter['levels'][0]['layout']['units'][1]['path']=[[5,3]]
+        upload(encounter)
+        at('Flood dock')
+        page.focus('#wcTarget')
+        for key, value in [('2','1'),('ArrowUp','0'),('ArrowDown','1')]:
+            page.keyboard.press(key)
+            assert page.input_value('#wcTarget')==value, key
+        page.keyboard.press('ArrowRight')
+        assert page.get_attribute('#wcSwift','aria-pressed')=='true'
+        assert download('#wcSave')['legs']==[{'level':'dock','actions':''}]
+
+        page.click('#wcCombatDemo')
+        at('Flood dock')
+        assert not page.is_visible('#wcAuto') and not page.is_visible('#wcWalk')
+        page.click('#wcFire')
+        page.keyboard.press('f')
+        page.keyboard.press('r')
+        page.click('#wcTern')
+        assert '6/10' in page.inner_text('#wcSwift')
+        save=download('#wcSave')
+        assert save['legs'][0]['actions']=='s0s0r2'
+        page.reload()
+        open_world()
+        assert page.get_attribute('#wcTern','aria-pressed')=='true'
+        page.keyboard.press('d')
+        capture(tag+'-frontline')
+        won=json.loads((root/'examples/current.journey.json').read_text())
+        upload(won)
+        at('Arc vault')
+        assert page.inner_text('#wcHp')=='40 HP'
+        assert 'Campaign complete' in page.inner_text('#wcHelp')
+        page.evaluate("v=>localStorage.setItem('phaseone:relay:1:/PhaseOne/relay.html',JSON.stringify(v))",
+                      dict(world=download('#wcExport'),journey=save))
+        page.evaluate("window.dispatchEvent(new Event('storage'))")
+        page.click('#wcReturn')
+        at('Flood dock')
+        assert download('#wcSave')==save
+        page.click('#wcBuild')
+        page.click('#wcDemo')
+        page.check('#wcArmed')
+        page.click('#wcApply')
+        at('Switchyard')
+        assert download('#wcExport')['format']=='le-world/2'
+        page.click('#wcBuild')
+        page.click('#wcDemo')
+        page.click('#wcApply')
+        page.wait_for_selector('#wcAuto:visible')
         page.keyboard.press('Escape')
         page.wait_for_selector('#worldPanel',state='hidden')
         assert json.loads(page.evaluate("JSON.stringify(current)"))==json.loads((root/'examples/cinder.plan.json').read_text())

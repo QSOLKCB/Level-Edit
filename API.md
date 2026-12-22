@@ -80,7 +80,7 @@ Use `level-edit COMMAND` or `bun cli/level-edit.cjs COMMAND`. Each uppercase pos
 | `pathfind MAP [--layout FILE] [--via X Y]` | Paired candidate routes. Alternatively use `--avoid X Y`. API value is an [x,y] array |
 | `simulate MAP [--layout FILE] [--agents 24] [--seed 1]` | Shortest-route wins, losses, timeouts, turns and win fraction. Seeds increment modulo 2³² |
 | `balance MAP [--layout FILE] [--target 65]` | Proposed power and armour settings using stock baseline |
-| `world WORLD [--journey JOURNEY]` | [Verify a campaign and replay a journey](WORLD.md) with per-level relays, persistent passes and shortest continuations |
+| `world WORLD [--journey JOURNEY]` | [Verify a campaign and replay a journey](WORLD.md) with per-level relays and passes. Version 2 worlds include combat and derive persistent inventory from the action log |
 | `evolve MAP [--layout FILE] [--target 65] [--pace 25] [--generations 3] [--seed 42]` | [Held-out trade-offs between route diversity, pace and difficulty](EVOLUTION.md) |
 | `prove MAP [--layout FILE] [--target 65]` | Proving Ground report for a single encounter change |
 | `recommend MAP [--layout FILE] [--target 65]` | Improved layout only if validated |

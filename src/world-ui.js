@@ -3,6 +3,24 @@
   const el=id=>$('wc'+id),panel=$('worldPanel');
   const key='level-edit:world:1:'+location.pathname;
   let world,kit,report,draft,timer,epoch=0,showRoute=true;
+  const relayKey='phaseone:relay:1:/PhaseOne/relay.html';
+  function relayAvailable(){
+    try{el('Return').hidden=!localStorage.getItem(relayKey);}
+    catch{el('Return').hidden=true;}
+  }
+  addEventListener('storage',relayAvailable);
+  el('Return').onclick=async()=>{
+    pause();
+    try{
+      const data=JSON.parse(localStorage.getItem(relayKey));
+      if(!data?.journey)throw Error();
+      await load(data.world,data.journey);
+    }catch(e){problem(e);}
+  };
+  el('CombatDemo').onclick=async()=>{
+    if(report?.steps&&!confirm('Start Black Current and replace this local journey?'))return;
+    try{await load(clone(currentWorld));}catch(e){problem(e);}
+  };
   function tag(type,label){
     const element=document.createElement(type);
     if(label!==undefined)element.textContent=label;
@@ -34,14 +52,14 @@
     pause();
     el('Game').hidden=build;el('Edit').hidden=!build;
     el('Play').setAttribute('aria-pressed',!build);el('Build').setAttribute('aria-pressed',build);
-    el('Import').disabled=build;
+    el('Import').disabled=el('CombatDemo').disabled=build;
     if(build){
       draft??=clone(world);
       drawDraft();
       message('Edit a copy. Each level awards its pass when you reach E.');
     }else{
       draw();
-      message('Walk with WASD or arrows. Clear levels to unlock connections.');
+      message(instructions());
     }
   }
   // Commit only after checking the entire world and replaying every move.
@@ -57,7 +75,7 @@
     if(remember)persist();
   }
   $('openWorld').onclick=async()=>{
-    panel.showModal();
+    panel.showModal();relayAvailable();
     if(kit){mode(false);return;}
     el('Build').disabled=el('Play').disabled=el('Import').disabled=true;
     let saved,warning='';
@@ -107,6 +125,17 @@
     }
     const cells=g.cells.replace(/[abAB]/g,t=>record.relays&Level.bit(t.toLowerCase())?'.':t);
     Art.board(ctx,{...g,cells},{x:left,y:top,s},showRoute?points:[]);
+    for(const b of report.combat?.bots||[]){
+      if(!b.hp||!b.at)continue;
+      const bx=left+(b.at[0]+.5)*s,by=top+(b.at[1]+.5)*s;
+      ctx.save();ctx.translate(bx,by);ctx.scale(s,s);
+      ctx.fillStyle=b.charge?'#ff5969':({runner:'#ffac60',heavy:'#ffa3cf',sentry:'#8ad9ff'})[b.kind];
+      ctx.strokeStyle='#1c0e1d';ctx.lineWidth=.08;
+      ctx.beginPath();ctx.roundRect(-.39,-.37,.78,.74,.14);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#101821';ctx.font='bold .49px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(b.id+1,0,0);ctx.fillRect(-.39,.35,.78,.1);
+      ctx.fillStyle='#83f7cc';ctx.fillRect(-.39,.35,.78*b.hp/b.max,.1);ctx.restore();
+    }
     ctx.beginPath();ctx.arc(left+(x+.5)*s,top+(y+.5)*s,s*.34,0,2*Math.PI);
     ctx.fillStyle='#081c26';ctx.fill();ctx.lineWidth=s*.095;ctx.strokeStyle='#fff';ctx.stroke();
     ctx.fillStyle='#77ffdc';ctx.fillRect(left+(x+.38)*s,top+(y+.38)*s,.24*s,.24*s);
@@ -114,13 +143,53 @@
       .map(t=>t.toUpperCase()+(record.relays&Level.bit(t)?' ✓':' ○')).join('   ')||'—');
   }
   const find=id=>world.levels.find(l=>l.id===id);
+  function instructions(){
+    return report.combat?'WASD move · 1/2 switch · F fire · R reload · X pulse · . wait. Red drones are charging.':
+      'Walk with WASD or arrows. Clear levels to unlock connections.';
+  }
+  function fight(c){
+    el('Fight').hidden=!c;
+    for(const id of ['Walk','Auto','Solution'])el(id).hidden=!!c;
+    if(!c)return;
+    const live=c.status==='live',w=Combat.weapons[c.slot];
+    el('Hp').textContent=c.hp+' HP';
+    el('Turn').textContent='T'+c.turns+' · '+c.kills+' down';
+    el('Event').textContent=c.status==='lost'?'Signal lost · Restart or import a save':
+      c.status==='limit'?'Turn limit reached · Restart':c.events.join(' / ')||'Relays repair 25 HP and add reserve ammo once.';
+    const target=el('Target'),last=target.value;
+    target.replaceChildren(...c.targets.map(({id,distance2})=>{
+      const b=c.bots[id];
+      return new Option((id+1)+' '+b.kind+' · '+b.hp+' HP'+(b.charge?' · hit in '+b.charge:'')+
+        (distance2>w.range**2?' · far':''),id);
+    }));
+    if(c.targets.some(t=>String(t.id)===last))target.value=last;
+    if(!c.targets.length)target.add(new Option('No line of sight',''));
+    const active=c.targets.find(t=>t.id===Number(target.value));
+    for(const [i,id] of ['Swift','Tern'].entries()){
+      const a=c.ammo[i];
+      el(id).textContent=(i+1)+' '+Combat.weapons[i].name+'  '+a.mag+'/'+a.reserve;
+      el(id).setAttribute('aria-pressed',c.slot===i);
+      el(id).disabled=!live||c.slot===i;
+    }
+    el('Reload').disabled=!live||!c.ammo[c.slot].reserve||c.ammo[c.slot].mag===w.size;
+    el('Wait').disabled=!live;
+    el('Fire').disabled=!live||!active||active.distance2>w.range**2||!c.ammo[c.slot].mag;
+    el('Pulse').disabled=!live||!active||active.distance2!==1;
+  }
+  el('Target').onchange=()=>fight(report.combat);
+  for(const [id,key] of Object.entries({Fire:'f',Reload:'r',Wait:'.',Pulse:'x',Swift:'1',Tern:'2'})){
+    el(id).onclick=()=>{
+      const slot=report.combat.slot,target=Number(el('Target').value);
+      advance(key==='f'||key==='x'?Combat.fire(key==='x'?2:slot,target):key==='r'?Combat.reload(slot):key);
+    };
+  }
   function draw(){
     const r=report,level=find(r.level),record=r.progress.find(p=>p.id===r.level);
     el('Map').textContent=level.map.name;
     el('Visit').textContent='Visit '+record.visits+' · '+r.at.join(', ');
     el('Progress').textContent=r.passes.length+' / '+world.levels.length+' passes';
     el('Stats').textContent=r.steps+' steps · '+r.remaining+' left';
-    board(level,record);
+    fight(r.combat);board(level,record);
     const cards=el('Cards');cards.replaceChildren();
     for(const [i,l] of world.levels.entries()){
       const item=tag('div'),name=tag('div'),p=r.progress[i];
@@ -130,7 +199,7 @@
       if(p.cleared)badge.className='good';
       item.append(miniature(l.map),name,badge);cards.append(item);
     }
-    el('Proof').textContent=r.optimalSteps+' steps · '+r.states+' exit states · '+r.solution.legs.map(l=>l.level).join(' → ');
+    el('Proof').textContent=r.combat?'Geometry only · '+r.optimalSteps+' minimum moves. Survival depends on combat.':r.optimalSteps+' steps · '+r.states+' exit states · '+r.solution.legs.map(l=>l.level).join(' → ');
     const doors=el('Doors');doors.replaceChildren();
     for(const exit of r.exits){
       const label=find(exit.to).map.name;
@@ -142,22 +211,31 @@
     el('Help').textContent=r.complete?'Campaign complete · '+r.steps+' steps · '+(r.steps-r.optimalSteps)+' above minimum':
       r.atExit?'Pass secured. Choose a destination.':'Reach E to travel · '+r.route.length+' steps to exit';
     el('Walk').disabled=r.atExit;el('Auto').disabled=r.complete;
-    for(const b of el('Pad').children)b.disabled=r.atExit;
+    const dead=['lost','limit'].includes(r.combat?.status);
+    if(dead)el('Help').textContent='Run ended · Restart below to try again.';
+    for(const b of el('Pad').children)b.disabled=r.atExit||dead;
     if(r.complete)pause();
   }
   function advance(walk,to){
     const journey=clone(report.journey);
-    if(to)journey.legs.push({level:to,walk:''});
-    else journey.legs.at(-1).walk+=walk;
+    const field=report.combat?'actions':'walk';
+    if(to)journey.legs.push({level:to,[field]:''});
+    else journey.legs.at(-1)[field]+=walk;
     try{
       report=kit.review(journey);draw();persist();
       message(report.complete?'Final exit reached. Journey verified.':report.atExit?'Choose a connection below the map.':
-        'Walk with WASD or arrows. Clear levels to unlock connections.');
+        instructions());
     }catch(e){pause();problem(e);}
   }
   for(const b of el('Pad').children)b.onclick=()=>{pause();advance(b.dataset.step);};
   panel.onkeydown=e=>{
+    if(el('Target').contains(e.target))return;
     if(el('Game').hidden||!kit||report.atExit||e.altKey||e.metaKey||e.ctrlKey)return;
+    if(report.combat){
+      const key=({f:'Fire',r:'Reload',x:'Pulse','1':'Swift','2':'Tern','.':'Wait'})[e.key.toLowerCase()];
+      if(key){e.preventDefault();if(!e.repeat)el(key).click();return;}
+      if(report.combat.status!=='live')return;
+    }
     const d=({arrowup:'N',arrowright:'E',arrowdown:'S',arrowleft:'W',w:'N',d:'E',s:'S',a:'W'})[e.key.toLowerCase()];
     if(d){e.preventDefault();pause();advance(d);}
   };
@@ -183,7 +261,7 @@
     }catch(e){problem(e);}
   }
   el('File').onchange=()=>readFile(el('File'),async data=>{
-    if(data?.format==='le-journey/1')await load(world,data);
+    if(['le-journey/1','le-journey/2'].includes(data?.format))await load(world,data);
     else await load(data);
   });
 
@@ -205,6 +283,8 @@
     if(draft.levels.some(l=>l.id===value))s.value=value;
   }
   function drawDraft(){
+    const armed=draft.format==='le-world/2';
+    el('Armed').checked=armed;el('StyleLabel').hidden=!armed;
     el('Name').value=draft.name;
     choose('Start',draft.start);choose('Finish',draft.finish);
     choose('From',el('From').value);choose('To',el('To').value||draft.finish);
@@ -219,7 +299,7 @@
       item.append(name,label,button('Open',()=>{replace(clone(l.map));panel.close();}),
         button('Replace',()=>{
           if(!Level.check(current).ok)return message('Resolve editor map issues first.',true);
-          l.map=clone(current);drawDraft();
+          l.map=clone(current);delete l.layout;drawDraft();
         }),button('Remove',()=>{
           draft.levels.splice(i,1);
           draft.links=draft.links.filter(c=>c.to!==l.id&&c.from!==l.id&&!c.requires.includes(l.id));
@@ -227,6 +307,18 @@
           if(draft.finish===l.id)draft.finish=draft.levels.at(-1)?.id||'';
           drawDraft();
         }));
+      if(armed){
+        const file=tag('input');file.type='file';file.accept='.json';file.hidden=true;
+        file.onchange=()=>readFile(file,async data=>{
+          const kit=await Director.prepare(l.map);
+          kit.validate(data);l.layout=data;drawDraft();
+        });
+        const tools=tag('div');tools.className='wcLoadout';
+        tools.append(tag('small',l.layout?l.layout.units.length+' drones':'Suggest on verify'),
+          button('Layout ↑',()=>file.click()),file);
+        if(l.layout)tools.append(button('Regenerate',()=>{delete l.layout;drawDraft();}));
+        item.append(tools);
+      }
       levels.append(item);
       const tick=tag('input'),need=tag('label');
       tick.type='checkbox';tick.value=l.id;need.append(tick,l.id);needs.append(need);
@@ -239,6 +331,10 @@
     });
     if(!draft.links.length)links.append(tag('p','Add a connection from the start to the next level.'));
   }
+  el('Armed').onchange=()=>{
+    draft.format=el('Armed').checked?'le-world/2':'le-world/1';
+    drawDraft();
+  };
   el('Name').oninput=()=>{draft.name=el('Name').value;};
   el('Start').onchange=()=>{draft.start=el('Start').value;};
   el('Finish').onchange=()=>{draft.finish=el('Finish').value;};
@@ -260,7 +356,12 @@
   };
   el('Apply').onclick=async()=>{
     const candidate=clone(draft);
-    try{await load(candidate,Architect.canonical(candidate)===Architect.canonical(world)?report.journey:undefined);}
+    try{
+      for(const level of candidate.levels){
+        if(candidate.format==='le-world/1')delete level.layout;
+        else if(!level.layout)level.layout=(await Director.prepare(level.map)).suggest(el('Style').value);
+      }
+      await load(candidate,Architect.canonical(candidate)===Architect.canonical(world)?report.journey:undefined);}
     catch(e){problem(e);}
   };
 })();

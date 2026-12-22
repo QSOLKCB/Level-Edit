@@ -31,10 +31,10 @@ const InterfaceContracts=(()=>{
   define('recommend','Return an improved Director layout or NO_IMPROVEMENT.',['map'],trial);
   define('versus','Compare two layouts on paired agents.',['map','layout','challenger'],{target:'goal'});
 
-  define('world','Verify campaign links, find a shortest journey and replay a save.',['world'],{journey:'journey'});
+  define('world','Verify campaign links, geometric routes and movement or combat saves.',['world'],{journey:'journey'});
   const fields={world:'world',name:'schemaName',map:'source',other:'source',patch:'patch',run:'run',layout:'director',
     challenger:'director',combat:'combat',turn:'turn'};
-  const formats={world:'le-world/1',journey:'le-journey/1',plan:'plan/1',level:'le/1',patch:'patch/1',director:'le-director/1',run:'le-run/1',combat:'le-combat/1'};
+  const formats={combatWorld:'le-world/2',combatJourney:'le-journey/2',world:'le-world/1',journey:'le-journey/1',plan:'plan/1',level:'le/1',patch:'patch/1',director:'le-director/1',run:'le-run/1',combat:'le-combat/1'};
   const schemas=[...Object.keys(formats),'source','request','response'];
   const exitCodes={0:'success',1:'rejected',2:'input',3:'internal'};
   const meta={api,cli,offline:true,deterministic:true,formats,schemas,limits,exitCodes,
@@ -68,10 +68,17 @@ const InterfaceContracts=(()=>{
   const envelope={api:literal(api),id:one(id,{type:'null'}),op:one(op,{type:'null'})};
   const levelId=str(1,20,'^[a-z][a-z0-9-]*$');
   const defs={
-    world:obj({format:literal(formats.world),name:title,start:levelId,finish:levelId,
+    world:one(ref('travelWorld'),ref('combatWorld')),
+    journey:one(ref('travelJourney'),ref('combatJourney')),
+    combatWorld:obj({format:literal(formats.combatWorld),name:title,start:levelId,finish:levelId,
+      levels:arr(obj({id:levelId,pass:{...title,maxLength:24},map:ref('source'),layout:ref('director')}),2,8),
+      links:arr(obj({from:levelId,to:levelId,requires:{...arr(levelId,0,8),uniqueItems:true}}),1,56)}),
+    combatJourney:obj({format:literal(formats.combatJourney),base:hash,
+      legs:arr(obj({level:levelId,actions:str(0,80000,'^(?:[NESW.rq12]|[stx][0-9ab])*$')}),1,256)}),
+    travelWorld:obj({format:literal(formats.world),name:title,start:levelId,finish:levelId,
       levels:arr(obj({id:levelId,pass:{...title,maxLength:24},map:ref('source')}),2,8),
       links:arr(obj({from:levelId,to:levelId,requires:{...arr(levelId,0,8),uniqueItems:true}}),1,56)}),
-    journey:obj({format:literal(formats.journey),base:hash,
+    travelJourney:obj({format:literal(formats.journey),base:hash,
       legs:arr(obj({level:levelId,walk:{...walk,maxLength:80000}}),1,256)}),
     plan:obj({format:literal(formats.plan),...common,size:tuple(int(5,48),int(3,32)),
       links:arr(link,0,256),marks:arr(tuple(X,Y,tile),0,256)},['format','name','size','rooms','links','marks']),

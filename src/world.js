@@ -3,6 +3,8 @@ const WorldBuilder=(()=>{
   const node=typeof module!=='undefined';
   const L=node?require('./engine.js'):Level;
   const A=node?require('./architect.js'):Architect;
+  const D=node?require('./director.js'):Director;
+  const C=node?require('./combat.js'):Combat;
   const bytes=value=>new TextEncoder().encode(value);
   function check(ok,code,message,path){
     if(!ok)throw Object.assign(Error(message),{issue:{code,message,...(path?{path}:{})}});
@@ -70,6 +72,7 @@ const WorldBuilder=(()=>{
     check(json&&bytes(json).length<=100000,'WORLD_SIZE','Keep the campaign within 100,000 bytes.');
     const world=JSON.parse(json);
     shape(world,['format','name','start','finish','levels','links'],'world');
+    if(world.format==='le-world/2')return prepareCombat(world);
     check(world.format==='le-world/1'&&title(world.name,52),'WORLD','Use le-world/1 and a campaign name.');
     list(world.levels,2,8,'levels');list(world.links,1,56,'links');
     const ids=new Map(),badges=new Set();
@@ -159,6 +162,71 @@ const WorldBuilder=(()=>{
         solution,journey,steps,progress,level:id,at:[pos%g.w,Math.floor(pos/g.w)],atExit,complete,
         passes:levels.filter((_,i)=>progress[i].cleared).map(l=>l.pass),exits,
         remaining:route.length+state.cost,route,next:state.best?levels[state.best.next.i].id:null};
+    }
+    return {base,review};
+  }
+  // Version 2 keeps the v1 graph proof and adds a Director overlay per map.
+  // Only the action history crosses the save boundary. All stats are derived.
+  async function prepareCombat(world){
+    list(world.levels,2,8,'levels');
+    const plain=world.levels.map((level,i)=>{
+      shape(level,['id','map','pass','layout'],'levels.'+i);
+      const {id,map,pass}=level;
+      return {id,map,pass};
+    });
+    const graph=await prepare({...world,format:'le-world/1',levels:plain});
+    const kits=new Map();
+    for(const {id,map,layout} of world.levels){
+      const kit=await D.prepare(map);
+      kit.validate(layout);
+      kits.set(id,{kit,layout});
+    }
+    const hash=await globalThis.crypto.subtle.digest('SHA-256',bytes(A.canonical(world)));
+    const base=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+    function review(journey={format:'le-journey/2',base,legs:[{level:world.start,actions:''}]}){
+      shape(journey,['format','base','legs'],'journey');
+      check(journey.format==='le-journey/2','JOURNEY','Choose a combat journey.');
+      check(journey.base===base,'STALE','This journey belongs to a different campaign revision.');
+      list(journey.legs,1,256,'legs');
+      let length=0;
+      const legs=journey.legs.map((leg,i)=>{
+        shape(leg,['level','actions'],'legs.'+i);
+        check(typeof leg.actions==='string'&&(length+=leg.actions.length)<=80000,
+          'JOURNEY_LIMIT','Use at most 80,000 action characters.');
+        check(/^(?:[NESW.rq12]|[stx][0-9ab])*$/.test(leg.actions),'COMBAT','Invalid action.');
+        return {level:leg.level,walk:leg.actions.replace(/[^NESW]/g,'')};
+      });
+      const route=graph.review({format:'le-journey/1',base:graph.base,legs});
+      const sessions=new Map();
+      let match,slot=0,turns=0;
+      for(const {level,actions} of journey.legs){
+        const {kit,layout}=kits.get(level);
+        const carried=match?.p;
+        if(!sessions.has(level))sessions.set(level,C.start(kit,layout,C.defaults,true));
+        match=sessions.get(level);
+        const {p}=match;
+        if(carried){
+          check(carried.status==='won','COMBAT','Survive the previous level before travelling.');
+          // Enemy health, patrol clocks, ambush triggers and relays stay in
+          // their own session. Only the player's inventory and totals travel.
+          const {hp,ammo,spent,kills}=carried;
+          Object.assign(p,{pos:kit.g.start,status:'live',hp,ammo,spent,kills,events:[],turn:0,log:''});
+        }
+        for(let i=0;i<actions.length;){
+          check(p.status==='live','COMBAT','Cannot act after the encounter ends.');
+          const c=actions[i++];
+          if(c==='1'||c==='2'){slot=Number(c)-1;continue;}
+          if('strq'.includes(c))check((slot?'tq':'sr').includes(c),'COMBAT','Switch weapons first.');
+          match.step('stx'.includes(c)?c+actions[i++]:c);
+          turns++;
+        }
+      }
+      const {p,bots}=match;
+      const targets=match.targets().map(b=>({id:b.id,distance2:match.dist(b)}));
+      const combat={hp:p.hp,slot,ammo:p.ammo,status:p.status,turns,kills:p.kills,spent:p.spent,
+        events:p.events,bots,targets,walk:legs.at(-1).walk};
+      // A shortest geometric path makes no promise of combat survival.
+      return {...route,format:'le-campaign/2',base,journey,solution:null,combat};
     }
     return {base,review};
   }

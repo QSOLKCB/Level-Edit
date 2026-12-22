@@ -552,3 +552,16 @@ summary{cursor:pointer}
   .wcTop h2{flex-basis:100%}#worldPanel{padding:13px}#worldPanel button{font-size:12px;padding:8px}
   #wcStorage{width:100%}#wcPad{width:100%}#wcPad button{flex:1}
   .wcInfo b{font-size:15px}#wcLevels label{width:98px}}
+
+/* World Builder • combat campaign */
+#wcFight{margin-top:8px;padding:10px;border:1px solid #405064;background:#0d171e;border-radius:7px}
+#wcFight .wcBar{gap:5px;margin-bottom:6px}
+#wcHp{font:700 16px var(--mono);color:var(--cool)}
+#wcTurn,#wcEvent{font:12px/1.4 var(--mono);color:#ffcb93}
+#wcTurn{margin-right:auto;color:var(--muted)}
+#wcFight button{padding:6px 9px}
+#wcFight button[aria-pressed=true]{color:var(--cool);border-color:var(--cool);opacity:1}
+#worldPanel #wcTarget{flex:1;min-width:165px;width:auto;font:12px var(--mono)}
+#wcLevels .wcItem{flex-wrap:wrap}
+#wcLevels .wcLoadout{display:flex;align-items:center;gap:6px;flex-basis:100%}
+#wcCombatDemo{border-color:#e69b53;color:var(--a)}

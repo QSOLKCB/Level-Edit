@@ -1,0 +1,30 @@
+{
+  "format": "le-journey/2",
+  "base": "69764017e06aabea0fb7d53faf72883c534f02a0b7f881c29dcb827ca3385669",
+  "legs": [
+    {
+      "level": "dock",
+      "actions": "s0s0EESSNNs1s1s1EEEEEEEEEE"
+    },
+    {
+      "level": "mill",
+      "actions": "2t0t0EEEESSEENNEEEESSt1WWSSE"
+    },
+    {
+      "level": "dock",
+      "actions": "EEEEEEEEEEEE"
+    },
+    {
+      "level": "duct",
+      "actions": "EENNWWEEt0ESSEEESSEEWWNNWNNqt1t1t1EEEEE"
+    },
+    {
+      "level": "dock",
+      "actions": "EEEEEEEEEEEE"
+    },
+    {
+      "level": "vault",
+      "actions": "t0qt0t0ESSWEESEEEEt1EENEESt2qt2EE"
+    }
+  ]
+}
