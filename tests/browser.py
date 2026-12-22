@@ -837,10 +837,15 @@ with sync_playwright() as p:
         assert download('#wcSave')['legs']==[{'level':'dock','actions':''}]
 
         page.click('#wcCombatDemo')
+        # The preceding two-target fixture has the very same map name.
+        # Wait for the verified demo layout before sending the first shot.
+        page.wait_for_function("document.querySelector('#wcTarget').options.length===1 && document.querySelector('#wcTarget').value==='0'")
         at('Flood dock')
         assert not page.is_visible('#wcAuto') and not page.is_visible('#wcWalk')
         page.click('#wcFire')
+        assert '5/12' in page.inner_text('#wcSwift')
         page.keyboard.press('f')
+        assert '4/12' in page.inner_text('#wcSwift')
         page.keyboard.press('r')
         page.click('#wcTern')
         assert '6/10' in page.inner_text('#wcSwift')
