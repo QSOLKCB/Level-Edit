@@ -13,6 +13,7 @@ from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
 from offline_pair import coord as tile_coord, paired_launch
+from repair import repair_bench
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'build'
@@ -553,6 +554,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':1440,'height':900})
         page.keyboard.press('Escape')
     def survey():
+        repair_bench(page, capture)
         assert 'Survey passed' in page.inner_text('#status')
         page.click('#examples')
         page.click('#samples button:last-child')

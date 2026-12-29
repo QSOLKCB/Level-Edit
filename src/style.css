@@ -91,7 +91,10 @@ dialog::backdrop{background:#04090fc9}
 .check button.proof{margin:6px 0 2px;padding:4px 8px;color:#ffc4ac;background:#3c2624;border-color:#74463a}
 #trace{border:1px solid #904e46;background:#221e24;padding:12px;border-radius:6px;color:#ffb39e;font-size:13px}
 #step{display:block;margin-top:6px;color:var(--text);font:12px var(--mono)}
-#scrub{width:100%;accent-color:#ff8870;margin:10px 0}
+#trace .row{margin:9px 0;gap:6px}
+#trace .row button{font:20px/1 var(--mono);padding:5px 9px}
+#scrub{flex:1;min-width:0;accent-color:#ff8870;margin:0}
+#repair{width:100%;padding:8px 3px;font-size:12px;margin-bottom:6px;white-space:normal}
 #normal{font-size:12px;width:100%;padding:6px 0}
 @media(min-width:1100px){main{grid-template-columns:minmax(0,1fr) 324px}section{padding:17px 21px}}
 @media(max-width:760px){#checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:0 10px}}
@@ -123,6 +126,30 @@ figure canvas{width:100%;display:block}
 summary{cursor:pointer}
 #source.review .actions{padding:4px 0}
 #source.review #feedback{padding:8px 0}
+/* Compare a wall on the selected survey trace. */
+#source.repair #legend{display:none}
+#repairDelta{font:600 13px var(--mono);color:var(--a);white-space:nowrap}
+#source.repair #explain{overflow-wrap:anywhere;color:#cbd9e6}
+#source.repair #panes{max-width:min(100%,114vh);margin:auto}
+#repairInfo .row{justify-content:space-between;margin:14px 0 6px}
+#repairInfo .caption{margin:0}
+#repairTrace{font-size:12px;padding:5px 8px}
+#repairRules{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;text-align:left}
+#repairRules th,#repairRules td{padding:7px 10px;overflow-wrap:anywhere}
+#repairRules th{font-weight:600}
+#repairRules th:first-child{width:26%}
+#repairRules thead{background:#1c2a37;color:#bdcdd9}
+#repairRules tbody tr{border-top:1px solid var(--line)}
+#repairRules .untested{color:var(--muted)}
+#source.repair #detail{color:var(--muted);padding-bottom:0}
+#source.repair .actions{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:760px){
+  #repairRules{font-size:12px}
+  #repairRules th,#repairRules td{padding:7px 4px;vertical-align:top}
+  #repairInfo .row{flex-wrap:wrap}
+  #source.repair .actions{display:flex;justify-content:space-between;gap:4px}
+  #source.repair .actions button{padding:8px 6px}
+}
 #playName{overflow-wrap:anywhere}
 #pos{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44%}
 #brush,#hint{flex-shrink:0}

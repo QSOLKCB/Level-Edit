@@ -4,6 +4,10 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-R002 · The Repair Bench
+
+Try a wall on a failing route before changing your map. Open **Maps → Foundry Bypass**, trace the skipped checkpoint in **The Surveyor** and select **Preview wall at (9, 5)**. Compare both routes and every rule, then save the patch or apply it as one edit. [Walk through the repair](#find-a-forbidden-shortcut)
+
 ## LE-022 · Field Armoury
 
 Press **Tab** in [Rainline](RAINLINE.md) to inspect and equip nine [Weapon Model Foundry](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY) models. Drag to rotate, select parts and pick a finish. Use **1–9** or the wheel to switch, **C** to cycle paint and **K** to save your kit with the campaign. All 600 combinations ship inside each Godot FPS export.
@@ -284,11 +288,25 @@ Use **Save plan** below Validation for an editable construction file. Normal pai
 
 ## Find a forbidden shortcut
 
-Choose **Maps → Foundry Bypass**. The map is playable but fails its design brief. It takes 14 steps to finish instead of the requested 20, and a shortcut skips the amber checkpoint.
+Choose **Maps → Foundry Bypass**. The shortest route takes 14 steps, below the minimum of 20. It skips the amber checkpoint at **(9, 2)**.
 
-1. Choose **Trace route** under the failed checkpoint. Step 7 of the highlighted route lands at **(9, 5)**. Scrub the slider or use its arrow keys to inspect the exact grid coordinates.
-2. Select **Wall** and paint that tile. The solution now takes 20 steps, crosses the checkpoint and leaves the blue room optional. Undo to reopen the shortcut.
-3. Select **Playtest → Run route** to replay the highlighted path. **Return to shortest route** clears the inspection.
+1. In **The Surveyor** choose **Trace route** under the failed checkpoint. The slider starts at step 7, **(9, 5)**. Use the arrows or scrub to inspect another step. The bench offers a wall only on plain floor.
+2. Choose **Preview wall at (9, 5)**. The proposed route goes through the valve house in 20 steps. Every solution visits the checkpoint and Drain stays reachable and optional. Expand the tile change to inspect the exact routes and source revisions.
+3. Choose **Save patch** to download `foundry-bypass.patch.json` without editing the draft. **Cancel** or Escape returns to the same trace step and preserves undo and redo. **Apply patch** makes one edit. Undo returns to 14 steps and redo restores 20.
+4. Choose **Playtest → Run route** to walk the result or [send it to the offline player](#play-the-offline-pair). Reopening the original patch on the repaired map gives a stale revision error.
+
+The comparison shows the two shortest routes. When the failing trace differs from the current shortest route, **Show failing trace** displays it on the left. A longer bypass still fails a checkpoint. If the exit is blocked, the survey remains untested. Save and apply require a winning route and all rules to pass. For direct editing, you can still select **Wall** and paint a tile on the main map.
+
+### Check a saved repair
+
+Run these commands against the original editable plan. `revision` works on a structurally valid draft even when `inspect` rejects its survey. The dry run reports the proposed revision and changes without writing the map.
+
+```sh
+./level-edit revision examples/bypass.plan.json --raw
+./level-edit apply examples/bypass.plan.json foundry-bypass.patch.json --dry-run --raw
+```
+
+For this repair the only changed cell is `[9, 5, ".", "#"]`. The plan retains its rooms, links and survey. A tile map uses the same workflow with a base revision computed from its own source.
 
 ### Write a design brief
 

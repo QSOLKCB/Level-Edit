@@ -6,7 +6,7 @@
 
 Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
 
-[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **LE-R001 is implemented. LE-R002 through LE-R012 are proposals.** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **2 of 12 refinements implemented. Next is [LE-R003 · The Drafting Table](#le-r003--the-drafting-table).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
 
 | Stage | First question | Work |
 | --- | --- | --- |
@@ -42,12 +42,12 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 ### LE-R002 · The Repair Bench
 
-**First editor upgrade.** [Surveyor](README.md#find-a-forbidden-shortcut) can trace a failure and [Architect](README.md#compare-a-change-before-you-accept-it) can preview a patch. Connect them so the designer can try a wall on a failing trace without first changing the source or hand-writing JSON.
+**Implemented.** [The Repair Bench](README.md#find-a-forbidden-shortcut) connects a Surveyor trace to Architect’s patch preview. The [browser regression](tests/repair.py) first stopped at the missing preview control on [the merged R001 base](https://github.com/QSOLKCB/Level-Edit/commit/bdd8024e804c48842e24eef31d0d92fc6f6bab71).
 
-- [ ] On [Foundry Bypass](examples/bypass.plan.json), show the 14-step shortcut, the skipped checkpoint at (9, 2) and the minimum of 20. Step 7 of the shortcut is **(9, 5)**. Let the designer choose that cell and preview a wall.
-- [ ] Compare both routes and every rule. The new shortest route takes 20 steps, all solutions visit the checkpoint and Drain remains reachable and optional. Use [the solver](src/engine.js) for the full check. The [six-step detour fixture](tests/survey.cjs) shows why one winning route is insufficient.
-- [ ] Save a `patch/1` against the full source revision. A failed survey can make `inspect` fail. Use `revision` for a structurally valid draft, then compare `apply --dry-run` with the preview. Never weaken the survey to accept a patch.
-- [ ] Cancel leaves the draft, history and current trace intact. Apply once, undo to 14, redo to 20, then reject the old patch as `STALE`. Preserve plan rooms and links. Cover tile sources, a blocked exit, an absent route and a late preview after switching maps.
+- [x] On [Foundry Bypass](examples/bypass.plan.json), the 14-step shortcut skips (9, 2) and fails the 20-step minimum. Previewing a wall at step 7 **(9, 5)** gives a 20-step shortest route. All solutions cross the checkpoint. Drain is reachable and skippable.
+- [x] Compare both routes and every rule with the [solver](src/engine.js). The [six-step detour](tests/survey.cjs) fails despite a four-step shortest route through the checkpoint. A second fixture still fails after closing just one of two detours.
+- [x] Save a `patch/1` using `revision` on the failing draft. [CLI dry runs](README.md#check-a-saved-repair) matched the plan and tile previews. The plan changed one mark, preserving rooms, links and survey. Apply, undo and redo gave 20, 14 and 20 steps. The old patch was rejected as `STALE`.
+- [x] Cancel preserved the draft, trace and both history stacks. In the 5 × 3 corridor `#S.E#`, a wall blocks the exit and disables save and apply. An unsolved map has no trace. A delayed revision after switching maps could not open an old preview. The [offline pair](tests/offline_pair.py) replayed Cinder at 76 steps and the bench repair at 20.
 
 ### LE-R003 · The Drafting Table
 
