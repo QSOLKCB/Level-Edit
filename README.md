@@ -4,6 +4,12 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-R006 · The Deciding Turn
+
+Open **Proving Ground · Balance** on Cinder Exchange. Keep **Shortest** and seed **208**. Both agents reload Swift on turn 69. Only the original takes damage. Choose **First response change** to see the sentry charge one turn earlier, then **First player change** to see the hit.
+
+Select a visited tile or the HP chart to move both recordings together. **Branch original** or **Branch trial** opens a playable copy at the selected live turn. Use **Save run** before closing the branch to keep it. [Follow the comparison turn by turn](#follow-the-deciding-turn).
+
 ## LE-R005 · The Campaign Graph
 
 Open **World Builder → Graph** to follow a campaign without moving the player. Choose a visit to see the passes earned by then and which departures are open. Select a level to see its map and trail. **Connections** returns to the graph.
@@ -174,11 +180,30 @@ On the standard Cinder layout the search picks a change from sentry to heavy for
 The worst gap to the target falls from 40.0 to 26.7 percentage points. The mean gap drops from 27.1 to 20.8 points. Both easier routes move **further** above target. Inspect the trade-off before accepting the change. Pathfinder uses a different set of seeds, so its results can differ.
 
 1. Choose a target. **Find one edit** tests legal one-tile patrol shifts, reversals and role changes. **Compare layout…** tests a separate Director JSON file against the same draft, including layouts from an AI author. Changing the target keeps the imported comparison until you choose **Find one edit**.
-2. Select a route and an agent. **First change** jumps to the first different action, HP or outcome. On the shortest route, seed 208 first differs at turn 69. Scrub both fights or press **Play**. The white ring is the player and numbered diamonds are active drones. An ended fight stays at its final turn.
-3. **Original run** and **Trial run** download complete Combat Lab recordings for the selected agent. Open them on the same map to branch in Debrief. **Report** exports the layouts, routes, outcomes and scores.
+2. Select a route and an agent. Choose a moment in **The deciding turn**, scrub both fights or press **Play**. The comparison opens on the first change to the player when one exists. Each HP trace stops at the end of its recording. The shorter fight holds its final map while the other continues.
+3. **Original run** and **Trial run** download the complete Combat Lab recordings. **Report** exports the layouts, routes, outcomes and scores. To try an alternative command, branch from a live turn immediately before it. Closing Combat Lab returns to the paused comparison. The two recordings, Director draft and **Last fight** stay intact.
 4. **Stage in Director** is available when validation confirms a closer fit. It creates one undoable draft change. Use **Undo** to revert, **Save layout** to keep the JSON, or **Apply & fight** to play. Closing the comparison leaves the draft alone.
 
 The search uses seeds 1–12, then checks the selected layout on 201–224. Both layouts face the union of their distinct Pathfinder walks, including a new low-exposure route if the edit creates one. These fixed samples describe the game agents. They cannot predict a human clear rate. Repeated comparisons reuse the same validation agents.
+
+### Follow the deciding turn
+
+On Cinder's shortest route at seed 208 the layout change matters before either agent can make a different decision.
+
+| Turn | What to look for |
+| --- | --- |
+| 0 | **First game state difference** shows drone 5 at (5, 2) with 70 HP as a sentry and 115 HP as a heavy. |
+| 67 | At (5, 8) the player has cover to the north. The wall at (5, 6) blocks the ray from drone 5. |
+| 68 | **First response change** shows the move west to (4, 8). The line is clear. At √37 ≈ 6.08 tiles the sentry is in range (7) and starts charging. The heavy is out of range (5). |
+| 69 | **First player change** shows the same reload on both sides. The sentry hits for 22 HP, leaving 21 against the trial's 43. |
+| 72–73 | The sentry removes the last 21 HP on turn 72. All 72 commands match. **First command difference** marks the trial's extra Swift shot on turn 73. Seed 207 instead has two different commands on that turn. |
+| 92 | **Final outcome** shows the trial reaching the exit with 68 HP. |
+
+The first state comparison checks player position, HP, relays, ammo, shots, kills and status, plus triggers and active drones by number. A response is the first differing field that changed on either side after spawn. The gold square marks the player's tile at that response. Choose a visited tile repeatedly to cycle through its turns. The HP chart uses amber for the original and dashed mint for the trial.
+
+Blue squares show adjacent solid tiles and the first obstruction on a highlighted ray. Cover counts blocked sides out of four. The sight readout uses post-turn positions, the current relay mask and the drone's range. A clear line alone does not guarantee an attack. Red rays identify actual hits. To check a run against itself, use **Compare layout…** with the original Director layout and choose the same seed.
+
+Proving Ground uses validation seeds **201–224**, giving 6/24 original and 12/24 trial clears on the shortest route. [Pathfinder](#compare-routes-in-the-same-fight) uses **101–124** on one layout, giving 10/24 shortest and 21/24 low exposure. Keep the two comparisons separate.
 
 ### Reproduce the comparison offline
 
@@ -411,6 +436,7 @@ bun tests/combat.cjs
 bun tests/debrief.cjs
 bun tests/pathfinder.cjs
 bun tests/proving.cjs
+bun tests/decision.cjs
 bun tests/world.cjs
 bun tests/graph.cjs
 python3 -S tests/bridge.py

@@ -674,31 +674,45 @@
     </div>
     <div id="pgColumns">
       <div id="pgCompare">
-        <div class="dbar"><small>PAIRED REPLAY</small>
+        <div class="dbar"><small>Paired replay</small>
           <select id="pgSeed" aria-label="Agent and result before and after"></select>
-          <div class="spacer"></div><button id="pgDiff">First change</button>
+          <div class="spacer"></div><span id="pgTile"></span>
         </div>
         <div id="pgPair">
           <div class="pgCard">
             <div class="pgHead"><b>Original</b><span id="pgLeftHp"></span></div>
             <canvas id="pgLeft" aria-label="Original encounter replay"></canvas>
             <div class="pgEvent" id="pgLeftEvent"></div>
+            <div class="pgSight" id="pgLeftSight"></div>
+            <button id="pgLeftBranch">Branch original</button>
           </div>
           <div class="pgCard">
             <div class="pgHead"><b>Trial</b><span id="pgRightHp"></span></div>
             <canvas id="pgRight" aria-label="Trial encounter replay"></canvas>
             <div class="pgEvent" id="pgRightEvent"></div>
+            <div class="pgSight" id="pgRightSight"></div>
+            <button id="pgRightBranch">Branch trial</button>
           </div>
         </div>
+        <div id="pgInsight"></div>
+        <canvas id="pgTimeline" width="1600" height="112" aria-label="Health over time. Original in amber, trial in mint. Use the turn slider to seek."></canvas>
         <input id="pgTurn" type="range" min="0" max="1" value="0" aria-label="Paired combat turn">
         <div class="dbar" id="pgTransport">
           <button id="pgPrev" aria-label="Previous turn">←</button><button id="pgPlay">Play</button><button id="pgNext" aria-label="Next turn">→</button>
           <b id="pgTime"></b><div class="spacer"></div>
           <button id="pgBefore">Original run ↓</button><button id="pgAfter">Trial run ↓</button>
         </div>
-        <div class="pgHelp">White ring marks the player. Diamonds mark drones. Red lines show hits. Each fight holds its final frame when it ends.</div>
+        <div class="pgHelp">Select a visited tile or the HP chart to seek. White marks the player, gold the first affected tile and blue the cover. Mint rays show sight, dashed rays are blocked or out of range, red rays are hits.</div>
       </div>
       <div id="pgList">
+        <small>The deciding turn</small>
+        <div id="pgMoments">
+          <button id="pgState"></button>
+          <button id="pgResponse"></button>
+          <button id="pgDiff"></button>
+          <button id="pgCommand"></button>
+          <button id="pgOutcome"></button>
+        </div>
         <div class="dbar"><small>ROUTE CLEARS / 24</small><span class="spacer"></span><span>Original</span><b>Trial</b></div>
         <div id="pgRoutes"></div>
         <div class="pgHelp" id="pgDetail"></div>
@@ -812,6 +826,7 @@
 <script src="src/replay.js"></script>
 <script src="src/pathfinder.js"></script>
 <script src="src/proving.js"></script>
+<script src="src/decision.js"></script>
 <script src="src/evolution.js"></script>
 <script src="src/evolution-ui.js"></script>
 <script src="src/arena.js"></script>
