@@ -52,6 +52,7 @@ jobs:
           bun tools/check.cjs examples/cinder.plan.json
           bun tools/check.cjs --compile examples/lock.plan.json | bun tools/check.cjs
           python3 tools/rainline.py --check
+          python3 -S tests/archives.py -v
           python3 tools/pack.py
           unzip -q build/Level-Edit-AI-Kit.zip -d "$RUNNER_TEMP/kit"
           (cd "$RUNNER_TEMP/kit" && sha256sum -c SHA256SUMS && ./level-edit batch examples/requests.jsonl)
