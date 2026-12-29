@@ -128,6 +128,9 @@ def exercise(browser, engine, label, url):
         assert '14-step route' in page.inner_text('#checks')
         page.locator('.proof').last.tap()
         tap('#repair')
+        # The preview opens after two asynchronous revision checks.
+        page.wait_for_selector('#repairRules:visible')
+        assert '14 steps' in page.inner_text('#oldStats')
         assert '20 steps' in page.inner_text('#newStats')
         tap('#apply')
         assert 'Survey passed' in page.inner_text('#status')
