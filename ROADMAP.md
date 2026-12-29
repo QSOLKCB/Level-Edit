@@ -1,6 +1,112 @@
 # Level-Edit roadmap
 
-[Workshop guide](README.md) · [AI authoring contract](AGENTS.md)
+[Open the editor](https://qsolkcb.github.io/Level-Edit/) · [Workshop guide](README.md) · [AI authoring contract](AGENTS.md) · [Original missions](#original-missions)
+
+## THE BLUEPRINT · Twelve proposed refinements
+
+Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
+
+[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **LE-R001 through LE-R012 are proposals.** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+
+| Stage | First question | Work |
+| --- | --- | --- |
+| Make and share one edit | Can I try a repair, reverse it and give someone a playable copy? | [R001](#le-r001--the-offline-pair)–[R004](#le-r004--portable-projects) |
+| Test the design | Which link, turn or design choice changed the result? | [R005](#le-r005--the-campaign-graph)–[R007](#le-r007--the-second-opinion) |
+| Check the exports | What reaches each engine and what gets left behind? | [R008](#le-r008--the-interchange)–[R010](#le-r010--the-field-kit) |
+| Reproduce the result | Can a second operator verify the same build offline? | [R011](#le-r011--the-agent-workbench)–[R012](#le-r012--the-final-qualification) |
+
+### LE-R001 · The Offline Pair
+
+**First PR.** Restore the documented [paired PhaseOne handoff](README.md#build-and-check). The [packer](tools/pack.py) starts with the agent kit and adds the player. The two HTML files and the standalone SDK alone take more than the entire transfer budget. The [browser smoke test](tests/browser.py) supplies a tiny destination page. It verifies navigation but misses the real size failure.
+
+Measured on the LE-022 revision above with Python 3.12.16 and Bun 1.3.6. Sizes can vary by toolchain and documentation revision.
+
+| Options for `tools/pack.py` | Archive | Bytes | Result |
+| --- | --- | ---: | --- |
+| No options | Level-Edit-AI-Kit.zip | 921,814 | Passed |
+| `--samples` | Level-Edit-Exporter.zip | 937,674 | Passed |
+| `--relay ../PhaseOne/build/PhaseOne-Relay-Lab.html` | Level-Edit-PhaseOne.zip | 1,298,538 | Exited 1 after writing an oversized ZIP |
+
+The player came from [PhaseOne run 51530529328](https://github.com/QSOLKCB/PhaseOne/actions/runs/51530529328), artifact `phaseone-native-wasm-evidence`, at [086cd79](https://github.com/QSOLKCB/PhaseOne/commit/086cd79fdd8edb4e53c0e4ebda68ce5695a30b4d). The HTML is 1,121,282 bytes with SHA-256 `f9bef851125cfb65b2f7e4c00a99cb52ca0fa8936fdb9f0857d9275b9bf59c63`. A local trial with the two HTML files, licence and checksums took 827,032 bytes. Chromium opened both test maps with networking disabled. This establishes feasibility only.
+
+To reproduce the failure, put the verified player at the path below. Use a clean checkout because the current packer writes the output before checking its size.
+
+```sh
+uv run --offline --no-project python tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
+```
+
+- [ ] Keep the documented command and adjacent HTML names. Give the playable pair its own file list with instructions, licences, notices and checksums. Keep all CLI, SDK, examples and schemas available in the independently usable AI kit. Document the split, preserve the exporter and define what happens when both options are supplied.
+- [ ] Keep each transfer archive **below 1,000,000 bytes**. Validate the completed ZIP before replacing a good build. Test missing input, an oversized replacement, exact size boundaries and a clean retry. Compare two builds with the same inputs and tools.
+- [ ] Add a deterministic, realistically sized offline fixture to CI. Check compressed contribution, integrity, manifests and local launch. Keep the real player optional in CI and supply it locally for the integration check. Record its digest separately from the fixture.
+- [ ] In a clean offline browser, launch Cinder at 76 steps and the repaired Bypass at 20 through the adjacent player. Check the actual name and route so falling back to default Cinder cannot pass. Check for zero HTTP requests, stale files and console errors. Report any unavailable real-player check explicitly.
+
+### LE-R002 · The Repair Bench
+
+**First editor upgrade.** [Surveyor](README.md#find-a-forbidden-shortcut) can trace a failure and [Architect](README.md#compare-a-change-before-you-accept-it) can preview a patch. Connect them so the designer can try a wall on a failing trace without first changing the source or hand-writing JSON.
+
+- [ ] On [Foundry Bypass](examples/bypass.plan.json), show the 14-step shortcut, the skipped checkpoint at (9, 2) and the minimum of 20. Step 7 of the shortcut is **(9, 5)**. Let the designer choose that cell and preview a wall.
+- [ ] Compare both routes and every rule. The new shortest route takes 20 steps, all solutions visit the checkpoint and Drain remains reachable and optional. Use [the solver](src/engine.js) for the full check. The [six-step detour fixture](tests/survey.cjs) shows why one winning route is insufficient.
+- [ ] Save a `patch/1` against the full source revision. A failed survey can make `inspect` fail. Use `revision` for a structurally valid draft, then compare `apply --dry-run` with the preview. Never weaken the survey to accept a patch.
+- [ ] Cancel leaves the draft, history and current trace intact. Apply once, undo to 14, redo to 20, then reject the old patch as `STALE`. Preserve plan rooms and links. Cover tile sources, a blocked exit, an absent route and a late preview after switching maps.
+
+### LE-R003 · The Drafting Table
+
+- [ ] Give the map more room. Group the existing actions by task, keep validation visible and make the active brush, zoom, coordinates and room name legible. Add pan, fit, keyboard placement and touch gestures. Keep one grid transform for drawing, selection and hit testing.
+- [ ] Edit a 48 × 32 map at several scale factors, including a 390-pixel viewport. Check corner cells, borders, pointer cancellation, focus restoration and a pinched view. A cancelled gesture makes no edit. One stroke takes one undo. Replay the [annex patch](examples/annex.patch.json) from 76 to 72 steps and back.
+
+### LE-R004 · Portable Projects
+
+- [ ] Collect the editable source, survey, applied Director layout, selected recordings and optional world and journey in a bounded, versioned local project. Keep plain JSON import and export. Show what will be replaced and which items belong to another revision.
+- [ ] Reopen in an empty offline profile. Compare source and compiled revisions, replay outcomes and named rooms. Reject duplicate paths, oversized entries, missing members, stale saves and a corrupt last member before changing the workspace. Test with browser storage disabled.
+
+### LE-R005 · The Campaign Graph
+
+- [ ] Add a graph to [World Builder](WORLD.md). At a selected visit show earned passes, required passes, legal departures and the first choice that strands a player. Jump between the graph, map and journey.
+- [ ] Replay [The Tidal Array](examples/tide.world.json) in both branch orders. Keep the 125-move optimum and the 20-to-16 move Switchyard return. Remove a return link on a copy and show the offending visit and inventory. Undo and reopen the original save.
+
+### LE-R006 · The Deciding Turn
+
+- [ ] Extend [Proving Ground](README.md#test-an-encounter-change) into a linked map and timeline comparison. Distinguish the first changed command, first changed game state and final outcome. Highlight cover, sight lines and the earliest affected tile. Allow a branch without overwriting either recording.
+- [ ] Repeat Cinder's drone 5 change with seed 208 on the shortest route. Explain turn 69. Seek out and back, compare against uninterrupted playback and compare a run with itself. Keep [Pathfinder's](README.md#compare-routes-in-the-same-fight) 10/24 and 21/24 reference clears separate from the Proving Ground cohort.
+
+### LE-R007 · The Second Opinion
+
+- [ ] [Autonomous Architect](DESIGN.md) currently ranks and repairs with the same six agents. Freeze the selected campaign before evaluating a separate, declared group of seeds. Show wins, losses, timeouts, worst stage, route coverage and the trial budget used.
+- [ ] Reproduce [Ember Line](examples/ember.brief.json) before extending the evaluation. Preserve trial 2 and agent 102's 155-turn, 5 HP journey. Prove that changing only the second group cannot change the selected design. Compare with [Evolution](EVOLUTION.md) on shared metrics and retain empty results and failed repairs.
+
+### LE-R008 · The Interchange
+
+- [ ] Give [3D export](EXPORT.md) a per-target summary of scale, orientation, spawn, collision, gates, unsupported fields and expected losses. Open the same Cinder and Switchback fixtures in PhaseOne, Three.js and Godot. Inspect GLB transforms and lock metadata in Blender. Compare the shared grid with [3D Lab](https://github.com/QSOLKCB/3DLab) through `plan/1` and `le/1`.
+- [ ] Extend [engine checks](tests/engines/run.py) to identify the first divergent cell or relay transition. Include a deliberately shifted spawn to test the comparison. Replay [Black Current](examples/current.journey.json) separately in [Field Command](CAMPAIGN.md) and the editor. Keep six visits, 131 turns and 40 HP. Static GLBs carry no playable campaign.
+
+### LE-R009 · Rainline Terrain
+
+- [ ] Start from [Ridge and Headwater](RAINLINE.md) at seed 21021. Preview a site's layout before export. Compare slopes, drainage, vegetation, cover and landmark visibility using the same camera path. Borrow terrain border checks from 3D Lab and visibility measurements from [GameTricks](https://github.com/QSOLKCB/GameTricks).
+- [ ] Keep the current seed rules available for existing saves. Across 1,000 layouts test blocked lanes, spawn clearance, the relay, cache and arch. Traverse both sites with continuous movement and collision enabled. Measure visible seams, stuck positions, draw calls and frame times. Separate scripted repositioning from full traversal.
+
+### LE-R010 · The Field Kit
+
+- [ ] Compare the pinned [Field Armoury](RAINLINE.md#field-armoury) snapshot with current [Foundry](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY) exports one family at a time. Begin with Swift and Tern. Check silhouette, material, Hip and focus clearance, and the effects of reduced geometry. Keep provenance and measure the package cost of each change.
+- [ ] Give relay activation, empty ammunition and incoming attacks distinct visual cues and optional locally synthesised cues using [Demolab](https://github.com/QSOLKCB/Demolab) as a reference. Check muted and reduced-motion play. Preserve all 600 loadouts, swap cooldowns and checkpoint migration. Record physical listening and input tests separately.
+
+### LE-R011 · The Agent Workbench
+
+- [ ] Make a local replay bundle from a repair or design review. Include the original input, request IDs, seed ranges, budgets, selected edits, revisions, failures and receipts. Re-run from the editor, [CLI and API](API.md), [both SDKs](SDK.md) and [Bridge](BRIDGE.md). Compare like requests with identical explicit options. Preserve stable errors on rejected inputs.
+- [ ] Interrupt a [Factory](FACTORY.md) job and resume with another worker count. Compare ordered rows and receipts against a serial run. Reject a changed checkpoint. Keep elapsed time and memory outside deterministic data. Keep the browser independent of servers and the optional HTTP transport on loopback.
+
+### LE-R012 · The Final Qualification
+
+- [ ] Build from a clean commit. Run the [workflow](.github/workflows/check.yml), independent solver and edit checks, campaign replays, engine imports and real offline pair. Extract every kit in a fresh folder and verify manifests, required licences and launch paths.
+- [ ] Test the Pages subpath and disconnected standalone HTML. Include browser engines, physical touch, lower-power graphics, sustained play, interrupted saves and an independent designer completing the repair without assistance. Record versions, devices, captures, timings, mismatches and untested cases.
+- [ ] Publish the evidence in the review PR with exact source and artifact hashes, commands, known limits and a release recommendation. Leave the product version, tag and publication to the owner.
+
+## How to work through the plan
+
+Take one mission per PR. Reproduce the control before editing. Add a regression that fails for the intended reason, then repeat it after the change. Record the smallest failing input and any remaining uncertainty. Update the mission with measured results and links. Where an engine or device is unavailable, continue independent work and leave that check open.
+
+Use the [authoring limits](AGENTS.md) when exchanging levels and the [API contract](API.md) for requests. Keep the editor usable directly from disk. Use the existing HTML, CSS, JavaScript, Bun, Python standard library and Godot paths. Keep generated files reproducible and runtime assets local. Preserve old formats and checksums where promised, version incompatible changes explicitly and keep other repositories read-only for comparisons.
+
+## Original missions
 
 | Mission | Design goal | Acceptance check |
 | --- | --- | --- |
