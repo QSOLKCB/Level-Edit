@@ -19,6 +19,7 @@ assert.deepEqual(patch,json('annex.patch'));
 const next=await level.apply(patch);
 const challenger=await level.recommend({layout});
 const results={
+  workbench:await client.workbench(await client.workbench(json('bypass.review'))),
   design:await client.design(json('ember.brief')),
   world:await client.world(json('tide.world')),capabilities:await client.capabilities(),schema:await client.schema('plan'),
   validate:await level.validate(),inspect:await level.inspect(),compile:await level.compile(),
@@ -62,6 +63,7 @@ const replies=await pending;
 assert.equal(replies[0].receipt,(await api.run({...q[0],map:original})).receipt);
 assert.deepEqual(await client.batch([]),[]);
 assert.deepEqual(await level.request('inspect',{id:'first'}),replies[0]);
-assert.equal(replies.filter(r=>!r.ok).length,4);
+assert.equal(replies.slice(0,-4).filter(r=>!r.ok).length,4);
+assert.deepEqual(replies.slice(-4).map(r=>r.ok?r.op:r.issues[0].code),['workbench','workbench','MISMATCH','COHORT']);
 assert.deepEqual(await client.call('validate',{map:original}),results.validate);
 console.log(JSON.stringify({results,replies}));

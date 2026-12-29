@@ -357,6 +357,7 @@ function showRepair(diagnostics,changes,trace,baseRevision,nextRevision){
 let pending=0,revision='',mode='source';
 function resetReview(){
   pending++;staged=null;
+  $('patchReview').hidden=true;
   $('apply').disabled=true;$('savePatch').disabled=true;
   $('feedback').className='bad';$('feedback').textContent='';
   $('comparison').hidden=true;
@@ -397,6 +398,7 @@ async function review(){
     $('savePatch').hidden=!patch;
     if(same||(patch&&!diagnostics.ok))return;
     staged={candidate,base,patch:patch?input:null,raw};
+    $('patchReview').hidden=!patch;
     $('apply').disabled=false;$('savePatch').disabled=false;
   }catch(e){if(ticket===pending)$('feedback').textContent=e.message;}
 }

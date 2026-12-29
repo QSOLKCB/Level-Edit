@@ -35,6 +35,8 @@ async function ok(op,args={}){
     if(['request','response'].includes(name))assert.deepEqual(doc,read('schemas/'+name+'.json'));
     JSON.stringify(doc,(k,v)=>{if(k==='$ref')assert(Object.hasOwn(doc.$defs,v.slice(8)));return v;});
   }
+  const bundle=await ok('workbench',{review:read('examples/bypass.review.json')});
+  assert.deepEqual(await ok('workbench',{review:bundle}),bundle);
   const design=await ok('design',{brief:read('examples/ember.brief.json')});
   assert.deepEqual(JSON.parse(cli(['design','examples/ember.brief.json','--raw']).stdout),design);
   assert.deepEqual(design.candidates[0].expedition,read('examples/ember.expedition.json'));

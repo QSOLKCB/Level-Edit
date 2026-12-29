@@ -106,6 +106,7 @@
       <p>Describe a change. Send the design brief and source to your AI. Review a small patch or a complete map before applying.</p>
       <textarea id="request" rows="3" maxlength="2000" aria-label="Design request">Add a side passage while preserving the minimum route length and all survey rules.</textarea>
       <button class="accent wide" id="prompt">Copy AI brief</button>
+      <button class="wide" id="openWorkbench">Agent Workbench · Replay</button>
       <button class="wide" id="openFactory">Factory · Run a batch</button>
       <button class="wide" id="openApi">API &amp; SDKs · Try a request</button>
       <button class="wide" id="edit">Review / paste JSON</button>
@@ -114,6 +115,33 @@
     </div>
   </aside>
 </main>
+<dialog id="workbench" aria-labelledby="wbTitle">
+  <form class="dialogtop" method="dialog">
+    <span class="caption">LE–R011 &nbsp; / &nbsp; OFFLINE REVIEW</span>
+    <button aria-label="Close Workbench">✕</button>
+  </form>
+  <h2 id="wbTitle">Agent Workbench</h2>
+  <p>Open a review request or a saved bundle. Checks run on a copy and leave your project untouched.</p>
+  <div class="row">
+    <button id="wbOpen">Open JSON…</button>
+    <input id="wbFile" type="file" accept=".json,application/json" hidden>
+    <button id="wbDemo">Try Ember Line</button>
+    <span class="spacer"></span>
+    <button id="wbReplay" disabled>Run again</button>
+    <button class="primary" id="wbSave" disabled>Save bundle ↓</button>
+  </div>
+  <p id="wbStatus" role="status"></p>
+  <div id="wbResult" hidden>
+    <div id="wbSummary"></div>
+    <ol id="wbSteps" aria-label="Request IDs and results"></ol>
+    <details><summary>Input and evidence</summary><pre id="wbDetail"></pre></details>
+    <div class="row">
+      <span class="caption" id="wbLabel"></span>
+      <button id="wbReply">Full reply ↓</button>
+    </div>
+    <code id="wbReceipt"></code>
+  </div>
+</dialog>
 <dialog id="designPanel" aria-labelledby="designTitle">
   <form class="dialogtop" method="dialog">
     <span class="caption">LE–018 &nbsp; / &nbsp; CAMPAIGN DESIGN</span>
@@ -139,6 +167,7 @@
       <span class="spacer"></span>
       <button class="primary" id="designRun">Generate &amp; test</button>
       <button type="button" id="designBrief">Brief ↓</button>
+      <button type="button" id="designReview" disabled>Workbench</button>
       <button type="button" id="designReport" disabled>Evidence ↓</button>
     </div>
   </form>
@@ -446,7 +475,7 @@
   </div>
   <textarea id="json" rows="14" aria-label="JSON or AI brief" spellcheck="false" maxlength="100000"></textarea>
   <div id="feedback" aria-live="polite"></div>
-  <div class="row actions"><button id="savePatch" hidden>Save patch ↓</button><button id="copy">Copy text</button><button id="file">Choose file</button><div class="spacer"></div><button id="cancelRepair" hidden>Cancel</button><button class="primary" id="apply">Apply map</button></div>
+  <div class="row actions"><button id="patchReview" hidden>Workbench</button><button id="savePatch" hidden>Save patch ↓</button><button id="copy">Copy text</button><button id="file">Choose file</button><div class="spacer"></div><button id="cancelRepair" hidden>Cancel</button><button class="primary" id="apply">Apply map</button></div>
   <input id="picker" type="file" accept=".json,application/json" hidden>
 </dialog>
 <dialog id="projectPanel" aria-labelledby="projectTitle">
@@ -866,10 +895,12 @@
 <script src="src/api.js"></script>
 <script src="src/generator.js"></script>
 <script src="src/design.js"></script>
+<script src="src/workbench.js"></script>
 <script src="src/factory.js"></script>
 <script src="sdk/javascript/index.js"></script>
 <script src="src/drafting.js"></script>
 <script src="src/editor.js"></script>
+<script src="src/workbench-ui.js"></script>
 <script src="src/factory-ui.js"></script>
 <script src="src/campaign-graph.js"></script>
 <script src="src/terrain-ui.js"></script>

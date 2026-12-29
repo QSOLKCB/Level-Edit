@@ -141,13 +141,20 @@ with launch('http', '--port', '0') as server, launch('mcp') as proc:
     layout = load('cinder.director.json')
     combat = load('cinder.combat.json')
     patch = load('annex.patch.json')
-    overrides = dict(design=dict(brief=load('ember.brief.json')), world=dict(world=load('tide.world.json')), capabilities={}, schema={'name': 'plan'}, compare=dict(map=level, other=level),
+    overrides = dict(workbench=dict(review=load('bypass.review.json')),
+                     design=dict(brief=load('ember.brief.json')), world=dict(world=load('tide.world.json')), capabilities={}, schema={'name': 'plan'}, compare=dict(map=level, other=level),
                      apply=dict(map=level, patch=patch, dryRun=True), encounters=dict(map=level, layout=layout),
                      review=dict(map=load('bypass.plan.json'), run=load('bypass.run.json')),
                      rewind=dict(map=level, combat=combat, turn=5), combat=dict(map=level, combat=combat),
                      debrief=dict(map=level, combat=combat), simulate=dict(map=level, seed=42, agents=1000),
                      evolve=dict(map=level, generations=1), versus=dict(map=level, layout=layout, challenger=layout))
     queries = [dict(api=version, op=op, **overrides.get(op, {'map': level})) for op in info['operations']]
+    for name in ('bypass', 'ember'):
+        review = load(name+'.review.json')
+        bundle = json.loads(subprocess.check_output([*cli, 'workbench', '-', '--raw'], input=encode(review)))
+        queries.extend(dict(api=version, op='workbench', review=item)
+                       for item in (bundle, dict(bundle, steps=[])))
+    queries.append(dict(api=version, op='workbench', review=dict(load('ember.review.json'), validationSeed=101)))
     queries += [dict(api=version, op='inspect', id='same 水', map=level),
                 dict(api=version, op='simulate', map=level, agents=0),
                 dict(api=version, op='validate', map=dict(format='le/1', name='Blocked', rows=['#####','#S#E#','#####'])),
@@ -165,6 +172,9 @@ with launch('http', '--port', '0') as server, launch('mcp') as proc:
         assert call(q, modern=True) == call(q) == post(encode(q), [200,422,400,500][reply['exit']]) == reply, q['op']
     results = {r['op']:r for r in expected[:len(info['operations'])]}
     assert all(r['ok'] for r in results.values())
+    replay = expected[len(info['operations']):][:5]
+    assert [r['exit'] for r in replay] == [0, 1, 0, 1, 2]
+    assert [r['issues'][0]['code'] for r in replay if not r['ok']] == ['MISMATCH','MISMATCH','COHORT']
     assert results['simulate']['result']['wins'] == 393
     assert results['capabilities'] == caps
     assert post(None, method='GET', path='/v1/schemas/plan') == results['schema']

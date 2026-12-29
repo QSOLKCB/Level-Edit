@@ -142,6 +142,9 @@ class Client:
     def schema(self, name: str) -> Document:
         return self.call("schema", name=name)
 
+    def workbench(self, review: Document) -> Document:
+        return self.call("workbench", review=review)
+
     def design(self, brief: Document, *, validation_seed: int | None = None) -> Document:
         fields = {} if validation_seed is None else {"validationSeed": validation_seed}
         return self.call("design", brief=brief, **fields)

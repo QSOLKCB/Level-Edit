@@ -48,6 +48,8 @@ Only `--checkpoint DIR` and `--resume DIR` write checkpoint files. Use a local f
 
 SHA-256 covers canonical JSON. The job ID covers the Factory version, API version and job. Each digest binds the job ID, row index and payload. The receipt covers the job ID and ordered digest list. Timing, completion order, worker count and reuse statistics are separate. Receipts detect accidental drift. Use only trusted checkpoints. A benchmark runs the same job serially and in parallel, checks matching receipts and reports wall time, tasks per second and speedup. Both timings include worker startup, data transfer and hashing. Small workloads may favour one worker.
 
+When resuming an in-memory result, keep the entire original `result`. The job, row order, digests, receipt, completion flag and summary must agree. In a [Workbench](WORKBENCH.md) requests job each row can replay a saved bundle. The recovery test kills a two-worker process after committed rows appear and resumes with three workers. It compares every row with a fresh serial run, including one deliberately rejected review.
+
 ## SDK examples
 
 ```js

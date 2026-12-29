@@ -4,6 +4,12 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-R011 · The Agent Workbench
+
+In a patch preview or a completed Autonomous Architect review, choose **Workbench → Save bundle**. On another machine open **AI handoff → Agent Workbench → Open JSON** to rerun the review and compare every recorded step. Your project stays untouched.
+
+[Replay a repair or a design](WORKBENCH.md) offline in the editor, CLI, API, SDKs or Bridge. Try `./level-edit workbench examples/bypass.review.json` for the 14-to-20-step Foundry repair, or `./level-edit workbench examples/ember.review.json` for Ember Line's six trials and independent validation.
+
 ## LE-R010 · The Field Kit
 
 In **World Builder**, export the **Two-site combat demo**, extract the ZIP and open `project.godot` in Godot 4. Press F5 and click to enter. A cyan check confirms a relay, an amber square flags an empty magazine, and a coral triangle warns of a drone attack. Press **M** for optional sound effects or **V** for low motion. These settings stay out of your checkpoints.
@@ -145,7 +151,7 @@ Open **World Builder · Campaigns** to play **The Tidal Array**. Restore both br
 
 ## Connect a local agent
 
-[The Bridge](BRIDGE.md) exposes all 24 API operations to MCP clients over standard input and output. Launch `bun cli/level-edit.cjs mcp` from your client. For a quick test, run `python3 examples/bridge.py` from the kit root. It starts a private subprocess and inspects Cinder.
+[The Bridge](BRIDGE.md) exposes all 25 API operations to MCP clients over standard input and output. Launch `bun cli/level-edit.cjs mcp` from your client. For a quick test, run `python3 examples/bridge.py` from the kit root. It starts a private subprocess and inspects Cinder.
 
 For a local HTTP client, explicitly run `./level-edit http` on the same machine. In the editor, choose **AI handoff → API & SDKs · Try a request**, save **Request ↓**, then select **MCP · stdio** or **HTTP · local** under **Replay in**. Compare the returned receipt with **Run locally**. Opening the editor starts no service.
 
@@ -172,7 +178,7 @@ Open **AI handoff → Factory · Run a batch** to generate plans, compare agent 
 
 [JavaScript and Python guide](SDK.md) · [JavaScript example](sdk/javascript/example.mjs) · [Python example](sdk/python/example.py)
 
-Load a plan, preview a revision-bound patch, apply it to a new copy and simulate an encounter. Both clients use API 1.0.0 and expose all 24 operations. The Python client uses the standard library and a local Bun or Node runtime. The browser SDK runs directly in the editor. Run the matching examples from the checkout or extracted AI kit.
+Load a plan, preview a revision-bound patch, apply it to a new copy and simulate an encounter. Both clients use API 1.0.0 and expose all 25 operations. The Python client uses the standard library and a local Bun or Node runtime. The browser SDK runs directly in the editor. Run the matching examples from the checkout or extracted AI kit.
 
 ```sh
 bun sdk/javascript/example.mjs

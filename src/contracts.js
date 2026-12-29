@@ -36,9 +36,10 @@ const InterfaceContracts=(()=>{
   const design={first:101,count:6,holdout:24};
   define('design','Rank campaigns within the trial budget, then test the winner on 24 separate agents.',['brief'],
     {validationSeed:'validationSeed'});
-  const fields={brief:'brief',world:'world',name:'schemaName',map:'source',other:'source',patch:'patch',run:'run',layout:'director',
+  define('workbench','Capture or verify a local repair or design review.',['review']);
+  const fields={review:'review',brief:'brief',world:'world',name:'schemaName',map:'source',other:'source',patch:'patch',run:'run',layout:'director',
     challenger:'director',combat:'combat',turn:'turn'};
-  const formats={brief:'le-brief/1',expedition:'le-expedition/1',combatWorld:'le-world/2',combatJourney:'le-journey/2',world:'le-world/1',journey:'le-journey/1',plan:'plan/1',level:'le/1',patch:'patch/1',director:'le-director/1',run:'le-run/1',combat:'le-combat/1'};
+  const formats={workbench:'le-workbench/1',brief:'le-brief/1',expedition:'le-expedition/1',combatWorld:'le-world/2',combatJourney:'le-journey/2',world:'le-world/1',journey:'le-journey/1',plan:'plan/1',level:'le/1',patch:'patch/1',director:'le-director/1',run:'le-run/1',combat:'le-combat/1'};
   const schemas=[...Object.keys(formats),'source','request','response'];
   const exitCodes={0:'success',1:'rejected',2:'input',3:'internal'};
   const meta={api,cli,offline:true,deterministic:true,formats,schemas,limits,exitCodes,
@@ -73,6 +74,13 @@ const InterfaceContracts=(()=>{
   const envelope={api:literal(api),id:one(id,{type:'null'}),op:one(op,{type:'null'})};
   const levelId=str(1,20,'^[a-z][a-z0-9-]*$');
   const defs={
+    review:one(ref('reviewRequest'),ref('workbench')),
+    reviewRequest:one(
+      obj({api:literal(api),id,op:literal('apply'),map:ref('source'),patch:ref('patch'),dryRun:literal(false)}),
+      obj({api:literal(api),id,op:literal('design'),brief:ref('brief'),validationSeed:ref('validationSeed')})),
+    workbench:obj({format:literal(formats.workbench),request:ref('reviewRequest'),
+      steps:arr(one(obj({id,op,exit:literal(0),receipt:hash}),
+        obj({id,op,exit:literal(1),issues:arr(issue,1)})),1,6),evidence:{type:'object'}}),
     brief:obj({format:literal(formats.brief),name:title,seed:int(0,4294967295),
       stages:int(2,4),size:{enum:['compact','standard','large']},minSteps:int(0,6144),
       target:{enum:[35,65,90]},style:{enum:['light','standard','intense']},budget:int(1,12)}),

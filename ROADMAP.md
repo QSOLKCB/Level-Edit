@@ -113,8 +113,10 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 ### LE-R011 · The Agent Workbench
 
-- [ ] Make a local replay bundle from a repair or design review. Include the original input, request IDs, seed ranges, budgets, selected edits, revisions, failures and receipts. Re-run from the editor, [CLI and API](API.md), [both SDKs](SDK.md) and [Bridge](BRIDGE.md). Compare like requests with identical explicit options. Preserve stable errors on rejected inputs.
-- [ ] Interrupt a [Factory](FACTORY.md) job and resume with another worker count. Compare ordered rows and receipts against a serial run. Reject a changed checkpoint. Keep elapsed time and memory outside deterministic data. Keep the browser independent of servers and the optional HTTP transport on loopback.
+**Implemented.** [The Agent Workbench](WORKBENCH.md) captures a patch preview or campaign review as a portable `le-workbench/1` file. On [the Field Kit base](https://github.com/QSOLKCB/Level-Edit/commit/bcc6f4fde2e4e5a889abb0ba4a2f47d752195c4f), `./level-edit workbench -` returned `OPERATION` (exit 2). Changing just the saved job seed in a one-row in-memory Factory checkpoint still allowed reuse.
+
+- [x] [Replay](tests/workbench.cjs) the exact named input with explicit options, including IDs, seed ranges, budgets, revisions, edits, failures and receipts. The [editor](tests/workbench.py), [CLI and API](API.md), [both SDKs](SDK.md) and [Bridge](BRIDGE.md) agree on Foundry's 14 → 20 steps and Ember's trial 2. Validation changes from 7/24 to 6/24 when the first seed moves from 10101 to 20001. Changed evidence returns `MISMATCH`. The editor works offline and HTTP remains loopback only.
+- [x] [Kill two-worker Factory jobs](tests/factory.py) and resume with three workers. All 120 generated rows and 32 replay rows, including one rejection, match the serial runs and ordered receipts. [Changed checkpoints](tests/factory.cjs) fail before reuse. Measurements stay outside deterministic results. Reusing inline worker sources reduced the exporter ZIP from 996,121 to 943,929 bytes.
 
 ### LE-R012 · The Final Qualification
 

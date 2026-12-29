@@ -40,6 +40,7 @@ jobs:
           python3 tools/relay.py
           bun build/level-edit.mjs
           bun tests/interface.cjs
+          bun tests/workbench.cjs
           python3 tests/pipes.py
           python3 -S tests/bridge.py
           python3 -S tests/sdk.py
@@ -69,8 +70,10 @@ jobs:
             bun sdk/javascript/example.mjs > "$RUNNER_TEMP/js.json"
             python3 -S sdk/python/example.py > "$RUNNER_TEMP/py.json"
             cmp "$RUNNER_TEMP/js.json" "$RUNNER_TEMP/py.json"
+            ./level-edit workbench examples/bypass.review.json --raw --compact > "$RUNNER_TEMP/review.json"
+            ./level-edit workbench "$RUNNER_TEMP/review.json" --raw --compact | cmp - "$RUNNER_TEMP/review.json"
             ./level-edit factory run examples/factory.json --workers 2 --checkpoint run --limit 3 > "$RUNNER_TEMP/partial.json"
-            ./level-edit factory run examples/factory.json --workers 2 --resume run > "$RUNNER_TEMP/full.json"
+            ./level-edit factory run examples/factory.json --workers 3 --resume run > "$RUNNER_TEMP/full.json"
             python3 -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['stats']['reused']==3 and r['result']['complete']" "$RUNNER_TEMP/full.json"
           )
           git diff --exit-code -- src/samples.js

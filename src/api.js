@@ -80,6 +80,7 @@ const LevelEdit=(()=>{
     switch(op){
       case 'capabilities':return meta;
       case 'schema':return schema(q.name);
+      case 'workbench':return (cjs?require('./workbench.js'):AgentWorkbench).review(q.review,{run,checkArgs,input,limits});
       case 'design':return (cjs?require('./design.js'):CampaignDesign).run(q.brief,q.validationSeed);
       case 'world':{
         if(q.format==='rainline'&&'journey' in q)input('CONFLICT','Rainline starts fresh. Use godot to replay a journey.');

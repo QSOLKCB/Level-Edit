@@ -1,6 +1,8 @@
 # LE-015 · The Bridge
 
-Use Level-Edit with a local agent from a checkout or extracted AI kit. All 24 [API operations](API.md) use the same engine and documents as the editor. The default editor, SDK and CLI workflows remain independent of both servers. No package install or model account is required. Use Bun 1.4.5 for the CLI. The Python examples use the standard library and look for Bun first, then Node with Web Crypto.
+Use Level-Edit with a local agent from a checkout or extracted AI kit. All 25 [API operations](API.md) use the same engine and documents as the editor. The default editor, SDK and CLI workflows remain independent of both servers. No package install or model account is required. Use Bun 1.4.5 for the CLI. The Python examples use the standard library and look for Bun first, then Node with Web Crypto.
+
+Call `level_edit_workbench` with a `review` object to [capture a review or verify a bundle](WORKBENCH.md). Keep the request ID and explicit options inside the review. The optional outer API ID and the JSON-RPC call ID serve separate purposes.
 
 ## Try it in a minute
 
