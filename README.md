@@ -4,6 +4,14 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-R005 · The Campaign Graph
+
+Open **World Builder → Graph** to follow a campaign without moving the player. Choose a visit to see the passes earned by then and which departures are open. Select a level to see its map and trail. **Connections** returns to the graph.
+
+In [The Tidal Array](WORLD.md#inspect-a-visit), choose **Shortest journey** and compare visits 1, 3 and 5. Switchyard takes 20 moves on the first visit and 16 on each return. Signal tower opens only after you have both Coolant and Power.
+
+Try removing `pump → hub` in **Edit world**. **Graph** shows where the route ends and which passes you hold. Choose **Inspect departure** to see the previous choice, then **Undo link edit** to restore the return. **Play** resumes the active journey.
+
 ## LE-R004 · Portable Projects
 
 Take a level and its playtest evidence to another computer in one **.le-project.json** file. Both saving and reopening work directly from the standalone HTML, including when browser storage is disabled.
@@ -404,6 +412,7 @@ bun tests/debrief.cjs
 bun tests/pathfinder.cjs
 bun tests/proving.cjs
 bun tests/world.cjs
+bun tests/graph.cjs
 python3 -S tests/bridge.py
 bun tests/factory.cjs
 python3 -S tests/factory.py

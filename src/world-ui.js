@@ -3,6 +3,7 @@ const WorldSession=(()=>{
   const el=id=>$('wc'+id),panel=$('worldPanel');
   const key='level-edit:world:1:'+location.pathname;
   let world,kit,report,draft,timer,epoch=0,showRoute=true;
+  const linkHistory=[];
   const relayKey='phaseone:relay:1:/PhaseOne/relay.html';
   function relayAvailable(){
     try{el('Return').hidden=!localStorage.getItem(relayKey);}
@@ -48,11 +49,18 @@ const WorldSession=(()=>{
       el('Storage').textContent='Saved on this device';
     }catch{el('Storage').textContent='Storage unavailable · save both files';}
   }
+  function tab(selected){
+    pause();epoch++;
+    for(const [button,view] of [['Play','Game'],['Build','Edit'],['Graph','GraphView']]){
+      el(button).setAttribute('aria-pressed',button===selected);
+      el(view).hidden=button!==selected;
+    }
+    el('Graph').disabled=false;
+    el('Import').disabled=el('CombatDemo').disabled=selected!=='Play';
+    el('Title').textContent=world.name;
+  }
   function mode(build){
-    pause();
-    el('Game').hidden=build;el('Edit').hidden=!build;
-    el('Play').setAttribute('aria-pressed',!build);el('Build').setAttribute('aria-pressed',build);
-    el('Import').disabled=el('CombatDemo').disabled=build;
+    tab(build?'Build':'Play');
     if(build){
       draft??=clone(world);
       drawDraft();
@@ -62,10 +70,56 @@ const WorldSession=(()=>{
       message(instructions());
     }
   }
+  // Compare only connections. Never transplant a recording to a new world revision.
+  function interrupted(source){
+    if(Architect.canonical({...source,links:world.links})!==Architect.canonical(world))return;
+    const {legs}=report.journey,earned=new Set();
+    for(let i=0;i+1<legs.length;i++){
+      const from=legs[i].level,to=legs[i+1].level;
+      earned.add(from);
+      if(source.links.some(l=>l.from===from&&l.to===to&&l.requires.every(id=>earned.has(id))))continue;
+      const prefix=kit.review({...report.journey,legs:legs.slice(0,i+1)});
+      return 'Current journey first breaks at visit '+(i+1)+' · '+find(from).map.name+' → '+
+        find(to).map.name+' · '+prefix.passes.join(' + ');
+    }
+  }
+  async function graph(editing,failure){
+    pause();
+    const ticket=++epoch,source=editing?clone(draft):world;
+    const changed=editing&&Architect.canonical(source)!==Architect.canonical(world);
+    let prepared=kit;
+    if(changed){
+      // A draft can have missing or stale layouts. Prove only the pass graph,
+      // never bind an old journey or claim combat survival on edited geometry.
+      const levels=source.levels.map(({id,map,pass})=>({id,map,pass}));
+      prepared=null;
+      if(!failure){
+        try{prepared=await WorldBuilder.prepare({...source,format:'le-world/1',levels});}
+        catch(e){failure=e;}
+      }
+    }
+    if(ticket!==epoch||!panel.open)return;
+    if(failure&&!failure.witness){mode(true);problem(failure);return;}
+    tab('Graph');
+    el('Title').textContent=source.name;
+    el('GraphUndo').hidden=!editing||!linkHistory.length;
+    CampaignGraph.show(source,prepared,changed?null:report.journey,failure?.witness);
+    panel.scrollTop=0;
+    if(failure){
+      problem(failure);
+      const broken=interrupted(source);
+      if(broken)el('Stranded').append(tag('div',broken));
+    }
+    else message(changed?'Draft · Movement and pass requirements only. Play returns to your saved journey.':
+      'Inspect a visit without moving the player. Play returns to your current position.');
+  }
+  el('Graph').onclick=()=>{
+    if(el('GraphView').hidden)graph(!el('Edit').hidden);
+  };
   function install(source,next,checked){
     epoch++;
     pause();
-    world=source;kit=next;report=checked;draft=null;
+    world=source;kit=next;report=checked;draft=null;linkHistory.length=0;
     el('Title').textContent=world.name;
     el('Outdoor').textContent='Fresh outdoor run · '+world.levels.length+' sites · '+
       (world.format==='le-world/2'?world.levels.reduce((n,l)=>n+l.layout.units.length,0)+' drones':'exploration only')+
@@ -73,8 +127,7 @@ const WorldSession=(()=>{
     el('Build').disabled=el('Play').disabled=el('Import').disabled=false;
   }
   // Commit only after checking the entire world and replaying every move.
-  async function load(source,save,remember=true){
-    const ticket=++epoch;
+  async function load(source,save,remember=true,ticket=++epoch){
     pause();
     const next=await WorldBuilder.prepare(source);
     const checked=next.review(save);
@@ -323,6 +376,8 @@ const WorldSession=(()=>{
     if(draft.levels.some(l=>l.id===value))s.value=value;
   }
   function drawDraft(){
+    epoch++;
+    el('UndoLink').disabled=!linkHistory.length;
     const armed=draft.format==='le-world/2';
     el('Armed').checked=armed;el('StyleLabel').hidden=!armed;
     el('Name').value=draft.name;
@@ -341,6 +396,7 @@ const WorldSession=(()=>{
           if(!Level.check(current).ok)return message('Resolve editor map issues first.',true);
           l.map=clone(current);delete l.layout;drawDraft();
         }),button('Remove',()=>{
+          linkHistory.length=0;
           draft.levels.splice(i,1);
           draft.links=draft.links.filter(c=>c.to!==l.id&&c.from!==l.id&&!c.requires.includes(l.id));
           if(draft.start===l.id)draft.start=draft.levels[0]?.id||'';
@@ -366,11 +422,23 @@ const WorldSession=(()=>{
     draft.links.forEach((c,i)=>{
       const row=tag('div'),name=tag('div');
       row.className='wcItem';name.append(tag('b',c.from+' → '+c.to),tag('small',c.requires.length?'Needs '+c.requires.join(' + '):'No pass required'));
-      row.append(name,button('Remove',()=>{draft.links.splice(i,1);drawDraft();}));
+      row.append(name,button('Remove',()=>{rememberLinks();draft.links.splice(i,1);drawDraft();}));
       links.append(row);
     });
     if(!draft.links.length)links.append(tag('p','Add a connection from the start to the next level.'));
   }
+  function rememberLinks(){
+    linkHistory.push(clone(draft.links));
+    if(linkHistory.length>56)linkHistory.shift();
+  }
+  el('UndoLink').onclick=el('GraphUndo').onclick=()=>{
+    if(!linkHistory.length)return;
+    draft.links=linkHistory.pop();
+    if(!el('GraphView').hidden)graph(true);
+    else{drawDraft();message('Link edit undone.');}
+  };
+  // Invalidate a pending graph or verification even for edits without a redraw.
+  el('Edit').addEventListener('input',()=>epoch++);
   el('Armed').onchange=()=>{
     draft.format=el('Armed').checked?'le-world/2':'le-world/1';
     drawDraft();
@@ -381,16 +449,18 @@ const WorldSession=(()=>{
   el('Add').onclick=()=>add(current);
   el('New').onclick=()=>{
     if(!Level.check(current).ok)return message('Resolve editor map issues first.',true);
+    linkHistory.length=0;
     draft={format:'le-world/1',name:'New campaign',levels:[],links:[]};add(current);
   };
   el('Upload').onclick=()=>el('MapFile').click();
   el('MapFile').onchange=()=>readFile(el('MapFile'),add);
-  el('Demo').onclick=()=>{draft=clone(tideWorld);drawDraft();};
-  el('Discard').onclick=()=>{draft=null;mode(false);};
+  el('Demo').onclick=()=>{linkHistory.length=0;draft=clone(tideWorld);drawDraft();};
+  el('Discard').onclick=()=>{linkHistory.length=0;draft=null;mode(false);};
   el('Connect').onclick=()=>{
     const from=el('From').value,to=el('To').value;
     if(!from||!to||from===to||draft.links.some(c=>c.from===from&&c.to===to))
       return message('Choose two different levels with no existing connection in that direction.',true);
+    rememberLinks();
     draft.links.push({from,to,requires:Array.from(el('Needs').querySelectorAll(':checked'),c=>c.value)});
     drawDraft();message('Connection added.');
   };
@@ -402,8 +472,14 @@ const WorldSession=(()=>{
         else if(!level.layout)level.layout=(await Director.prepare(level.map)).suggest(el('Style').value);
       }
       if(!panel.open||ticket!==epoch)return;
-      await load(candidate,Architect.canonical(candidate)===Architect.canonical(world)?report.journey:undefined);}
-    catch(e){problem(e);}
+      const unchanged=Architect.canonical(candidate)===Architect.canonical(world);
+      await load(candidate,unchanged?report.journey:undefined,true,ticket);
+    }
+    catch(e){
+      if(!panel.open||ticket!==epoch)return;
+      if(e.witness)graph(true,e);
+      else problem(e);
+    }
   };
   const designer=$('designPanel'),form=$('briefForm'),results=$('designResults');
   const status=text=>{$('designStatus').textContent=text;};
