@@ -219,7 +219,7 @@ const Studio=(()=>{
   };
   function apply(play){
     applied={kit:ctx,key:Architect.canonical(ctx.map),layout:data};
-    dialog.close();el('director').textContent='Director · Applied';
+    dialog.close();el('directorState').textContent='Applied';
     if(play)el('play').click();
   }
   el('dirApply').onclick=()=>apply(true);el('dirUse').onclick=()=>apply(false);
