@@ -159,7 +159,10 @@ def graph(browser,path):
     upload(win)
     page.wait_for_function("document.querySelector('#wcHp').textContent==='40 HP'")
     click('#wcGraph')
+    assert page.text_content('#wcVisitNo') == 'Visit 6 / 6 · Level visit 1'
+    assert page.locator('#wcJourneyList button').count() == 6
     assert '40 HP' in text('#wcVisitStats') and 'Turn 131' in text('#wcVisitStats')
+    print('Black Current in editor · 6 visits, 131 turns, 40 HP')
     assert page.is_disabled('#wcItinerary')
     visit(1)
     assert 'Turn 131' not in text('#wcVisitStats')

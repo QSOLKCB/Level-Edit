@@ -19,6 +19,7 @@ from projects import projects
 from graph import graph
 from turns import turns
 from opinion import opinion
+from interchange import interchange
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'build'
@@ -918,6 +919,14 @@ with sync_playwright() as p:
         at('Arc vault')
         assert page.inner_text('#wcHp')=='40 HP'
         assert 'Campaign complete' in page.inner_text('#wcHelp')
+        page.click('#wcScene')
+        page.click('[data-target=glb]')
+        single=download('#exSummary')
+        assert single['name']=='Arc vault' and not single['playable']
+        assert 'No controller or playable campaign' in page.inner_text('#exLoss')
+        assert 'journey' not in single and 'layout' not in single
+        page.keyboard.press('Escape')
+        assert download('#wcSave')==won
         page.evaluate("v=>localStorage.setItem('phaseone:relay:1:/PhaseOne/relay.html',JSON.stringify(v))",
                       dict(world=download('#wcExport'),journey=save))
         page.evaluate("window.dispatchEvent(new Event('storage'))")
@@ -1069,6 +1078,8 @@ with sync_playwright() as p:
         turns(browser, out/'Level-Edit.html')
         opinion(browser, root/'index.html')
         opinion(browser, out/'Level-Edit.html')
+        interchange(browser, root/'index.html')
+        interchange(browser, out/'Level-Edit.html')
         project_path()
         paired_launch(browser)
         load('build/Level-Edit.html')

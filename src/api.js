@@ -104,6 +104,10 @@ const LevelEdit=(()=>{
         return q.dryRun?{revision:await A.revision(next),...A.diff(map,next)}:next;
       }
       case 'export':
+        if(q.summary){
+          const info=(cjs?require('./exporter.js'):Exporter).summary(map,q.format||'phaseone');
+          return {...info,mapRevision:await A.revision(L.compile(map))};
+        }
         if(!q.format||q.format==='phaseone')return T.phaseOne(map);
         return (cjs?require('./exporter.js'):Exporter).asset(map,q.format);
       case 'review':return W.review(map,q.run);

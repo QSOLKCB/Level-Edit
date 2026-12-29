@@ -11,6 +11,7 @@ import zipfile
 
 from playwright.sync_api import sync_playwright
 from archives import PAIR, PLAYER, checkout, fixture, pack, root
+from engines.compare import compare, reference
 
 REFERENCE = 'f9bef851125cfb65b2f7e4c00a99cb52ca0fa8936fdb9f0857d9275b9bf59c63'
 
@@ -20,6 +21,32 @@ def coord(page, x, y, w, h):
     s = min((r['width']-42)/w, (r['height']-42)/h)
     return (r['x']+r['width']/2+6+(x+.5-w/2)*s,
             r['y']+r['height']/2+6+(y+.5-h/2)*s)
+
+
+def follow(target, expected):
+    # Observe the player's own HUD without changing the player or its clock.
+    target.wait_for_function("document.querySelector('#place').textContent.includes(', ')")
+    target.evaluate(r"""() => {
+        const place=document.querySelector('#place'), stats=document.querySelector('#stats');
+        const frames=window.observations=[];
+        function record(){
+            const [,x,y]=place.textContent.match(/(\d+), (\d+)$/);
+            const mask=Number(stats.textContent.includes('A ✓'))+2*Number(stats.textContent.includes('B ✓'));
+            const last=frames.at(-1);
+            if(last&&last.cell[0]===+x&&last.cell[1]===+y)last.mask=mask;
+            else frames.push({cell:[+x,+y],mask});
+        }
+        const observer=new MutationObserver(record);
+        for(const el of [place,stats])observer.observe(el,{childList:true});
+        record();
+    }""")
+    target.click('#run')
+    target.wait_for_selector('#notice:visible', timeout=180000)
+    steps = len(expected['route'])
+    frames = target.evaluate('window.observations')
+    compare('PhaseOne / '+expected['name'], reference(expected['rows'], expected['route']), frames, hud=True)
+    assert target.text_content('#notice') == f'ROUTE COMPLETE · {steps} steps'
+    print('PhaseOne HUD matched', len(frames), 'cells and relay states', flush=True)
 
 
 def launch(browser, folder, example, steps, real):
@@ -34,6 +61,9 @@ def launch(browser, folder, example, steps, real):
         context.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page = context.new_page()
         page.goto((folder/'Level-Edit.html').as_uri())
+        if example == 'lock':
+            page.click('#examples')
+            page.get_by_role('button', name=source['name']).click()
         if example == 'bypass':
             page.click('#examples')
             page.get_by_role('button', name='Foundry Bypass').click()
@@ -49,7 +79,8 @@ def launch(browser, folder, example, steps, real):
             page.click('#apply')
             assert page.evaluate('current') == source
         assert page.input_value('#name') == source['name']
-        assert 'Survey passed' in page.inner_text('#status')
+        assert page.evaluate('current') == source
+        assert ('Route found' if example == 'lock' else 'Survey passed') in page.inner_text('#status')
         expected = json.loads(subprocess.check_output(
             [shutil.which('bun') or 'node', root/'tools/check.cjs', '--phaseone'],
             input=json.dumps(source).encode()))
@@ -67,9 +98,7 @@ def launch(browser, folder, example, steps, real):
             assert target.is_hidden('#notice'), target.text_content('#notice')
             assert target.text_content('#name') == expected['name']
             assert target.text_content('#result') == f'✓ Verified · {steps} steps · {steps*4} edges'
-            target.click('#run')
-            target.wait_for_selector('#notice:visible', timeout=180000)
-            assert target.text_content('#notice') == f'ROUTE COMPLETE · {steps} steps'
+            follow(target, expected)
         else:
             assert target.text_content('output') == expected['name'] + ' ' + expected['route']
     assert not requests, requests
@@ -96,6 +125,7 @@ def paired_launch(browser, relay=None):
             archive.extractall(extracted)
         assert (extracted/PLAYER).read_bytes() == data
         launch(browser, extracted, 'cinder', 76, bool(relay))
+        launch(browser, extracted, 'lock', 57, bool(relay))
         launch(browser, extracted, 'bypass', 20, bool(relay))
 
 

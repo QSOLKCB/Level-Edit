@@ -70,7 +70,7 @@ Use `level-edit COMMAND` or `bun cli/level-edit.cjs COMMAND`. Each uppercase pos
 | `revision MAP` | Source digest, including edits that leave the grid unchanged |
 | `apply MAP PATCH [--dry-run]` | New source or a preview with changed cells and resulting revision. API field `dryRun` is boolean |
 | `compare MAP OTHER` | Two source revisions, shortest lengths and grid, room and source differences |
-| `export MAP [--format phaseone or godot or three or glb]` | [3D scene and engine exports](EXPORT.md). PhaseOne remains the default. Use CLI-only `--asset` for exact Godot, Three.js or GLB bytes. |
+| `export MAP [--format phaseone or godot or three or glb] [--summary]` | [3D exports](EXPORT.md#the-interchange). PhaseOne remains the default. Set `summary:true` for a checked target report. Use CLI-only `--asset` separately for exact Godot, Three.js or GLB bytes |
 | `review MAP RUN` | Recorded walk and detours |
 | `direct MAP [--style standard]` | Suggested layout. Styles are light, standard and intense |
 | `encounters MAP LAYOUT` | Pressure, cover and patrols |

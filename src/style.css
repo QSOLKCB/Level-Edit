@@ -200,22 +200,30 @@ summary{cursor:pointer}
 @media(max-width:760px){#architect,#route{padding:7px;font-size:11px}#undo,#redo{padding:3px 6px}.mapbar{gap:5px}#name{flex:1;width:0}#panes{grid-template-columns:1fr}#legend{gap:7px;font-size:10px}.actions button{padding:8px}.tabs{gap:5px}.tabs button{padding:7px}}
 #translator{max-width:min(96vw,1040px);max-height:94dvh;overflow:auto}
 #translator h2{margin:8px 0 15px}
-.exLayout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:18px}
+.exLayout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);gap:18px}
 #translator .exLayout section{min-width:0;border:0;padding:0;margin:0}
 #translator .exLayout .exPreview{padding:14px;background:radial-gradient(ellipse at 50% 38%,#172938,#0b121a 75%);border:1px solid #354758;border-radius:10px;align-self:start}
 #exView{width:100%;height:auto;display:block}
 #exStep{width:100%;accent-color:var(--cool);margin:12px 0}
-.exRow,.exAsset{display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.exRow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:space-between}
 .exRow{font:12px var(--mono);color:#afc3d6}
 .exRow button{font:12px system-ui;padding:6px 10px}
 #targetMap{color:var(--text);flex:1;min-width:100px}
 #translator .exFiles p{margin:0 0 10px}
 #translator .exFiles .transfer,#exReceipt{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.exAsset{width:100%;margin-bottom:7px;text-align:left;white-space:normal;background:#1a2836}
-.exAsset span,#exState{color:var(--cool);font:12px var(--mono)}
-.exAsset small{width:100%;font-weight:400;color:#b3c7d7}
+#exTargets{display:grid;grid-template-columns:1fr auto;gap:5px 4px}
+#exTargets button{font-size:13px;padding:8px 12px;text-align:left}
+#exTargets button[aria-pressed=true]{box-shadow:inset 3px 0 var(--cool)}
+#exTargets button:nth-child(even),#exState{color:var(--cool);font:12px var(--mono);text-align:right}
+#exDetails{font-size:13px;background:#0d151e;border:1px solid #304153;border-radius:9px;padding:10px 12px;margin:10px 0}
+#exKind{color:var(--text);font:600 14px system-ui}
+#exFacts{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0}
+#exFacts dt{font:12px/1.6 var(--mono);color:var(--cool)}
+#exFacts dd{margin:0;overflow-wrap:anywhere}
+#translator #exLoss{color:#ffcf99;border-top:1px solid #39414a;padding-top:8px;margin:0;font-size:12px}
+#targetProof{display:flex;gap:6px;flex-wrap:wrap;max-height:96px;overflow:auto;margin-top:13px;border-top:1px solid var(--line);padding-top:12px}
+#targetProof button{font:12px var(--mono);padding:6px 8px}
 @media(max-width:800px){.exLayout{grid-template-columns:minmax(0,1fr)}#translator{padding:12px}}
-#targetProof{white-space:pre-wrap;overflow-wrap:anywhere;max-height:9em;overflow:auto;border-left:3px solid var(--cool);background:var(--bg);padding:13px;font:13px/1.8 var(--mono)}
 #targetMap{overflow-wrap:anywhere}
 #launch{display:block;text-align:center;background:var(--a);color:#121920;font-weight:700;padding:10px;border-radius:7px;text-decoration:none}
 #launch:hover{background:#ffc996}

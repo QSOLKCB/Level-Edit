@@ -362,7 +362,7 @@
   <pre id="sdkSnippet" tabindex="0"></pre>
 </dialog>
 <dialog id="translator" aria-labelledby="targetTitle">
-  <form method="dialog" class="dialogtop"><div class="caption">LE–019 &nbsp; / &nbsp; THE EXPORTER</div><button aria-label="Close exporter">✕</button></form>
+  <form method="dialog" class="dialogtop"><div class="caption">LE–R008 &nbsp; / &nbsp; THE INTERCHANGE</div><button aria-label="Close exporter">✕</button></form>
   <h2 id="targetTitle">Export a 3D level</h2>
   <div class="exLayout">
     <section class="exPreview">
@@ -371,15 +371,22 @@
       <div class="exRow"><label for="exStep">Route preview</label><output id="exState" for="exStep"></output></div>
       <input id="exStep" type="range" min="0" value="0" step="1">
       <div class="exRow"><span id="exMask"></span><button id="exNext">Next event →</button></div>
+      <div id="targetProof" aria-label="Route events"></div>
     </section>
     <section class="exFiles">
-      <p id="targetProof"></p>
-      <button class="exAsset" data-format="godot"><b>Godot 4</b><span>.tscn ↓</span><small>Playable scene · Open in Godot and press F6</small></button>
-      <button class="exAsset" data-format="three"><b>Three.js</b><span>.mjs ↓</span><small>ES module · Supply your own Three.js</small></button>
-      <button class="exAsset" data-format="glb"><b>Blender / glTF</b><span>.glb ↓</span><small>Static model · Spawn camera and gate metadata</small></button>
-      <p id="exReceipt" role="status">Preview uses cutaway walls. All files start at spawn.</p>
+      <div id="exTargets" role="group" aria-label="Inspect export target">
+        <button data-target="phaseone">PhaseOne</button><button id="saveTarget" aria-label="Download PhaseOne JSON">.phaseone.json ↓</button>
+        <button data-target="godot">Godot 4</button><button class="exAsset" data-format="godot" aria-label="Download Godot scene">.tscn ↓</button>
+        <button data-target="three">Three.js</button><button class="exAsset" data-format="three" aria-label="Download Three.js module">.mjs ↓</button>
+        <button data-target="glb">Blender / glTF</button><button class="exAsset" data-format="glb" aria-label="Download GLB model">.glb ↓</button>
+      </div>
+      <div id="exDetails">
+        <div class="exRow"><strong id="exKind"></strong><button id="exSummary">Summary JSON ↓</button></div>
+        <dl id="exFacts" aria-live="polite"></dl>
+        <p id="exLoss"></p>
+      </div>
+      <p id="exReceipt" role="status"></p>
       <a id="launch" target="_blank" rel="noopener noreferrer">Open in PhaseOne ↗</a>
-      <button class="wide" id="saveTarget">Download .phaseone.json ↓</button>
       <p class="transfer">The link includes the level in browser history. Use the file for private or offline work.</p>
     </section>
   </div>

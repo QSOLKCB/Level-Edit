@@ -48,6 +48,7 @@ class Toolsmith(unittest.TestCase):
         self.assertEqual((game['target'], game['extension']), ('godot-campaign', 'zip'))
         for fmt in ('godot', 'three', 'glb'):
             self.assertEqual(level.export(format=fmt)['target'], fmt)
+        self.assertEqual(level.export(format='glb', summary=True)['blender']['spawn'], [29, -33, 1.55])
         self.assertEqual(level.preview(patch)['revision'], trial.revision())
         self.assertEqual(results['compare']['before']['revision'], patch['base'])
         self.assertEqual(results['simulate']['wins'], 393)

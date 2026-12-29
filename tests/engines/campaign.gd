@@ -47,6 +47,10 @@ func run():
     var runs = JSON.parse_string(FileAccess.get_file_as_string("res://reference.json"))
     assert(view.game.complete())
     assert(sample(view.game) == runs[0].back()[1])
+    if view.data.name == "Black Current":
+        var finished = view.game
+        assert(finished.journey.legs.size() == 6 and finished.turns == 131 and finished.hp == 40)
+        print("Black Current in Field Command · 6 visits, 131 turns, 40 HP")
     for run_data in runs:
         press(KEY_N)
         press(KEY_ENTER)

@@ -4,6 +4,14 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-R008 · The Interchange
+
+Open **3D export · PhaseOne** and select a target name to inspect its scale, axes, spawn, collision, gates and omissions. Choose **Summary JSON** for a checked report or the file extension beside the target for the export. Jump to any relay or gate below the preview. All files still start at spawn.
+
+On **Cinder Exchange**, jump to step 24 to see B open while A stays shut. **The Switchback** activates relay a first at step 17. [Compare both routes across engines](EXPORT.md#the-interchange) or run `./level-edit export examples/cinder.plan.json --format glb --summary --raw`.
+
+For **Black Current**, use **World Builder → Godot 4 · Campaign ZIP** to carry all six visits, 131 turns and 40 HP into Field Command. **3D export · This map** exports only the current level. A GLB is a static model.
+
 ## LE-R007 · The Second Opinion
 
 Open **World Builder → Autonomous Architect → Generate & test**. The original six agents guide repairs and ranking. Once the shortlist is fixed, 24 different agents test the selected campaign. Inspect **Agent outcomes** for individual runs and **Evolution** for a comparison with fresh starts on each stage.

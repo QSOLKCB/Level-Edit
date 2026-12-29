@@ -15,7 +15,7 @@ const InterfaceContracts=(()=>{
   define('revision','Hash the editable source, including its survey.',['map']);
   define('apply','Apply a revision-bound patch to a copy.',['map','patch'],{dryRun:'flag'});
   define('compare','Compare two checked sources and their shortest routes.',['map','other']);
-  define('export','Export a checked PhaseOne proof, Godot scene, Three.js module or GLB model.',['map'],{format:'exportFormat'});
+  define('export','Export a checked map or summarise the selected target and its limitations.',['map'],{format:'exportFormat',summary:'flag'});
   define('review','Review an accepted walk.',['map','run']);
   define('direct','Suggest a deterministic encounter layout.',['map'],{style:'style'});
   define('encounters','Analyse pressure and cover for a layout.',['map','layout']);
