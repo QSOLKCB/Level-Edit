@@ -196,7 +196,7 @@ $('name').onchange=()=>{
 $('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
 $('plan').onclick=()=>download(slug()+'.plan.json',current);
 $('export').onclick=()=>download(slug()+'.level.json',level);
-$('translate').onclick=()=>showExport(level);
+$('translate').onclick=()=>showExport(current);
 $('report').onclick=()=>download(slug()+'.check.json',report);
 $('examples').onclick=()=>$('maps').showModal();
 for(const sample of samples){

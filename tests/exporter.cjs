@@ -6,6 +6,7 @@ const Level=require('../src/engine.js'),api=require('../src/api.js');
 const G=require('../src/geometry.js'),generate=require('../src/generator.js');
 const {phaseOne}=require('../src/translator.js');
 const cinder=require('../examples/cinder.plan.json');
+const lock=require('../examples/lock.plan.json');
 
 function parse(bytes){
   const b=Buffer.from(bytes);
@@ -53,6 +54,57 @@ function cli(map,...options){
 
 module.exports=async function verify(){
   const hostile={format:'le/1',name:'" [node] </script> Δ',rows:['########','#SaA.E~#','########']};
+  const summary=(map,format='phaseone')=>api.run({api:api.version,op:'export',map,format,summary:true});
+  for(const target of ['phaseone','godot','three','glb']){
+    const reply=await summary(cinder,target);
+    assert(reply.ok,'Missing checked export summary for '+target);
+    const s=reply.result;
+    assert.equal(s.format,'le-interchange/1');
+    assert.equal(s.target,target);
+    assert.equal(s.playable,target!=='glb');
+    assert.deepEqual(s.spawn.cell,[14,16]);
+    assert.equal(s.spawn.heading,'N');
+    assert.deepEqual(s.spawn.position,target==='phaseone'?[29000,33000]:[29,1.55,33]);
+    assert.equal(s.cellSize,target==='phaseone'?2000:2);
+    assert.equal(s.units,target==='phaseone'?'mm':'m');
+    assert.deepEqual(s.axes,target==='phaseone'?{east:'+X',south:'+Z'}:{east:'+X',south:'+Z',up:'+Y'});
+    if(target==='glb')assert.deepEqual(s.blender,{east:'+X',south:'-Y',up:'+Z',spawn:[29,-33,1.55]});
+    else assert(!('blender' in s));
+    assert.deepEqual(s.gates,{A:2,B:2,exitMask:3});
+    assert.deepEqual(s.events.map(e=>e.cell),[[25,3],[3,3],[8,3],[14,2]]);
+    assert.deepEqual(s.events.map(e=>[e.step,e.tile,e.mask]),[[24,'b',2],[64,'a',3],[69,'A',3],[76,'E',3]]);
+    assert(s.unsupported.includes('survey')&&s.unsupported.includes('marks'));
+    assert.equal(s.unsupported.includes('name'),target==='godot');
+    assert.equal(s.unsupported.includes('rooms'),target==='godot');
+    const tiles=(await summary(Level.compile(cinder),target)).result;
+    assert.equal(tiles.mapRevision,s.mapRevision);
+    assert(!tiles.unsupported.includes('marks'));
+    assert.equal(tiles.unsupported.includes('rooms'),target==='godot');
+    const other=(await summary(lock,target)).result;
+    assert.deepEqual(other.spawn.cell,[8,5]);
+    assert.equal(other.spawn.heading,'S');
+    assert.deepEqual(other.events.map(e=>e.step),[17,39,45,51,57]);
+    assert(!other.unsupported.includes('survey'));
+    assert.deepEqual((await summary(hostile,target)).result.gates,{A:1,B:0,exitMask:1});
+    assert.equal((await summary(require('../examples/bypass.plan.json'),target)).issues[0].code,'TOO_SHORT');
+    const cmd=spawnSync(process.execPath,['cli/level-edit.cjs','export','examples/cinder.plan.json',
+      '--format',target,'--summary','--compact'],{encoding:'utf8'});
+    assert.equal(cmd.status,0);
+    assert.deepEqual(JSON.parse(cmd.stdout),reply);
+    const conflict=cli(cinder,'--format',target,'--summary');
+    assert.equal(conflict.status,2);
+    assert.equal(conflict.stdout.length,0);
+    assert.equal(JSON.parse(conflict.stderr).issues[0].code,'FLAGS');
+  }
+  const open={format:'le/1',name:'Open',rows:['#####','#S.E#','#####']};
+  const request={api:api.version,op:'export',map:open};
+  assert.deepEqual((await api.run({...request,summary:true})).result,(await summary(open)).result);
+  assert.deepEqual((await api.run({...request,summary:false})).result,phaseOne(open));
+  assert.equal((await api.run({...request,summary:'true'})).exit,2);
+  assert.deepEqual((await summary(open)).result.gates,{A:0,B:0,exitMask:0});
+  assert.deepEqual((await summary(open)).result.unsupported,[]);
+  assert.equal((await summary({...open,rows:['#######','#E.BbS#','#######']})).result.gates.exitMask,2);
+  console.log('Interchange passed · four summaries, both relay orders, plan and tile losses, survey and CLI');
   for(const format of ['godot','three','glb']){
     const run=map=>api.run({api:api.version,op:'export',map,format});
     const {result:file}=await run(cinder);

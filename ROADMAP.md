@@ -6,7 +6,7 @@
 
 Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
 
-[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **7 of 12 refinements implemented. Next is [LE-R008 · The Interchange](#le-r008--the-interchange).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **8 of 12 refinements implemented. Next is [LE-R009 · Rainline Terrain](#le-r009--rainline-terrain).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
 
 | Stage | First question | Work |
 | --- | --- | --- |
@@ -91,8 +91,11 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 ### LE-R008 · The Interchange
 
-- [ ] Give [3D export](EXPORT.md) a per-target summary of scale, orientation, spawn, collision, gates, unsupported fields and expected losses. Open the same Cinder and Switchback fixtures in PhaseOne, Three.js and Godot. Inspect GLB transforms and lock metadata in Blender. Compare the shared grid with [3D Lab](https://github.com/QSOLKCB/3DLab) through `plan/1` and `le/1`.
-- [ ] Extend [engine checks](tests/engines/run.py) to identify the first divergent cell or relay transition. Include a deliberately shifted spawn to test the comparison. Replay [Black Current](examples/current.journey.json) separately in [Field Command](CAMPAIGN.md) and the editor. Keep six visits, 131 turns and 40 HP. Static GLBs carry no playable campaign.
+**Implemented.** [The Interchange](EXPORT.md#the-interchange) reports scale, axes, spawn, collision, gates, unsupported fields and losses for each target. All eight reference exports matched the [merged R007 base](https://github.com/QSOLKCB/Level-Edit/commit/e1dde466f760465c023f720fca5167dd24afd1f4) byte for byte.
+
+- [x] Cinder Exchange finished in 76 steps and The Switchback in 57 in PhaseOne, Three.js and Godot. The [offline handoff](tests/offline_pair.py) matched all 77 and 58 observed positions and relay masks including spawn. Blender checked 376 and 163 mesh transforms, five and three lock barriers and all four relay masks.
+- [x] The [engine checks](tests/engines/run.py) caught a shifted Cinder spawn at step 0, (15, 16) instead of (14, 16), and a missed b activation at step 24 on (25, 3). [3D Lab](https://github.com/QSOLKCB/3DLab/commit/8c5623ec22029657bf5d4cb6fd26a406a0a44343) matched the shared walk to the flag through both `plan/1` and `le/1`. Its return trip is a separate objective.
+- [x] [Black Current](examples/current.journey.json) replayed in [Field Command](CAMPAIGN.md) and the editor with six visits, 131 turns and 40 HP. Inspecting the vault as a static GLB left the campaign save unchanged.
 
 ### LE-R009 · Rainline Terrain
 

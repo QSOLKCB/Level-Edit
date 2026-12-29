@@ -82,6 +82,7 @@ jobs:
           echo "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd  $RUNNER_TEMP/godot.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
           export GODOT="$RUNNER_TEMP/$release"
+          python3 tests/engines/run.py --godot
           xvfb-run -a -s "-screen 0 1440x900x24" python3 tests/campaign.py --render
           xvfb-run -a -s "-screen 0 1440x900x24" python3 tests/rainline.py --render
       - name: Test Chrome under /Level-Edit/ and offline

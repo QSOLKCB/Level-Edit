@@ -171,6 +171,7 @@ async function main(args){
   const op=filtered.shift();
   try{
     if(asset){
+      if(args.includes('--summary'))fail('FLAGS','Choose either --summary or --asset.');
       if(!['world','export'].includes(op)||raw||compact||args.includes('--json')||args.indexOf('--asset')!==args.lastIndexOf('--asset'))
         fail('FLAGS','Use --asset only with export or world, without JSON output flags.');
       const reply=await command(op,filtered);

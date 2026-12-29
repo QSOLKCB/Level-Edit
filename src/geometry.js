@@ -2,6 +2,14 @@
 // One description for glTF, the engine scenes and the editor preview.
 const ExportGeometry=(()=>{
   const T=typeof module!=='undefined'?require('./translator.js'):Translator;
+  const L=typeof module!=='undefined'?require('./engine.js'):Level;
+  function trace(proof){
+    let mask=0;
+    return L.trace(L.world(proof),proof.route).map(([x,z],i)=>{
+      if(i)mask|=L.bit(proof.events[i-1]);
+      return {x,z,mask};
+    });
+  }
   const palette={
     deck:'#34465b',tile:'#52667a',wall:'#223448',rim:'#70879b',hazard:'#ef5428',
     door:'#132335',amber:'#ffad43',a:'#33caff',b:'#bd91ff',exit:'#69f4bf',spawn:'#f5fafc'
@@ -113,6 +121,6 @@ const ExportGeometry=(()=>{
     word(20+size,binary.length);word(24+size,0x004e4942);data.set(binary,28+size);
     return data;
   }
-  return {build,glb};
+  return {build,glb,trace};
 })();
 if(typeof module!=='undefined')module.exports=ExportGeometry;

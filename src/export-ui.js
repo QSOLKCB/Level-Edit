@@ -52,25 +52,46 @@ const showExport=(()=>{
     }
   }
 
+  function describe(s){
+    $('exKind').textContent=s.label+' · '+(s.playable?'Playable':'Static');
+    const facts=$('exFacts'),{spawn,gates,axes,blender}=s;
+    facts.replaceChildren();
+    function row(label,value){
+      const dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=label;dd.textContent=value;facts.append(dt,dd);
+    }
+    row('Grid',s.cellSize+' '+s.units+' · East '+axes.east+' · South '+axes.south+(axes.up?' · Up '+axes.up:''));
+    row('Spawn','Tile ('+spawn.cell.join(', ')+') facing '+spawn.heading+' · '+spawn.position.join(', ')+' '+s.units);
+    if(blender)row('Blender','South '+blender.south+' · Up '+blender.up+' · '+blender.spawn.join(', ')+' m');
+    row('Collision',s.collision);
+    row('Gates','A × '+gates.A+' · B × '+gates.B+' · '+s.locks);
+    if(s.unsupported.length)row('Omitted',s.unsupported.join(', '));
+    $('exLoss').textContent=s.losses.join(' ');
+  }
+
   return function showExport(map){
     const current=++ticket,scene=ExportGeometry.build(map),{proof,need}=scene;
-    const [sx,sz,heading]=proof.spawn,stem=slug(proof.name);
+    const stem=slug(proof.name);
     $('targetMap').textContent=proof.name+' · '+proof.route.length+' steps · '+proof.route.length*2+' m';
-    $('targetProof').textContent='Spawn X '+sx/1000+' m / Z '+sz/1000+' m · Facing '+heading+
-      '\n2 m cells · 250 mm clearance\n'+proof.events.replaceAll('.','').split('').join(' → ');
     $('launch').href='https://qsolkcb.github.io/PhaseOne/relay.html'+Translator.fragment(proof);
-    $('saveTarget').onclick=()=>download(stem+'.phaseone.json',proof);
     $('translator').showModal();
     $('translator').scrollTop=0;
     let rotation=0;
-    const points=[{x:(sx-1000)/2000,z:(sz-1000)/2000,mask:0}];
-    for(const [n,d] of [...proof.route].entries()){
-      const {x,z,mask}=points.at(-1),[dx,dz]=Level.directions[Level.compass.indexOf(d)];
-      points.push({x:x+dx,z:z+dz,mask:mask|Level.bit(proof.events[n])});
+    const points=ExportGeometry.trace(proof),events=$('targetProof');
+    events.replaceChildren();
+    for(const [step,tile] of [...('S'+proof.events)].entries()){
+      if(tile==='.')continue;
+      const jump=document.createElement('button');
+      const label={S:'Spawn',a:'Relay a',b:'Relay b',A:'Gate A',B:'Gate B',E:'Exit'}[tile];
+      jump.textContent=step+' · '+label;
+      jump.dataset.step=step;
+      jump.onclick=()=>{slider.value=step;paint();};
+      events.append(jump);
     }
     function paint(){
       const n=Number(slider.value),p=points[n];
       preview(scene,points,n,rotation);
+      for(const button of events.children)button.setAttribute('aria-pressed',Number(button.dataset.step)===n);
       $('exState').textContent='Step '+n+' / '+proof.route.length+' · '+n*2+' m';
       $('exMask').textContent=['a','b'].filter(t=>need&Level.bit(t)).map(t=>
         t.toUpperCase()+(p.mask&Level.bit(t)?' open':' locked')).concat(p.mask===need?'Exit open':'Exit locked').join(' · ');
@@ -85,11 +106,32 @@ const showExport=(()=>{
     };
     paint();
     const receipt=$('exReceipt'),buttons=[...document.querySelectorAll('.exAsset')];
+    const choices=$('exTargets').querySelectorAll('[data-target]'),save=$('exSummary');
+    let selected;
+    async function inspect(format){
+      selected=format;
+      for(const choice of choices)choice.setAttribute('aria-pressed',choice.dataset.target===format);
+      save.disabled=true;
+      const reply=await LevelEdit.run({api:LevelEdit.version,op:'export',map,format,summary:true});
+      if(current!==ticket||selected!==format)return;
+      if(!reply.ok){
+        $('exKind').textContent='Summary unavailable';
+        $('exFacts').replaceChildren();$('exLoss').textContent=reply.issues[0].message;
+        return;
+      }
+      describe(reply.result);
+      save.onclick=()=>download(stem+'.'+format+'.summary.json',reply.result);
+      save.disabled=false;
+    }
+    for(const choice of choices)choice.onclick=()=>inspect(choice.dataset.target);
+    inspect('phaseone');
+    $('saveTarget').onclick=()=>{inspect('phaseone');download(stem+'.phaseone.json',proof);};
     receipt.title='';
-    receipt.textContent='Single map from spawn · No combat or campaign state.';
+    receipt.textContent='All files start at spawn, regardless of preview step.';
     for(const button of buttons){
       button.disabled=false;
       button.onclick=async()=>{
+        inspect(button.dataset.format);
         buttons.forEach(b=>b.disabled=true);
         const request={api:LevelEdit.version,op:'export',map,format:button.dataset.format};
         try{

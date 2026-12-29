@@ -127,4 +127,6 @@ Run `python3 -S tests/sdk.py`. The Python suite also launches the JavaScript sui
 
 ## 3D exports
 
+Preview a target with `await level.export({format:"glb", summary:true})` or `level.export(format="glb", summary=True)`. [The Interchange](EXPORT.md#the-interchange) returns the compiled map revision, spawn, relay events, unsupported fields and expected losses. Omit the summary option to generate the file.
+
 [The Exporter](EXPORT.md) accepts `await level.export({format:"godot"})` or `level.export(format="godot")`. Choose godot, three or glb. Decode the content according to encoding and compare sha256 with the file digest. An omitted format returns the legacy PhaseOne proof.

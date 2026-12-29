@@ -33,6 +33,7 @@ const results={
 };
 assert.deepEqual(Object.keys(results).sort(),results.capabilities.operations.slice().sort());
 for(const format of ['godot','three','glb'])assert.equal((await level.export({format})).target,format);
+assert.deepEqual((await level.export({format:'glb',summary:true})).blender.spawn,[29,-33,1.55]);
 assert.equal(results.simulate.wins,393);
 assert.deepEqual(results.prove.proposed,challenger);
 assert.deepEqual(results.prove.validation,results.versus.validation);

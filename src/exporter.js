@@ -6,6 +6,68 @@ const Exporter=(()=>{
     three:['mjs','text/javascript'],
     glb:['glb','model/gltf-binary']
   };
+  // Keep the report separate so a preview never changes the exported bytes.
+  const targets={
+    phaseone:{
+      label:'PhaseOne',collision:'Relay Lab checks four edges per step.',
+      locks:'The player verifies one route and applies relay changes on entry.',
+      loss:'The file carries a movement proof. Keep the player separately.'
+    },
+    godot:{
+      label:'Godot 4',collision:'Grid movement with static bodies and box shapes.',
+      locks:'Open shutters hide and their collision shapes switch off.',
+      loss:'The scene includes a controller. Supply a Godot 4 project.'
+    },
+    three:{
+      label:'Three.js',collision:'Grid checks and visible collider meshes. No physics solver.',
+      locks:'Open shutters leave the collider list. Read it again after moving.',
+      loss:'Supply Three.js and a host page to run the module.'
+    },
+    glb:{
+      label:'Blender / glTF',collision:'Mesh extras mark solid parts. No active colliders.',
+      locks:'The host must read the requires mask to open shutters.',
+      loss:'Static geometry and proof only. No controller or playable campaign.'
+    }
+  };
+  function summary(source,target){
+    const {proof,need,eye}=G.build(source),{rows,spawn,route}=proof;
+    const mm=target==='phaseone',cells=rows.join('');
+    const points=G.trace(proof),cell=[points[0].x,points[0].z];
+    const gates={A:cells.split('A').length-1,B:cells.split('B').length-1,exitMask:need};
+    const events=[];
+    for(const [i,tile] of [...proof.events].entries()){
+      if(tile==='.')continue;
+      const {x,z,mask}=points[i+1];
+      events.push({step:i+1,cell:[x,z],tile,mask});
+    }
+    const rule=['Exit open at spawn.','Exit needs a.','Exit needs b.','Exit needs a + b.'][need];
+    const locks=need?['a opens A (1)','b opens B (2)'].filter((_,i)=>need&(1<<i)).join(', ')+'. '+
+      rule+' '+targets[target].locks:rule;
+    const unsupported=[],losses=[];
+    if(source.format==='plan/1'){
+      unsupported.push('size','links','marks');
+      losses.push('Room carving, links and marks become tiles.');
+    }
+    if(source.survey){
+      unsupported.push('survey');
+      losses.push('Survey checked and omitted.');
+    }
+    if(target==='godot'){
+      unsupported.push('name');
+      if(source.rooms)unsupported.push('rooms');
+      losses.push('Map and room names are omitted.');
+    }
+    losses.push(targets[target].loss,'No Director layout, inventory, world links, passes or saved journey.');
+    return {format:'le-interchange/1',target,label:targets[target].label,playable:target!=='glb',
+      name:proof.name,size:[rows[0].length,rows.length],steps:route.length,
+      units:mm?'mm':'m',cellSize:mm?proof.cellMM:proof.cellMM/1000,
+      axes:{east:'+X',south:'+Z',...(mm?{}:{up:'+Y'})},
+      spawn:{cell,position:mm?spawn.slice(0,2):eye,heading:spawn[2]},
+      ...(target==='glb'?{blender:{east:'+X',south:'-Y',up:'+Z',spawn:[eye[0],-eye[2],eye[1]]}}:{}),
+      collision:'Walls and magma block movement. '+targets[target].collision+
+        (mm?' Half-width '+proof.clearanceMM+' mm.':''),
+      locks,gates,events,unsupported,losses};
+  }
   // Only validated tile symbols and numeric coordinates enter the GDScript.
   // User labels and room names never become script or resource paths.
   function godot({proof,eye,facing,need,boxes,palette}){
@@ -289,6 +351,6 @@ export function mount(THREE,canvas,onChange=()=>{}){
     return {format:'le-asset/1',target,extension,mime,bytes:bytes.length,sha256,
       encoding:binary?'base64':'utf8',content:binary?encode(bytes):new TextDecoder().decode(bytes)};
   }
-  return {asset,receipt,encode};
+  return {asset,receipt,encode,summary};
 })();
 if(typeof module!=='undefined')module.exports=Exporter;
