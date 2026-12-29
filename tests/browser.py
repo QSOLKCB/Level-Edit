@@ -12,6 +12,7 @@ from threading import Thread
 from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
+from offline_pair import coord as tile_coord, paired_launch
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'build'
@@ -32,11 +33,7 @@ with sync_playwright() as p:
         page.goto((root/path).as_uri())
         page.wait_for_function("document.querySelector('#metrics').innerText.includes('76')")
         assert not page.is_disabled('#play')
-    def coord(x,y,w,h):
-        r = page.locator('#map').bounding_box()
-        s = min((r['width']-42)/w,(r['height']-42)/h)
-        return (r['x']+r['width']/2+6+(x+.5-w/2)*s,
-                r['y']+r['height']/2+6+(y+.5-h/2)*s)
+    coord = partial(tile_coord, page)
     def debrief():
         page.click('#openDebrief')
         page.wait_for_selector('#dbReport:enabled')
@@ -1015,32 +1012,6 @@ with sync_playwright() as p:
         page.wait_for_selector('#apiPanel',state='hidden')
         assert json.loads(download('#plan'))==json.loads(payload)['map']
 
-    def paired_launch():
-        # Test the actual offline link in an isolated copy. The game itself has
-        # its own Chrome workflow, so no cross-repository fetch is needed here.
-        with TemporaryDirectory() as folder:
-            kit=Path(folder)
-            for name in ('tools','src','examples','cli','schemas','sdk'):
-                shutil.copytree(root/name,kit/name)
-            for name in ('index.html','LICENSE','level-edit'):
-                shutil.copy(root/name,kit/name)
-            for guide in root.glob('*.md'):
-                shutil.copy(guide,kit/guide.name)
-            stub=kit/'target.html'
-            stub.write_text('<title>Offline destination</title>')
-            subprocess.run([sys.executable,kit/'tools/pack.py','--relay',stub],check=True)
-            with zipfile.ZipFile(kit/'build/Level-Edit-PhaseOne.zip') as z:
-                z.extractall(kit/'pair')
-            load(kit/'pair/Level-Edit.html')
-            page.click('#translate')
-            with page.context.expect_page() as event:
-                page.click('#launch')
-            target=event.value
-            target.wait_for_load_state()
-            assert target.url.startswith((kit/'pair/PhaseOne-Relay-Lab.html').as_uri()+'#le=')
-            assert json.loads(base64.b64decode(target.url.split('#le=')[1]))['name']=='Cinder Exchange'
-            target.close()
-
     def project_path():
         with TemporaryDirectory() as folder:
             site=Path(folder)/'Level-Edit'
@@ -1082,7 +1053,7 @@ with sync_playwright() as p:
     try:
         standalone_sdk()
         project_path()
-        paired_launch()
+        paired_launch(browser)
         load('build/Level-Edit.html')
         campaign('offline')
         evolution('offline')

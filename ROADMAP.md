@@ -2,11 +2,11 @@
 
 [Open the editor](https://qsolkcb.github.io/Level-Edit/) · [Workshop guide](README.md) · [AI authoring contract](AGENTS.md) · [Original missions](#original-missions)
 
-## THE BLUEPRINT · Twelve proposed refinements
+## THE BLUEPRINT · Twelve refinements
 
 Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
 
-[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **LE-R001 through LE-R012 are proposals.** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **LE-R001 is implemented. LE-R002 through LE-R012 are proposals.** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
 
 | Stage | First question | Work |
 | --- | --- | --- |
@@ -17,28 +17,28 @@ Can a designer go from a failed rule to a playable, shareable level without losi
 
 ### LE-R001 · The Offline Pair
 
-**First PR.** Restore the documented [paired PhaseOne handoff](README.md#build-and-check). The [packer](tools/pack.py) starts with the agent kit and adds the player. The two HTML files and the standalone SDK alone take more than the entire transfer budget. The [browser smoke test](tests/browser.py) supplies a tiny destination page. It verifies navigation but misses the real size failure.
+**Implemented.** The [playable pair](README.md#play-the-offline-pair) now has its own file list. The [old packer](https://github.com/QSOLKCB/Level-Edit/blob/846be8f420d2a3b78f202224595b42fc796b49ee/tools/pack.py) added Relay Lab to the agent kit and checked the size after writing the destination. The two HTML files and SDK alone used 1,128,339 compressed bytes. A tiny test page hid the failure.
 
-Measured on the LE-022 revision above with Python 3.12.16 and Bun 1.3.6. Sizes can vary by toolchain and documentation revision.
+Reproduced on LE-022 and [the Blueprint base](https://github.com/QSOLKCB/Level-Edit/commit/c8e32eb275973551f96d2f13a7f7d98782c344bf) with Python 3.12.13, zlib 1.3.2 and Bun 1.4.5. Both old pair commands exited 1 and left oversized ZIPs. The base included a longer roadmap. The table gives ZIP bytes and the new SHA-256 values for this toolchain.
 
-| Options for `tools/pack.py` | Archive | Bytes | Result |
-| --- | --- | ---: | --- |
-| No options | Level-Edit-AI-Kit.zip | 921,814 | Passed |
-| `--samples` | Level-Edit-Exporter.zip | 937,674 | Passed |
-| `--relay ../PhaseOne/build/PhaseOne-Relay-Lab.html` | Level-Edit-PhaseOne.zip | 1,298,538 | Exited 1 after writing an oversized ZIP |
+| Transfer | LE-022 | Blueprint base | LE-R001 | LE-R001 SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| AI kit | 921,814 | 921,814 | 921,814 | `9aef17784677ae4ad7b620f6da09fcb7e794ee571b04a44b81ec683780027c65` |
+| Exporter | 937,674 | 937,674 | 937,674 | `7f81f19aa685d8bd96abaa6d4ddf77735186015c263990a42448e9f63d8c150f` |
+| PhaseOne pair | 1,298,538 | 1,304,069 | 828,300 | `62689e9f4cb2400581dd6ae96128823b324eb462734b7f4de3e7ae41e7b472a4` |
 
-The player came from [PhaseOne run 51530529328](https://github.com/QSOLKCB/PhaseOne/actions/runs/51530529328), artifact `phaseone-native-wasm-evidence`, at [086cd79](https://github.com/QSOLKCB/PhaseOne/commit/086cd79fdd8edb4e53c0e4ebda68ce5695a30b4d). The HTML is 1,121,282 bytes with SHA-256 `f9bef851125cfb65b2f7e4c00a99cb52ca0fa8936fdb9f0857d9275b9bf59c63`. A local trial with the two HTML files, licence and checksums took 827,032 bytes. Chromium opened both test maps with networking disabled. This establishes feasibility only.
+The reference player is `build/PhaseOne-Relay-Lab.html` from [PhaseOne run 51530529328](https://github.com/QSOLKCB/PhaseOne/actions/runs/51530529328), artifact `phaseone-native-wasm-evidence`, commit [086cd79](https://github.com/QSOLKCB/PhaseOne/commit/086cd79fdd8edb4e53c0e4ebda68ce5695a30b4d). Its 1,121,282 bytes compress to 359,906 bytes. SHA-256 is `f9bef851125cfb65b2f7e4c00a99cb52ca0fa8936fdb9f0857d9275b9bf59c63`.
 
-To reproduce the failure, put the verified player at the path below. Use a clean checkout because the current packer writes the output before checking its size.
+To reproduce the original failure, run the following in a disposable LE-022 checkout with that player. Use the same command on LE-R001 to build the working pair.
 
 ```sh
-uv run --offline --no-project python tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
+python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 ```
 
-- [ ] Keep the documented command and adjacent HTML names. Give the playable pair its own file list with instructions, licences, notices and checksums. Keep all CLI, SDK, examples and schemas available in the independently usable AI kit. Document the split, preserve the exporter and define what happens when both options are supplied.
-- [ ] Keep each transfer archive **below 1,000,000 bytes**. Validate the completed ZIP before replacing a good build. Test missing input, an oversized replacement, exact size boundaries and a clean retry. Compare two builds with the same inputs and tools.
-- [ ] Add a deterministic, realistically sized offline fixture to CI. Check compressed contribution, integrity, manifests and local launch. Keep the real player optional in CI and supply it locally for the integration check. Record its digest separately from the fixture.
-- [ ] In a clean offline browser, launch Cinder at 76 steps and the repaired Bypass at 20 through the adjacent player. Check the actual name and route so falling back to default Cinder cannot pass. Check for zero HTTP requests, stale files and console errors. Report any unavailable real-player check explicitly.
+- [x] [Separate the pair](tools/pack.py) with adjacent HTML files, instructions, licence, notices and checksums. The AI kit and exporter match LE-022 byte for byte. Supplying both flags is a usage error.
+- [x] [Check all three archives](tests/archives.py) before replacement. Two builds matched and all 147 manifest entries verified. The guard accepts 999,999 bytes and rejects 1,000,000 and above. Missing input, an oversized replacement, interruption and a corrupt manifest left the good ZIP intact. Clean retries succeeded.
+- [x] Use a generated 1,121,282-byte HTML receiver in CI. It contributes 360,741 compressed bytes and reproduced a 1,304,904-byte failure on the Blueprint base. Its SHA-256 is `6acec0f4d557848d538e0221b1c54467a46ae0f76a55d3dda6afc5d8054ee609`. The receiver checks delivery only.
+- [x] [Run the pinned player locally](tests/offline_pair.py) in fresh offline Chromium 141 contexts. Both complete CLI proofs matched the launch fragments. Relay Lab verified and finished Cinder Exchange in 76 steps and Foundry Bypass in 20 after painting a wall at (9, 5). Both launches recorded zero HTTP requests, failed loads or console errors. CI needs no PhaseOne download.
 
 ### LE-R002 · The Repair Bench
 

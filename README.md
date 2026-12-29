@@ -265,7 +265,7 @@ Only accepted moves are recorded. The editor keeps the latest walk and one pinne
 
 1. Open Cinder Exchange or your own map. Resolve any failed validation or survey first.
 2. Select **3D export · PhaseOne** below Validation. Review the spawn, distance and order of relay pickups, gate crossings and exit.
-3. **Open in PhaseOne** sends the map to [Relay Lab](https://qsolkcb.github.io/PhaseOne/relay.html) in a URL fragment. The fragment stays out of the HTTP request but can appear in browser history or shared links. For offline use choose **Download .phaseone.json** and **Open level** in PhaseOne-Relay-Lab.html.
+3. **Open in PhaseOne** sends the map to [Relay Lab](https://qsolkcb.github.io/PhaseOne/relay.html) in a URL fragment. In the [offline pair](#build-and-check) it opens the adjacent player file. The fragment stays out of HTTP requests but can appear in browser history or shared links. You can also choose **Download .phaseone.json** and **Open level** in PhaseOne-Relay-Lab.html.
 4. Check the game’s verification result. Walk the level or select **Run route**. Try the annex in Architect and translate again to see a shorter walk.
 
 Run `bun tools/check.cjs --phaseone examples/cinder.plan.json > cinder.phaseone.json` to produce the same file. A nonzero exit produces diagnostics. Keep the source plan for future edits. The game receives the checked route, tiles and room labels. Survey constraints and construction history stay in the editor.
@@ -359,9 +359,31 @@ bun tools/check.cjs --apply examples/cinder.plan.json examples/annex.patch.json 
 python3 tools/pack.py
 ```
 
-The packer rebuilds the bundled examples, standalone HTML and a self-contained agent ZIP under 1,000,000 bytes in `build/`. It includes a checksum manifest. Only the editor, guide, examples, licence and validator are needed for an isolated design job.
+### Choose a transfer ZIP
 
-For a paired offline kit, run `python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html` with your trusted PhaseOne build. Extract **all** of build/Level-Edit-PhaseOne.zip into one directory and open Level-Edit.html. The PhaseOne button in this edition opens the adjacent player file. Both programs work offline. To test both checkouts after building PhaseOne, run `node tests/phaseone.mjs ../PhaseOne` from the editor root.
+Run `python3 tools/pack.py` with one mode per invocation. The packer rebuilds the standalone editor and SDK. Only the editor inside the pair opens a local player.
+
+| Option | ZIP in `build/` | Contents |
+| --- | --- | --- |
+| No options | `Level-Edit-AI-Kit.zip` | Editor, CLI, checker, SDKs, Bridge, guides, schemas and agent examples |
+| `--samples` | `Level-Edit-Exporter.zip` | AI kit plus the Cinder Godot project, Three.js module and GLB |
+| `--relay PATH` | `Level-Edit-PhaseOne.zip` | Editor and supplied player, instructions, licence, notices and checksums |
+
+Every ZIP must be **under 1,000,000 bytes**. The packer closes and reopens a temporary ZIP, checks the final size, members, CRCs and contents including `SHA256SUMS`, then atomically replaces the destination. Check the exit status before sharing. A failed build leaves the previous ZIP in place. Combining `--samples` and `--relay` exits with status 2 before building anything.
+
+### Play the offline pair
+
+Supply a trusted, self-contained PhaseOne build. The packer copies it unchanged. Extract to a fresh directory so older files cannot mask a missing member.
+
+```sh
+python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html &&
+  unzip build/Level-Edit-PhaseOne.zip -d offline-pair &&
+  (cd offline-pair && sha256sum -c SHA256SUMS)
+```
+
+Keep both HTML files together and open `offline-pair/Level-Edit.html` from disk. Choose **3D export · PhaseOne → Open in PhaseOne**. Verify **Cinder Exchange** at 76 steps and choose **Run route**. Then [repair Foundry Bypass](#find-a-forbidden-shortcut) in the editor and repeat. The player should show **Foundry Bypass** at 20 steps.
+
+Run `python3 -S tests/archives.py -v` for archive checks. CI generates a realistic offline receiver and tests both launches in Chrome. To exercise the [pinned player](ROADMAP.md#le-r001--the-offline-pair), use Playwright 1.56.0 with its Chromium installed and run `python3 tests/offline_pair.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html`. This test checks the player digest, compares both fragments with CLI exports and plays both routes with networking disabled. For the separate native and WASM comparison after building PhaseOne, run `node tests/phaseone.mjs ../PhaseOne`.
 
 Tests compare the solver and survey rules with independent searches on 2,000 seeded maps and compare 1,000 generated edits against direct grid updates. The Playtester adds 1,000 comparisons of paired walks plus replay and invalid-input cases. The Director checks 1,000 seeded layouts and compares sight lines against an independent segment intersection calculation. Combat adds 1,000 seeded fights checked against replay plus collision, ammunition, timing and tuning cases. The GitHub workflow exercises both a local `/Level-Edit/` site and the standalone file in Chrome. It saves screenshots, the editor and the AI kit as a workflow artifact. The check report uses exit code 0 for a solved level passing all rules, 1 for a rejected, unsolved or failing level and 2 for input or parsing errors.
 

@@ -1,0 +1,11 @@
+Level-Edit and PhaseOne Relay Lab
+Copyright 2026 QSOL-IMC. Original work licensed under Apache-2.0 (LICENSE).
+
+The paired editor opens the adjacent player. The supplied player is copied
+unchanged, including its embedded licences and notices. The reference Relay
+Lab includes Three.js r169, copyright 2010–2024 three.js authors, under the
+MIT licence reproduced in PhaseOne-Relay-Lab.html.
+
+Level-Edit includes QSOL-IMC Weapon Model Foundry artwork under Apache-2.0.
+Swift S6 and Tern P4 renders from 562999683bd4366b8348069b4c48dac0ce234d98.
+Rainline models and finishes from 4b53549ec576ed1c095efe66a33c7982f807aa0e.
