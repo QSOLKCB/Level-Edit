@@ -61,8 +61,35 @@ func run():
     root.add_child(g)
     await physics_frame
     await physics_frame
+    var args := OS.get_cmdline_user_args()
+    var laps := 1 if args.is_empty() else int(args[0])
+    assert(laps > 0)
+    var start := Time.get_ticks_msec()
+    var path: String = g.save_path
+    for i in laps:
+        if i:
+            g.restart()
+            g.save_path = path
+            await physics_frame
+            await physics_frame
+        ticks = 0
+        stuck = 0
+        distance = 0
+        await traverse()
+        if laps > 1:
+            print("LAP ",i+1," ms ",Time.get_ticks_msec()-start," frames ",Engine.get_frames_drawn(),
+                " physics ",Engine.get_physics_frames()," nodes ",get_node_count()," bytes ",OS.get_static_memory_usage())
+    if DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+        assert(root.get_texture().get_image().save_png("res://finish.png") == OK)
+    # Fixed FPS can run ahead of the dummy mixer. Let the final voice stop.
+    if g.watershed: OS.delay_msec(160)
+    print("TRAVERSAL PASS · cache, relay, arch and live combat on both sites")
+    quit()
+
+func traverse():
     g.capture(true)
-    if g.watershed:
+    if g.watershed and not g.field.reduced:
         for code in [KEY_M,KEY_V]:
             var event := InputEventKey.new()
             event.keycode=code
@@ -118,8 +145,3 @@ func run():
     assert(g.restore_run() and g.state.won and g.site_id()==1)
     assert(g.field.sound==wet and g.field.reduced==wet)
     DirAccess.remove_absolute(g.save_path)
-    # Fixed FPS simulates 21 seconds of walking faster than the dummy audio
-    # thread runs. Let the mixer release the last stopped voice before quit.
-    if wet: OS.delay_msec(160)
-    print("TRAVERSAL PASS · cache, relay, arch and live combat on both sites")
-    quit()

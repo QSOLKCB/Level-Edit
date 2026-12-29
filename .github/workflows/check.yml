@@ -60,6 +60,7 @@ jobs:
           python3 tools/rainline.py --check
           python3 -S tests/archives.py -v
           python3 tools/pack.py
+          python3 tools/pack.py --samples
           unzip -q build/Level-Edit-AI-Kit.zip -d "$RUNNER_TEMP/kit"
           (cd "$RUNNER_TEMP/kit" && sha256sum -c SHA256SUMS && ./level-edit batch examples/requests.jsonl)
           (
@@ -87,6 +88,8 @@ jobs:
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
           export GODOT="$RUNNER_TEMP/$release"
           python3 tests/engines/run.py --godot
+          python3 tests/save_recovery.py
+          python3 tests/soak.py --headless --laps 3
           xvfb-run -a -s "-screen 0 1440x900x24" python3 tests/campaign.py --render
           xvfb-run -a -s "-screen 0 1440x900x24" python3 tests/rainline.py --render
       - name: Test Chrome under /Level-Edit/ and offline
@@ -94,6 +97,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/check"
           "$RUNNER_TEMP/check/bin/python" -m pip install playwright==1.56.0
           "$RUNNER_TEMP/check/bin/python" tests/browser.py
+          "$RUNNER_TEMP/check/bin/python" tests/qualification.py --godot "$RUNNER_TEMP/Godot_v4.5.1-stable_linux.x86_64"
       - uses: actions/upload-artifact@v6
         if: always()
         with:

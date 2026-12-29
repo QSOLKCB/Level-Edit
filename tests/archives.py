@@ -116,6 +116,28 @@ class Archives(unittest.TestCase):
             self.assertEqual(extra.pop(name), expected)
         self.assertEqual(extra, kit)
 
+    def test_blank_transfer_inputs_preserve_previous_build(self):
+        for archive, args, source in [
+                (KIT, [], 'LICENSE'),
+                (EXPORTER, ['--samples'], 'level-edit'),
+                (PAIR, ['--relay', self.relay], 'tools/pair/NOTICE.txt')]:
+            with self.subTest(source=source):
+                self.success(archive, *args)
+                out = self.build/archive
+                original = out.read_bytes()
+                path = self.folder/source
+                valid = path.read_bytes()
+                try:
+                    path.write_bytes(b'\n')
+                    result = pack(self.folder, *args)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(path.name, result.stderr)
+                    self.assertEqual(out.read_bytes(), original)
+                finally:
+                    path.write_bytes(valid)
+                self.success(archive, *args)
+                self.assertEqual(out.read_bytes(), original)
+
     def test_failed_replacement_and_retry(self):
         out = self.build/PAIR
         self.relay.unlink()

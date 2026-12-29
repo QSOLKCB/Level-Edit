@@ -1,0 +1,458 @@
+{
+  "source": "faace8b11aea3824e2f181897ae5c3b63ac50b43",
+  "base": "976bea732b60eb976c01be0dcc4bc8a97c4784b5",
+  "playerRevision": "086cd79fdd8edb4e53c0e4ebda68ce5695a30b4d",
+  "archives": {
+    "Level-Edit-AI-Kit.zip": {
+      "bytes": 928068,
+      "sha256": "6599b8e437c187658446871e1db567acb2391a96749c07b2b2f816ae2256da43",
+      "members": 74,
+      "manifestSHA256": "97027e977ab44a8e7ff42cbd1a005905b087a3d651590e865b9c4972d3997c0d"
+    },
+    "Level-Edit-Exporter.zip": {
+      "bytes": 943929,
+      "sha256": "51e1af909a1567730b5bed1adca828c028b5f2f25e8da2a2b369da52e7c80391",
+      "members": 78,
+      "manifestSHA256": "fc4dcdc1605481bd94baa2e08eeaab0cab89b56da62c18b9c3df8331d4c82d5a"
+    },
+    "Level-Edit-PhaseOne.zip": {
+      "bytes": 803621,
+      "sha256": "42b545c2759addb4e260d33bc65bdcb542797f51b8045e6c7865c563f8cc85ff",
+      "members": 5,
+      "manifestSHA256": "f784374b2d3f5f8a399c0ddffe3b9a812479d5a5fd80397fbc5c5340f0ac9015",
+      "pairedEditorSHA256": "d744957057b98d7f8008ddd5bf553047102a2ab2408d62e0800e5e0bef4d6060"
+    }
+  },
+  "files": {
+    "Level-Edit.html": {
+      "bytes": 920599,
+      "sha256": "c161d2b0527a73051cb8e7f5b351f1f9e29e8aba08f00369896463af9c58727e"
+    },
+    "LevelEditSDK.js": {
+      "bytes": 559989,
+      "sha256": "74092a01fbbba5c8fe92e6d8330b9bea291bbe164e2134cbcff267863feee042"
+    },
+    "PhaseOne-Relay-Lab.html": {
+      "bytes": 1121282,
+      "sha256": "f9bef851125cfb65b2f7e4c00a99cb52ca0fa8936fdb9f0857d9275b9bf59c63"
+    },
+    "Rainline-21021.zip": {
+      "bytes": 364673,
+      "sha256": "81517bd446464a78b5b22a445fbc37bb117612c6e3efea30fb08b2389f7b8be7"
+    },
+    "Rainline-Watershed-21021.zip": {
+      "bytes": 399143,
+      "sha256": "7d8139bde8f54bc23d5c9f8a1234df77c1b7937d77d87b6d7a331d93b6ce11e0"
+    },
+    "LICENSE": {
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "NOTICE.txt": {
+      "bytes": 620,
+      "sha256": "cc07b63696e8dc242a70c45e23d246c1e35fba469ddfac6e657696525bdba7b8"
+    },
+    "relay": {
+      "bytes": 17016,
+      "sha256": "6a925ef231a4cbd571eed52c17153edd23b9501216549e7b1b601e75d7f07c79"
+    },
+    "relay.wasm": {
+      "bytes": 4456,
+      "sha256": "207bc1a5bab1c5110c4eea29670da03e96f40476daea44e8862641c00a36c231"
+    },
+    "current.zip": {
+      "bytes": 33531,
+      "sha256": "40edd5b215fc795ea6d46d74a96ffc18abf95f38ec2aba34b6ec0a189118e427"
+    },
+    "ember.zip": {
+      "bytes": 34917,
+      "sha256": "7412d3c70a5e9a2d6963a63831a0c463c13cb875120983f70f3d99b21e3f2d59"
+    },
+    "tide.zip": {
+      "bytes": 32215,
+      "sha256": "baf68264d3bf1b881bf5aa442a27b5ef1e511644ae209c4cebc585b257f51618"
+    }
+  },
+  "browsers": [
+    {
+      "browser": "chrome",
+      "version": "159.0.8154.107",
+      "touch": "emulated",
+      "viewport": [
+        390,
+        844
+      ],
+      "offlineSwitch": true,
+      "httpGuard": true,
+      "results": {
+        "Pages": {
+          "seconds": 4.579,
+          "initialHTTP": 48,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        },
+        "AI-Kit": {
+          "seconds": 4.335,
+          "initialHTTP": 0,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        },
+        "Exporter": {
+          "seconds": 4.299,
+          "initialHTTP": 0,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        },
+        "PhaseOne": {
+          "seconds": 4.301,
+          "initialHTTP": 0,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        }
+      },
+      "capture": {
+        "path": "evidence/qualification/chrome.png",
+        "bytes": 77184,
+        "sha256": "24ce9c1ab935c0a703d038d629d6a8e1cafef4b965cb810effe6ab24a8d21a62"
+      }
+    },
+    {
+      "browser": "firefox",
+      "version": "153.0",
+      "touch": "emulated",
+      "viewport": [
+        390,
+        844
+      ],
+      "offlineSwitch": true,
+      "httpGuard": true,
+      "results": {
+        "Pages": {
+          "seconds": 5.053,
+          "initialHTTP": 48,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        },
+        "AI-Kit": {
+          "seconds": 4.359,
+          "initialHTTP": 0,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        },
+        "Exporter": {
+          "seconds": 4.363,
+          "initialHTTP": 0,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        },
+        "PhaseOne": {
+          "seconds": 4.335,
+          "initialHTTP": 0,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        }
+      },
+      "capture": {
+        "path": "evidence/qualification/firefox.png",
+        "bytes": 83743,
+        "sha256": "ee38fbba0e0eb65fcf64b30f4b9874213e6ae4e49d466060ac8107c782805dfe"
+      }
+    },
+    {
+      "browser": "webkit",
+      "version": "26.5",
+      "touch": "emulated",
+      "viewport": [
+        390,
+        844
+      ],
+      "offlineSwitch": false,
+      "httpGuard": true,
+      "results": {
+        "Pages": {
+          "seconds": 5.065,
+          "initialHTTP": 48,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        },
+        "AI-Kit": {
+          "seconds": 5.033,
+          "initialHTTP": 0,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        },
+        "Exporter": {
+          "seconds": 5.029,
+          "initialHTTP": 0,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        },
+        "PhaseOne": {
+          "seconds": 5.037,
+          "initialHTTP": 0,
+          "offlineHTTP": 0,
+          "project": "13947317999c1290aa59363126752ec00654628c0726e75c07aab0e8502d158c",
+          "steps": 20
+        }
+      },
+      "capture": {
+        "path": "evidence/qualification/webkit.png",
+        "bytes": 74139,
+        "sha256": "a0f30cb70c06c24b62e3495bdbe54768898808a6f8c29d54a2dccbdacfde3f0f"
+      }
+    }
+  ],
+  "rainline": {
+    "classic": {
+      "capture": {
+        "path": "evidence/qualification/classic.png",
+        "bytes": 515529,
+        "sha256": "b121e53b050cc87abb8bcfe3735c68e919729ac65bae452bce2d6e38c1aed437"
+      },
+      "wallSeconds": 358.78,
+      "columns": [
+        "lap",
+        "elapsedMs",
+        "drawnFrames",
+        "physicsFrames",
+        "nodeCount",
+        "staticMemoryBytes"
+      ],
+      "samples": [
+        [
+          1,
+          29647,
+          486,
+          1773,
+          286,
+          42334539
+        ],
+        [
+          2,
+          59289,
+          973,
+          3545,
+          286,
+          42343819
+        ],
+        [
+          3,
+          88813,
+          1456,
+          5317,
+          286,
+          42343819
+        ],
+        [
+          4,
+          118318,
+          1937,
+          7089,
+          286,
+          42343819
+        ],
+        [
+          5,
+          147876,
+          2417,
+          8861,
+          286,
+          42343819
+        ],
+        [
+          6,
+          177395,
+          2893,
+          10633,
+          286,
+          42343819
+        ],
+        [
+          7,
+          206967,
+          3374,
+          12405,
+          286,
+          42343819
+        ],
+        [
+          8,
+          236489,
+          3848,
+          14177,
+          286,
+          42343819
+        ],
+        [
+          9,
+          266029,
+          4312,
+          15949,
+          286,
+          42343819
+        ],
+        [
+          10,
+          295560,
+          4784,
+          17721,
+          286,
+          42343819
+        ],
+        [
+          11,
+          325065,
+          5246,
+          19493,
+          286,
+          42343819
+        ],
+        [
+          12,
+          354629,
+          5723,
+          21265,
+          286,
+          42343819
+        ]
+      ]
+    },
+    "watershed": {
+      "capture": {
+        "path": "evidence/qualification/watershed.png",
+        "bytes": 566569,
+        "sha256": "2d004b1828f5a3191c1a2b78345ceb95ecf0c633590312551aeda861a5deae96"
+      },
+      "wallSeconds": 357.08,
+      "columns": [
+        "lap",
+        "elapsedMs",
+        "drawnFrames",
+        "physicsFrames",
+        "nodeCount",
+        "staticMemoryBytes"
+      ],
+      "samples": [
+        [
+          1,
+          29456,
+          436,
+          1773,
+          236,
+          44670176
+        ],
+        [
+          2,
+          59001,
+          870,
+          3545,
+          236,
+          44670176
+        ],
+        [
+          3,
+          88553,
+          1301,
+          5317,
+          236,
+          44679456
+        ],
+        [
+          4,
+          118050,
+          1732,
+          7089,
+          236,
+          44679456
+        ],
+        [
+          5,
+          147602,
+          2162,
+          8861,
+          236,
+          44679456
+        ],
+        [
+          6,
+          177150,
+          2591,
+          10633,
+          236,
+          44679456
+        ],
+        [
+          7,
+          206657,
+          3020,
+          12405,
+          236,
+          44679456
+        ],
+        [
+          8,
+          236203,
+          3447,
+          14177,
+          236,
+          44679456
+        ],
+        [
+          9,
+          265753,
+          3861,
+          15949,
+          236,
+          44679456
+        ],
+        [
+          10,
+          295327,
+          4282,
+          17721,
+          236,
+          44679456
+        ],
+        [
+          11,
+          324898,
+          4696,
+          19493,
+          236,
+          44679456
+        ],
+        [
+          12,
+          354382,
+          5125,
+          21265,
+          236,
+          44679456
+        ]
+      ]
+    }
+  },
+  "deployed": {
+    "indexSHA256": "3e199c32b6e03dca9bb435116aeac93862b79e532df85665de8992387b08a789",
+    "url": "https://qsolkcb.github.io/Level-Edit/",
+    "chromeSeconds": 5.291,
+    "initialHTTP": 48,
+    "offlineHTTP": 0
+  },
+  "open": [
+    "Physical touchscreen",
+    "Lower-power graphics hardware",
+    "Independent unaided designer"
+  ]
+}
