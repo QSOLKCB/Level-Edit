@@ -80,12 +80,19 @@ for(const id of ['room','checkpoint'])$(id).onclick=()=>{
 function inspectStep(){
   const index=+$('scrub').value,[x,y]=witness.coordinates[index];
   $('step').textContent='Step '+index+' / '+witness.route.length+'   ·   ('+x+', '+y+')';
+  $('prevStep').disabled=index===0;
+  $('nextStep').disabled=index===witness.route.length;
+  // Closing a passage must never remove an objective from the puzzle.
+  $('repair').disabled=level.rows[y][x]!=='.';
+  $('repair').textContent=$('repair').disabled?'Select floor to preview a wall':'Preview wall at ('+x+', '+y+')';
   render();
 }
 $('scrub').oninput=inspectStep;
+$('prevStep').onclick=()=>{$('scrub').stepDown();inspectStep();};
+$('nextStep').onclick=()=>{$('scrub').stepUp();inspectStep();};
 $('normal').onclick=()=>{route=true;refresh();};
 function refreshSurvey(){
-  witness=null;$('trace').hidden=true;
+  witness=null;$('trace').hidden=true;$('repair').disabled=true;
   const s=level.survey||{};
   $('minimum').value=s.minSteps||'';
   $('checks').replaceChildren();
@@ -279,14 +286,14 @@ new ResizeObserver(render).observe(map);
 function roomAt(x,y){
   return level.rooms?.find(([a,b,w,h,name])=>name&&x>=a&&x<a+w&&y>=b&&y<b+h)?.[4];
 }
-function compareMap(id,map,diagnostics,changes,side,selected){
+function compareMap(id,map,diagnostics,changes,side,selected,proof=false){
   const canvas=$(id), c=canvas.getContext('2d'), graph=Level.world(map);
   const {width,height}=canvas,{w,h}=graph;
   const s=Math.min((width-56)/w,(height-56)/h);
   const box={s,x:(width-w*s)/2+6,y:(height-h*s)/2+6};
   const points=diagnostics.route?Level.trace(graph,diagnostics.route).map(([x,y])=>y*w+x):[];
   c.clearRect(0,0,width,height);
-  Art.board(c,graph,box,points);
+  Art.board(c,graph,box,points,null,null,proof);
   Art.overlay(c,box,map.survey);
   c.save();c.translate(box.x,box.y);
   c.fillStyle='#ffa95944';c.strokeStyle='#ffac60';c.lineWidth=3;
@@ -301,12 +308,12 @@ function compareMap(id,map,diagnostics,changes,side,selected){
   }
   c.restore();
 }
-function showComparison(candidate,next,diagnostics,selected){
+function showComparison(candidate,next,diagnostics,selected,proof=false){
   const changes=Architect.diff(current,candidate);
   $('comparison').hidden=false;
   const stats=r=>r.route?r.steps+' steps · '+(r.ok?'Pass':'Rule failed'):'No route';
   $('oldStats').textContent=stats(report);$('newStats').textContent=stats(diagnostics);
-  compareMap('before',level,report,changes,1,selected);
+  compareMap('before',level,report,changes,1,selected,proof);
   compareMap('after',next,diagnostics,changes,2,selected);
   const {cells,rooms,changed}=changes;
   const count=(n,what)=>n+' '+what+' change'+(n===1?'':'s');
@@ -318,6 +325,51 @@ function showComparison(candidate,next,diagnostics,selected){
     ...cells.map(([x,y,a,b])=>'('+x+', '+y+')   '+(a??'—')+' → '+(b??'—')),
     ...changed.map(k=>k+'   '+JSON.stringify(current[k]??null)+' → '+JSON.stringify(candidate[k]??null))
   ].join('\n')||'No differences.';
+  return changes;
+}
+
+function ruleName(check){
+  const {rule,x,y,width,height,minSteps}=check;
+  if(rule==='minSteps')return 'Minimum · '+minSteps+' steps';
+  if(rule==='checkpoints')return 'Checkpoint ('+x+', '+y+')';
+  const room=level.rooms?.find(([a,b,w,h])=>a===x&&b===y&&w===width&&h===height);
+  return 'Optional · '+(room?.[4]||'('+x+', '+y+') '+width+'×'+height);
+}
+function showRepair(diagnostics,changes,trace,baseRevision,nextRevision){
+  const delta=diagnostics.route?diagnostics.steps-report.steps:null;
+  $('repairDelta').textContent=!diagnostics.route?'No route':delta===0?'Same length':
+    (delta>0?'+':'')+delta+(Math.abs(delta)===1?' step':' steps');
+  $('repairDelta').hidden=false;
+  const body=$('repairRules').tBodies[0];
+  body.replaceChildren();
+  // The solver omits survey checks entirely when there is no winning route.
+  for(const before of report.checks){
+    const row=body.insertRow(),label=document.createElement('th');
+    label.scope='row';label.textContent=ruleName(before);row.append(label);
+    for(const check of [before,diagnostics.checks?.find(c=>c.path===before.path)]){
+      const cell=row.insertCell();
+      cell.className=!check?'untested':check.ok?'good':'bad';
+      cell.textContent=check?(check.ok?'✓ ':'× ')+check.message:'Untested · No route';
+    }
+  }
+  // A counterexample can be longer than the current shortest solution.
+  const toggle=$('repairTrace'),shortest=$('oldStats').textContent;
+  toggle.hidden=trace.route===report.route;
+  toggle.textContent='Show failing trace';
+  let tracing=false;
+  toggle.onclick=()=>{
+    tracing=!tracing;
+    compareMap('before',level,tracing?trace:report,changes,1,null,tracing);
+    $('oldStats').textContent=tracing?trace.route.length+' steps · Trace':shortest;
+    toggle.textContent=tracing?'Show shortest route':'Show failing trace';
+  };
+  const path=r=>r.route||'No route';
+  $('changeList').textContent+='\nCurrent shortest   '+path(report)+'\nWith wall   '+path(diagnostics)+
+    (toggle.hidden?'':'\nFailure trace   '+(trace.route||'Spawn'))+
+    '\nSource revision   '+baseRevision+'\nProposed revision   '+nextRevision;
+  const reason=diagnostics.issues.filter(i=>i.check===undefined).map(describe);
+  $('feedback').textContent=[...reason,...diagnostics.warnings.map(describe),
+    diagnostics.ok?'All survey rules pass. Apply adds one undo step.':'Cancel and try another tile on the trace.'].join('\n');
 }
 let pending=0,revision='',mode='source';
 function resetReview(){
@@ -325,10 +377,11 @@ function resetReview(){
   $('apply').disabled=true;$('savePatch').disabled=true;
   $('feedback').className='bad';$('feedback').textContent='';
   $('comparison').hidden=true;
+  $('repairDelta').hidden=true;
 }
 async function review(){
   resetReview();
-  const ticket=pending,base=current;
+  const ticket=pending,base=current,trace=witness;
   try{
     const raw=$('json').value;
     if(new TextEncoder().encode(raw).length>100000)throw new Error('JSON exceeds 100,000 bytes.');
@@ -338,18 +391,25 @@ async function review(){
     if(ticket!==pending||current!==base)return;
     const next=Level.compile(candidate),diagnostics=Level.check(next);
     const same=Architect.canonical(candidate)===Architect.canonical(base);
-    const notes=[...diagnostics.issues,...diagnostics.warnings].map(describe);
-    if(Architect.canonical(base.survey)!==Architect.canonical(candidate.survey))
-      notes.unshift('Survey rules changed. Review them before applying.');
-    if(base.format==='plan/1'&&candidate.format==='le/1')
-      notes.unshift('Tile map replaces editable construction history. Save your plan first.');
-    if(!same||mode==='rooms'){
-      showComparison(candidate,next,diagnostics,mode==='rooms'?Number($('roomList').value):null);
+    if(mode==='repair'){
+      const result=await Architect.revision(candidate);
+      if(ticket!==pending||current!==base||trace!==witness||!$('source').open)return;
+      const changes=showComparison(candidate,next,diagnostics,null,trace.route===report.route);
+      showRepair(diagnostics,changes,trace,input.base,result);
+    }else{
+      const notes=[...diagnostics.issues,...diagnostics.warnings].map(describe);
+      if(Architect.canonical(base.survey)!==Architect.canonical(candidate.survey))
+        notes.unshift('Survey rules changed. Review them before applying.');
+      if(base.format==='plan/1'&&candidate.format==='le/1')
+        notes.unshift('Tile map replaces editable construction history. Save your plan first.');
+      if(!same||mode==='rooms'){
+        showComparison(candidate,next,diagnostics,mode==='rooms'?Number($('roomList').value):null);
+      }
+      if(patch&&!diagnostics.ok)notes.push('Resolve the failed checks before applying this patch.');
+      $('feedback').textContent=[next.name+' · '+diagnostics.width+' × '+diagnostics.height+' · '+
+        (diagnostics.route?diagnostics.steps+' steps':'Unsolved draft'),...notes].join('\n');
     }
     $('feedback').className=diagnostics.ok?'good':'bad';
-    $('feedback').textContent=[next.name+' · '+diagnostics.width+' × '+diagnostics.height+' · '+
-      (diagnostics.route?diagnostics.steps+' steps':'Unsolved draft'),...notes].join('\n');
-    if(patch&&!diagnostics.ok)$('feedback').textContent+='\nResolve the failed checks before applying this patch.';
     $('apply').textContent=patch?'Apply patch':diagnostics.ok?'Apply map':'Apply draft';
     $('savePatch').hidden=!patch;
     if(same||(patch&&!diagnostics.ok))return;
@@ -359,16 +419,18 @@ async function review(){
 }
 function panel(next){
   mode=next;resetReview();
-  const brief=mode==='brief',rooms=mode==='rooms',architect=rooms||mode==='patch';
+  const brief=mode==='brief',rooms=mode==='rooms',architect=rooms||mode==='patch',repair=mode==='repair';
   $('source').classList.toggle('review',!brief);
+  $('source').classList.toggle('repair',repair);
+  $('repairInfo').hidden=$('cancelRepair').hidden=!repair;
   $('architectTools').hidden=!architect;
   $('roomsTab').setAttribute('aria-pressed',rooms);
   $('patchTab').setAttribute('aria-pressed',!rooms);
-  $('properties').hidden=!rooms;$('json').hidden=rooms;$('json').readOnly=brief;
+  $('properties').hidden=!rooms;$('json').hidden=rooms||repair;$('json').readOnly=brief||repair;
   $('detail').open=false;
-  $('apply').hidden=brief;$('file').hidden=brief||rooms;
-  $('copy').hidden=rooms;$('savePatch').hidden=!architect;
-  $('dialogTitle').textContent=architect?'The Architect':brief?'AI design brief':'Review level JSON';
+  $('apply').hidden=brief;$('file').hidden=brief||rooms||repair;
+  $('copy').hidden=rooms||repair;$('savePatch').hidden=!architect&&!repair;
+  $('dialogTitle').textContent=repair?'The Repair Bench':architect?'The Architect':brief?'AI design brief':'Review level JSON';
   $('explain').textContent=brief?'Copy this brief to your model. Review its reply before applying.':
     rooms?(current.format==='plan/1'?'Change a room or choose + New room. Links and marks stay at their coordinates.':
       'Rooms label a tile map without changing the floor. Import a plan to edit construction.'):
@@ -409,6 +471,23 @@ $('removeRoom').onclick=()=>roomPatch(true);
 $('roomsTab').onclick=openRooms;
 $('patchTab').onclick=()=>{panel('patch');review();};
 $('demo').onclick=()=>{panel('patch');$('json').value=patchText(annex);review();};
+$('repair').onclick=async()=>{
+  if(!witness||stroke||selection)return;
+  const base=current,trace=witness,step=+$('scrub').value,ticket=++pending;
+  const [x,y]=trace.coordinates[step];
+  if(level.rows[y][x]!=='.')return;
+  let digest;
+  try{digest=await Architect.revision(base);}
+  catch(e){if(ticket===pending&&trace===witness)toast(e.message);return;}
+  if(ticket!==pending||current!==base||trace!==witness||step!==+$('scrub').value||
+     stroke||selection||document.querySelector('dialog[open]'))return;
+  panel('repair');
+  $('explain').textContent=level.name+' · Trace step '+step+' / '+trace.route.length+' · Wall at ('+x+', '+y+')';
+  $('json').value=patchText({base:digest,ops:[['tile',x,y,'#']]});
+  $('source').showModal();$('source').scrollTop=0;
+  review();
+};
+$('cancelRepair').onclick=()=>$('source').close();
 $('architect').onclick=async()=>{
   const base=current;
   try{revision=await Architect.revision(base);}
@@ -417,7 +496,7 @@ $('architect').onclick=async()=>{
   $('demo').hidden=revision!==annex.base;
   openRooms();$('source').showModal();$('source').scrollTop=0;
 };
-$('savePatch').onclick=()=>{if(staged?.patch)download(slug()+'.patch.json',staged.patch);};
+$('savePatch').onclick=()=>{if(staged?.patch&&staged.base===current)download(slug()+'.patch.json',staged.patch);};
 function openSource(brief=false){
   panel(brief?'brief':'source');
   $('json').value=brief?'Preparing brief…':text(current);

@@ -65,7 +65,12 @@
       <div id="trace" hidden>
         <b id="traceName"></b>
         <output id="step" for="scrub"></output>
-        <input type="range" id="scrub" min="0" aria-label="Inspect route step">
+        <div class="row">
+          <button id="prevStep" aria-label="Previous trace step">‹</button>
+          <input type="range" id="scrub" min="0" aria-label="Inspect route step">
+          <button id="nextStep" aria-label="Next trace step">›</button>
+        </div>
+        <button id="repair" class="primary" disabled>Preview wall</button>
         <button id="normal">Return to shortest route</button>
       </div>
     </section>
@@ -310,8 +315,11 @@
     </section>
   </div>
 </dialog>
-<dialog id="source">
-  <form method="dialog" class="dialogtop"><h2 id="dialogTitle">Level JSON</h2><button aria-label="Close">✕</button></form>
+<dialog id="source" aria-labelledby="dialogTitle">
+  <form method="dialog" class="dialogtop">
+    <h2 id="dialogTitle">Level JSON</h2><span id="repairDelta" hidden></span>
+    <div class="spacer"></div><button aria-label="Close">✕</button>
+  </form>
   <p id="explain"></p>
   <div id="architectTools" hidden>
     <div class="row tabs">
@@ -336,11 +344,21 @@
       <figure><figcaption><b>Proposed</b><span id="newStats"></span></figcaption><canvas id="after" width="800" height="540" aria-label="Proposed map"></canvas></figure>
     </div>
     <div id="legend"><span>Changed tiles</span><span>Room outline</span><span>Shortest route</span></div>
+    <div id="repairInfo" hidden>
+      <div class="row">
+        <span class="caption">Survey comparison</span>
+        <button id="repairTrace" hidden></button>
+      </div>
+      <table id="repairRules" aria-label="Survey comparison">
+        <thead><tr><th scope="col">Rule</th><th scope="col">Current</th><th scope="col">With wall</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
     <details id="detail"><summary id="summary"></summary><div id="changeList"></div></details>
   </div>
   <textarea id="json" rows="14" aria-label="JSON or AI brief" spellcheck="false" maxlength="100000"></textarea>
   <div id="feedback" aria-live="polite"></div>
-  <div class="row actions"><button id="savePatch" hidden>Save patch ↓</button><button id="copy">Copy text</button><button id="file">Choose file</button><div class="spacer"></div><button class="primary" id="apply">Apply map</button></div>
+  <div class="row actions"><button id="savePatch" hidden>Save patch ↓</button><button id="copy">Copy text</button><button id="file">Choose file</button><div class="spacer"></div><button id="cancelRepair" hidden>Cancel</button><button class="primary" id="apply">Apply map</button></div>
   <input id="picker" type="file" accept=".json,application/json" hidden>
 </dialog>
 <dialog id="maps">

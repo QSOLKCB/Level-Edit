@@ -41,6 +41,13 @@ def launch(browser, folder, example, steps, real):
             page.click('[data-tile="#"]')
             page.mouse.click(*coord(page, 9, 5, 19, 11))
             source['marks'].append([9, 5, '#'])
+            assert page.evaluate('current') == source
+            # Repeat the same edit through the bench in the extracted editor.
+            page.click('#undo')
+            page.locator('.proof').last.click()
+            page.click('#repair')
+            page.click('#apply')
+            assert page.evaluate('current') == source
         assert page.input_value('#name') == source['name']
         assert 'Survey passed' in page.inner_text('#status')
         expected = json.loads(subprocess.check_output(
