@@ -21,7 +21,9 @@ const Debrief=(()=>{
       frames.push({turn:p.turn,end:p.log.length,at,action,mask:p.mask,status:p.status,hp:p.hp,
         healed,hits,loss,kills:p.kills,shots:p.spent,events:p.events.slice(),
         ammo:p.ammo.map(a=>[a.mag,a.reserve]),
-        drones:bots.filter(b=>b.hp&&b.at).map(b=>({unit:b.id+1,at:b.at.slice(),hp:b.hp,charge:b.charge}))});
+        triggers:p.triggers.slice(),
+        drones:bots.filter(b=>b.hp&&b.at).map(b=>({unit:b.id+1,at:b.at.slice(),hp:b.hp,charge:b.charge,
+          clock:b.clock,rest:b.rest,lock:b.kind==='heavy'&&b.charge?point(g,b.lock):null}))});
     });
     const {turn:turns,hp,status,kills,spent:shots}=game.p;
     const summary={turns,hp,status,kills,shots,damage,healing,tiles:[...tiles.values()].sort(order)};

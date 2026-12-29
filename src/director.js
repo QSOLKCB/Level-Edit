@@ -18,9 +18,13 @@ const Director=(()=>{
 
   // Traverse cell centres with integer crossing times. Even a corner contact
   // with a solid cell stops a ray. Test the same barriers as the walkthrough.
-  function clear(g,[x,y],[u,v],mask){
+  function clear(g,[x,y],[u,v],mask,onBlock){
     const dx=Math.abs(u-x),dy=Math.abs(v-y),sx=Math.sign(u-x),sy=Math.sign(v-y);
-    const solid=(i,j)=>L.blocked(g.cells[j*g.w+i],mask,g.need);
+    const solid=(i,j)=>{
+      if(!L.blocked(g.cells[j*g.w+i],mask,g.need))return false;
+      onBlock?.(i,j);
+      return true;
+    };
     let a=1,b=1;
     while(x!==u||y!==v){
       const d=a*dy-b*dx;

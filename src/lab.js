@@ -4,7 +4,7 @@ const Lab=(()=>{
   const C=Combat,compass=Level.compass,tints={runner:'#88e8ff',sentry:'#ffdeb0',heavy:'#ff96ce'};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let kit,game,source,slot,dir,lock,report,download,name,timer,epoch=0,searchId=0;
-  let original,plan,previous;
+  let original,plan,previous,isolated=false;
   function message(text,error=false){
     el('labFeedback').textContent=text;el('labFeedback').className=error?'bad':'good';
   }
@@ -178,15 +178,16 @@ const Lab=(()=>{
   el('labClose').onclick=()=>dialog.close();
   dialog.onclose=()=>{
     stop();epoch++;
-    if(game?.p.turn)previous=game.save();
+    if(!isolated&&game?.p.turn)previous=game.save();
   };
   function restore(file){
     epoch++;game=null;previous=file;
   }
   function loadRun(file,label){
     const next=C.replay(kit,file);
-    previous=file;original=null;plan=null;source=label;clearReport();reset(next);
-    el('lastFight').hidden=false;
+    if(!isolated)previous=file;
+    original=null;plan=null;source=label;clearReport();reset(next);
+    el('lastFight').hidden=isolated;
   }
   el('lastFight').onclick=()=>loadRun(previous,'Last fight');
   el('saveLab').onclick=()=>{stop();download(name+'.combat.json',game.save());};
@@ -240,16 +241,24 @@ const Lab=(()=>{
   function tune(settings){clearReport();reset(C.start(kit,game.layout,settings));}
   el('acceptTune').onclick=()=>tune(report.after.settings);
   el('stockTune').onclick=()=>tune(C.defaults);
+  function begin(prepared,match,save,slug,label,branch){
+    original=null;plan=null;kit=prepared;source=label;name=slug;download=save;isolated=branch;
+    el('labTitle').textContent=kit.map.name;
+    el('lastFight').hidden=isolated||previous?.layout.base!==kit.base;
+    el('goal').value='65';clearReport();reset(match);
+    dialog.showModal();dialog.scrollTop=0;
+  }
+  // A Proving Ground branch lives above the paused comparison. Save run is
+  // explicit so closing the branch also preserves the editor's Last fight.
+  function branch(prepared,file,save,slug,label){
+    begin(prepared,C.replay(prepared,file),save,slug,label,true);
+  }
   async function open(map,layout,save,slug,current,entry){
     const next=await Director.prepare(map);
     if(!current()||document.querySelector('dialog[open]'))return;
-    original=null;plan=null;kit=next;source=layout?'Applied Director':'Standard preview';name=slug;download=save;
-    el('labTitle').textContent=map.name;
-    el('lastFight').hidden=previous?.layout.base!==kit.base;
-    el('goal').value='65';clearReport();reset(C.start(kit,layout||kit.suggest()));
-    dialog.showModal();dialog.scrollTop=0;
+    begin(next,C.start(next,layout||next.suggest()),save,slug,layout?'Applied Director':'Standard preview',false);
     if(entry==='openDebrief')review();
     if(entry==='openPaths')paths();
   }
-  return {open,restore,recording:()=>previous};
+  return {open,branch,restore,recording:()=>previous};
 })();

@@ -30,6 +30,7 @@ jobs:
           bun tests/debrief.cjs
           bun tests/pathfinder.cjs
           bun tests/proving.cjs
+          bun tests/decision.cjs
           bun tests/evolution.cjs
           bun tests/world.cjs
           bun tests/graph.cjs

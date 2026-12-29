@@ -17,6 +17,7 @@ from repair import repair_bench
 from drafting import drafting_table
 from projects import projects
 from graph import graph
+from turns import turns
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'build'
@@ -1063,6 +1064,8 @@ with sync_playwright() as p:
         projects(browser, out/'Level-Edit.html')
         graph(browser, root/'index.html')
         graph(browser, out/'Level-Edit.html')
+        turns(browser, root/'index.html')
+        turns(browser, out/'Level-Edit.html')
         project_path()
         paired_launch(browser)
         load('build/Level-Edit.html')

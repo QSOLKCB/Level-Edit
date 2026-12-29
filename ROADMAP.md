@@ -6,7 +6,7 @@
 
 Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
 
-[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **5 of 12 refinements implemented. Next is [LE-R006 · The Deciding Turn](#le-r006--the-deciding-turn).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **6 of 12 refinements implemented. Next is [LE-R007 · The Second Opinion](#le-r007--the-second-opinion).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
 
 | Stage | First question | Work |
 | --- | --- | --- |
@@ -75,8 +75,11 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 ### LE-R006 · The Deciding Turn
 
-- [ ] Extend [Proving Ground](README.md#test-an-encounter-change) into a linked map and timeline comparison. Distinguish the first changed command, first changed game state and final outcome. Highlight cover, sight lines and the earliest affected tile. Allow a branch without overwriting either recording.
-- [ ] Repeat Cinder's drone 5 change with seed 208 on the shortest route. Explain turn 69. Seek out and back, compare against uninterrupted playback and compare a run with itself. Keep [Pathfinder's](README.md#compare-routes-in-the-same-fight) 10/24 and 21/24 reference clears separate from the Proving Ground cohort.
+**Implemented.** On the [merged R005 base](https://github.com/QSOLKCB/Level-Edit/commit/2aa1e76e1e902b0907da2c314b2a4a223f5aa7fd), **First change** combined commands, player HP and status in one jump. [The Deciding Turn](README.md#follow-the-deciding-turn) links the two maps to both HP traces and separates state, response, player, command and outcome.
+
+- [x] Cinder, shortest route, seed 208. Drone 5 starts at 70 HP as a sentry and 115 as a heavy. Cover blocks its view at turn 67. The step to (4, 8) on turn 68 gives a clear ray of √37 tiles, within the sentry's range alone. On turn 69 both reload Swift. The sentry hits for 22 HP. The original loses on turn 72 after 72 matching commands. Only the trial acts on turn 73 and it wins at turn 92 with 68 HP.
+- [x] [Replay checks](tests/decision.cjs) matched uninterrupted playback at every turn and reconstructed every live branch. [Browser checks](tests/turns.py) sought by tile and timeline, reproduced the same frames, compared a recording with itself and continued both turn 70 branches. The original runs, report, Director draft and Last fight were preserved. Seed 207 showed two different commands on turn 73.
+- [x] Proving Ground validation (201–224) retained 6/24 original and 12/24 trial clears on the shortest route. [Pathfinder](README.md#compare-routes-in-the-same-fight) (101–124) retained 10/24 shortest and 21/24 low exposure. The Cinder 65% CLI proof matched the base byte for byte.
 
 ### LE-R007 · The Second Opinion
 

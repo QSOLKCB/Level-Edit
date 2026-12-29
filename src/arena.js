@@ -5,39 +5,122 @@ const Arena=(()=>{
   function pause(){
     clearInterval(timer);timer=null;el('Play').textContent='Play';
   }
-  function draw(side,g,route,frames,turn,focus){
-    const f=frames[Math.min(turn,frames.length-1)],c=el(side).getContext('2d');
-    const s=30,x=28,y=28;
+  const sides=['Left','Right'],box={s:30,x:28,y:28};
+  const point=at=>'('+at.join(', ')+')';
+  function action(cmd){
+    if(cmd==null)return 'Ended';
+    if(cmd.length===2)return ({s:'Swift',t:'Tern',x:'Pulse'})[cmd[0]]+' → #'+(parseInt(cmd[1],12)+1);
+    return ({'':'Spawn','.':'Wait',r:'Reload Swift',q:'Reload Tern'})[cmd]||'Move '+cmd;
+  }
+  function sight(ray){
+    if(!ray)return 'No active drone';
+    const {unit,kind,range,distance2,block,seen,damage,charge}=ray;
+    const reason=damage?'−'+damage+' HP':block?'Blocked '+point(block):!seen?'Out of range':
+      charge?'Charging · '+charge:'In sight';
+    return '#'+unit+' '+kind+' · '+Math.sqrt(distance2).toFixed(2)+' tiles · range '+range+' · '+reason;
+  }
+  function draw(side,g,route,frames,scene,focus,tile){
+    const {frame:f,rays,cover,held}=scene,c=el(side).getContext('2d');
+    const {s,x,y}=box;
     c.canvas.width=s*g.w+40;c.canvas.height=s*g.h+40;
-    Art.board(c,g,{s,x,y},route);
+    // Render the barriers that actually apply on this turn.
+    const cells=g.cells.replace(/[aA]/g,t=>f.mask&1?'.':t).replace(/[bB]/g,t=>f.mask&2?'.':t);
+    Art.board(c,{...g,cells},box,route);
     c.save();c.translate(x+s/2,y+s/2);c.scale(s,s);
     const [px,py]=f.at;
     c.beginPath();
     for(let i=0;i<=f.turn;i++)c.lineTo(...frames[i].at);
     c.lineWidth=.14;c.lineJoin='round';c.strokeStyle='#fabb74';c.stroke();
+    function mark([u,v],colour,size){
+      c.fillStyle=colour+'44';c.fillRect(u-.5,v-.5,1,1);
+      c.strokeStyle=colour;c.lineWidth=.11;c.strokeRect(u-size,v-size,2*size,2*size);
+    }
+    for(const cell of cover)mark(cell,'#70baff',.44);
+    if(tile)mark(tile,'#ffcc57',.61);
+    const lead=rays.find(r=>r.damage)||rays.find(r=>r.unit===focus)||rays.find(r=>r.seen)||rays[0];
+    for(const ray of rays){
+      if(!ray.seen&&ray!==lead)continue;
+      if(ray.block)mark(ray.block,'#70baff',.44);
+      c.beginPath();c.moveTo(...ray.from);c.lineTo(...(ray.block||f.at));
+      c.setLineDash(ray.seen?[]:[.30,.18]);
+      c.strokeStyle=ray.damage?'#ff635a':ray.seen?'#68ffda':ray.block?'#70baff':'#d8d6fa';
+      c.lineWidth=ray.damage ? .22 : .13;c.stroke();
+    }
+    c.setLineDash([]);
     for(const drone of f.drones){
       const [u,v]=drone.at;
-      if(f.hits.some(h=>h.unit===drone.unit)){
-        c.beginPath();c.moveTo(u,v);c.lineTo(px,py);
-        c.strokeStyle='#ff635a';c.lineWidth=.15;c.stroke();
-      }
       c.save();c.translate(u,v);c.rotate(Math.PI/4);
       c.fillStyle=drone.charge?'#ff795a':drone.unit===focus?'#ffd175':'#a4e6ff';
-      c.fillRect(-.34,-.34,.68,.68);c.lineWidth=.075;c.strokeStyle='#102233';
-      c.strokeRect(-.34,-.34,.68,.68);c.restore();
-      c.font='bold .5px monospace';c.textAlign='center';c.textBaseline='middle';
+      c.fillRect(-.4,-.4,.8,.8);c.lineWidth=.075;c.strokeStyle='#102233';
+      c.strokeRect(-.4,-.4,.8,.8);c.restore();
+      c.font='bold .6px monospace';c.textAlign='center';c.textBaseline='middle';
       c.fillStyle='#14202a';c.fillText(drone.unit,u,v+.02);
     }
     c.beginPath();c.arc(px,py,.41,0,2*Math.PI);
     c.fillStyle=f.loss?'#fc6145':'#172436';c.fill();
     c.lineWidth=.12;c.strokeStyle='#fff';c.stroke();c.restore();
     el(side+'Hp').textContent=f.hp+' HP · '+f.status;
-    el(side+'Event').textContent='T'+f.turn+' · '+(f.events.join(' / ')||'Spawn');
+    el(side+'Event').textContent='T'+f.turn+' · '+(held?'Final frame':action(f.action))+' · '+point(f.at);
+    el(side+'Sight').textContent=sight(lead)+' · Cover '+cover.length+'/4';
+    el(side+'Branch').disabled=held||f.status!=='live';
+  }
+  function timeline(diff,t){
+    const canvas=el('Timeline'),c=canvas.getContext('2d'),{width:w,height:h}=canvas;
+    const x=i=>14+(w-28)*i/Math.max(diff.end,1),y=hp=>h-12-(h-24)*hp/100;
+    c.clearRect(0,0,w,h);
+    c.fillStyle='#304053';
+    for(const hp of [0,50,100])c.fillRect(0,y(hp),w,2);
+    for(const [i,{frames}] of diff.pair.entries()){
+      const colour=i?'#67edc9':'#ffb664';
+      c.beginPath();c.strokeStyle=colour;c.lineWidth=4;
+      for(const f of frames){
+        if(f.turn)c.lineTo(x(f.turn),y(frames[f.turn-1].hp));
+        c.lineTo(x(f.turn),y(f.hp));
+      }
+      c.setLineDash(i?[13,9]:[]);c.stroke();c.setLineDash([]);
+      for(const f of frames){
+        if(!f.loss&&f.turn!==t&&f!==frames.at(-1))continue;
+        c.beginPath();c.arc(x(f.turn),y(f.hp),f.turn===t?8:5,0,2*Math.PI);
+        c.fillStyle=colour;c.fill();
+      }
+    }
+    c.fillStyle='#fff';c.fillRect(x(t)-1,0,3,h);
+  }
+  function describe(diff){
+    if(!diff)return 'No difference';
+    const field={at:'Tile',hp:'HP',mask:'Relays',ammo:'Ammo',triggers:'Zones',lock:'Target'};
+    const value=x=>x==null?'—':Array.isArray(x)?x.join(','):x;
+    return (diff.unit?'#'+diff.unit+' · ':'')+(field[diff.key]||diff.key)+' '+value(diff.left)+' / '+value(diff.right);
+  }
+  function insight(scenes,{pair,command}){
+    const [a,b]=scenes.map(s=>s.frame);
+    if(scenes.some(s=>s.held)){
+      const side=scenes[0].held?'Original':'Trial';
+      const shorter=Math.min(a.turn,b.turn);
+      const shared=command.turn===shorter+1?'Same commands through T'+shorter+'. ':'';
+      return shared+side+' holds its final frame at T'+shorter+'.';
+    }
+    if(!a.turn)return 'Spawn · Compare starting positions and drone HP before either agent acts.';
+    const parts=[a.action===b.action?'Both agents · '+action(a.action):action(a.action)+' vs '+action(b.action)];
+    for(const [i,f] of [a,b].entries()){
+      const prev=pair[i].frames[f.turn-1];
+      const changes=f.events.filter(event=>event.startsWith('Ambush')||event==='Heavy dodged');
+      if(f.action.length===2)changes.unshift(f.events[0]);
+      if(f.mask!==prev.mask)changes.unshift('Relay online · +'+f.healed+' HP');
+      for(const h of f.hits){
+        let start=f.turn;
+        while(start&&pair[i].frames[start-1].drones.some(d=>d.unit===h.unit&&d.charge))start--;
+        changes.push('#'+h.unit+' charged at T'+start+' and hit for '+h.damage);
+      }
+      if(changes.length)parts.push((i?'Trial':'Original')+' · '+changes.join(', ')+
+        (f.loss?' ('+prev.hp+' → '+f.hp+' HP)':''));
+    }
+    return parts.join('   |   ');
   }
 
   function open(kit,layout,save,name,stage){
     const slider=el('Turn'),picker=el('Seed');
-    let report,routeIndex,pair,trace,difference,challenger=null;
+    let report,routeIndex,diff,trace,focus,tiles,challenger=null;
     el('Title').textContent=kit.map.name;
     el('Goal').value='65';
     function show(turn){
@@ -45,17 +128,39 @@ const Arena=(()=>{
       const t=+slider.value;
       el('Time').textContent='Turn '+t+' / '+slider.max;
       el('Prev').disabled=t===0;el('Next').disabled=t===+slider.max;
-      for(const [i,side] of ['Left','Right'].entries())
-        draw(side,kit.g,trace,pair[i].frames,t,report.edit?.unit);
+      const scenes=diff.seek(t);
+      sides.forEach((side,i)=>draw(side,kit.g,trace,diff.pair[i].frames,scenes[i],focus,tiles[i]));
+      timeline(diff,t);
+      el('Insight').textContent=insight(scenes,diff);
+      for(const b of el('Moments').children)b.setAttribute('aria-pressed',b.value===slider.value);
+    }
+    function jump(t){
+      pause();show(t);
+    }
+    function moment(id,title,t,info){
+      const b=el(id),time=document.createElement('b'),detail=document.createElement('span');
+      time.textContent=t==null?'—':'T'+t;
+      detail.textContent=info;
+      b.replaceChildren(title,time,detail);
+      b.disabled=t==null;b.value=t??'';
+      b.onclick=()=>jump(t);
     }
     function replay(){
       pause();
-      pair=Proving.pair(kit,report,routeIndex,+picker.value).map(file=>Debrief.inspect(kit,file));
-      const [a,b]=pair.map(r=>r.frames);
-      slider.max=Math.max(a.length,b.length)-1;
-      difference=a.findIndex((f,i)=>!b[i]||f.hp!==b[i].hp||f.action!==b[i].action||f.status!==b[i].status);
-      el('Diff').disabled=difference<0;
-      show(Math.max(0,difference));
+      diff=Decision.compare(kit,Proving.pair(kit,report,routeIndex,+picker.value));
+      const {pair,state,response,command,impact,end}=diff;
+      slider.max=end;
+      focus=report.edit?.unit||response?.unit||state?.unit;
+      tiles=pair.map(r=>response&&r.frames[response.turn].at);
+      el('Tile').textContent=response?'First affected · '+[...new Set(tiles.map(point))].join(' / '):'No changed response';
+      moment('State','First game state difference',state?.turn,describe(state));
+      moment('Response','First response change',response?.turn,describe(response));
+      moment('Diff','First player change',impact?.turn,describe(impact));
+      const commands=!command?'Same commands':!command.left?'Trial only · '+action(command.right):
+        !command.right?'Original only · '+action(command.left):action(command.left)+' / '+action(command.right);
+      moment('Command','First command difference',command?.turn,commands);
+      moment('Outcome','Final outcome',end,pair.map(({summary:s})=>s.status+' T'+s.turns+' · '+s.hp+' HP').join(' / '));
+      show(impact?.turn??response?.turn??command?.turn??0);
     }
     function select(index){
       const {first,routes}=report.validation,row=routes[index];
@@ -150,13 +255,33 @@ const Arena=(()=>{
       if(!report?.improved||el('Stage').disabled)return;
       dialog.close();stage(report.proposed,(report.edit?.unit||0)-1);
     };
-    el('Before').onclick=()=>save(name+'-original-'+picker.value+'.combat.json',pair[0].file);
-    el('After').onclick=()=>save(name+'-trial-'+picker.value+'.combat.json',pair[1].file);
+    sides.forEach((side,i)=>{
+      const label=i?'Trial':'Original';
+      const slug=()=>name+'-'+label.toLowerCase()+'-'+picker.value;
+      el(i?'After':'Before').onclick=()=>save(slug()+'.combat.json',diff.pair[i].file);
+      el(side+'Branch').onclick=()=>{
+        pause();
+        const t=+slider.value;
+        Lab.branch(kit,diff.branch(i,t),save,slug()+'-branch-t'+t,label+' branch · T'+t+' · Save run before closing');
+      };
+      el(side).onclick=e=>{
+        pause();
+        const canvas=el(side),r=canvas.getBoundingClientRect();
+        const x=Math.floor(((e.clientX-r.left)*canvas.width/r.width-box.x)/box.s);
+        const y=Math.floor(((e.clientY-r.top)*canvas.height/r.height-box.y)/box.s);
+        const visits=diff.pair[i].frames.filter(f=>f.at[0]===x&&f.at[1]===y);
+        if(visits.length)show((visits.find(f=>f.turn>+slider.value)||visits[0]).turn);
+      };
+    });
+    el('Timeline').onclick=e=>{
+      const c=el('Timeline'),r=c.getBoundingClientRect();
+      const fraction=((e.clientX-r.left)*c.width/r.width-14)/(c.width-28);
+      jump(Math.round(diff.end*Math.max(0,Math.min(1,fraction))));
+    };
     picker.onchange=replay;
     slider.oninput=()=>{pause();show(slider.value);};
     el('Prev').onclick=()=>{pause();show(+slider.value-1);};
     el('Next').onclick=()=>{pause();show(+slider.value+1);};
-    el('Diff').onclick=()=>{pause();show(difference);};
     el('Play').onclick=()=>{
       if(timer){pause();return;}
       if(slider.value===slider.max)show(0);
