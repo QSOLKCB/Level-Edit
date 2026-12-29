@@ -3,6 +3,7 @@ extends Node3D
 
 const Layout = preload("res://layout.gd")
 const Armoury = preload("res://armoury.gd")
+const Field = preload("res://field.gd")
 const CAPS = Armoury.CAPS
 @export var foundry: String
 @export var foundry_size: int
@@ -47,6 +48,8 @@ var flash := 0.0
 var weather := 0.0
 var drops := PackedVector3Array()
 var active := false
+var field := Field.new()
+var rain_enabled := true
 
 func _ready():
     campaign = JSON.parse_string(Marshalls.base64_to_utf8(packet))
@@ -123,7 +126,10 @@ func _ready():
         plate.content_margin_bottom=9
         l.add_theme_stylebox_override("normal",plate)
         l.add_theme_font_size_override("font_size",17)
+    layer.add_child(field)
     hud.position = Vector2(28,22)
+    hud.size.x=884
+    hud.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     hint.position = Vector2(28,625)
     routes.position = Vector2(52,210)
     routes.add_theme_font_size_override("font_size",23)
@@ -218,6 +224,7 @@ func ground_at(x:float,z:float) -> float:
     return layout.ground(x,z)
 
 func load_site():
+    field.clear()
     for child in land.get_children(): child.free()
     bots.clear()
     var site := site_id()
@@ -411,11 +418,13 @@ func atmosphere():
 func equip(i:int):
     state.weapon=i
     arsenal.equip(i,state.loadout[i])
+    field.magazine(state.mag[i],state.stock[i])
 
 func toggle_rack():
     if choosing or state.hp<=0 or state.won: return
     if not arsenal.open: resume_after_rack=active
     arsenal.display(not arsenal.open)
+    field.visible=not arsenal.open
     hud.visible=not arsenal.open
     hint.visible=not arsenal.open
     reticle.visible=not arsenal.open
@@ -443,6 +452,7 @@ func activate():
     var site := site_id()
     var pt := player.position
     if pt.distance_to(relay)<2.6:
+        if not state.power[site]: field.cue(Field.RELAY)
         state.power[site] = true
         tell("Relay live  /  "+("clear the drones" if bots.size() else "proceed to the arch"))
     elif pt.distance_to(cache)<2.6 and not state.used[site]:
@@ -451,6 +461,7 @@ func activate():
         for w in CAPS.size(): state.stock[w] += CAPS[w]
         for obj in land.get_children():
             if obj is MeshInstance3D and obj.mesh==art.cache: obj.visible=false
+        field.magazine(state.mag[state.weapon],state.stock[state.weapon])
         tell("Cache recovered")
     elif pt.distance_to(arch)<2.8:
         if not cleared(state,site):
@@ -488,9 +499,12 @@ func fire(pulse:=false):
         wait=.65
     else:
         if state.mag[w]<=0:
-            tell("R   reload    /    X   short-range pulse")
+            field.cue(Field.EMPTY)
+            tell("R   reload    /    X   short-range pulse" if state.stock[w]>0 else "No reserves    /    swap or use X   pulse")
             return
         state.mag[w]-=1
+        field.magazine(state.mag[w],state.stock[w])
+        if state.mag[w]==0: field.cue(Field.EMPTY)
         wait=Armoury.DELAY[w]
     flash=.09
     var reach:float = 3.5 if pulse else Armoury.REACH[w]
@@ -515,6 +529,7 @@ func reload_mag():
     if n>0:
         state.stock[i]-=n
         state.mag[i]+=n
+        field.magazine(state.mag[i],state.stock[i])
         wait=.9
 
 func tick_bot(bot,dt):
@@ -543,6 +558,7 @@ func tick_bot(bot,dt):
     elif bot.clock<=0:
         bot.wind=[.58,.78,1.25][bot.i]
         bot.aim=player.position
+        field.cue(Field.INCOMING)
 
 func capture(value:bool):
     active=value
@@ -650,7 +666,15 @@ func _unhandled_input(event):
             KEY_ESCAPE: capture(false)
             KEY_N: restart()
             KEY_L: tell("Checkpoint loaded" if restore_run() else "No valid checkpoint")
-            KEY_P: rain.visible=not rain.visible
+            KEY_M: field.toggle_sound()
+            KEY_V:
+                field.reduced=not field.reduced
+                field.queue_redraw()
+                rain.visible=rain_enabled and not field.reduced
+            KEY_P:
+                rain_enabled=not rain_enabled
+                rain.visible=rain_enabled and not field.reduced
+                if field.reduced: tell("Rain hidden in low motion    /    V   restore motion")
             _:
                 if not active or state.won or state.hp<=0: return
                 if choosing:
@@ -697,10 +721,10 @@ func _process(dt):
     damage=maxf(0,damage-dt)
     reticle.text="×" if hit_mark>0 else "+"
     reticle.modulate=Color("ffbf63") if hit_mark>0 else Color.WHITE
-    hud.modulate=Color("ff8070") if damage>0 else Color.WHITE
+    hud.modulate=Color("ff8070") if damage>0 and not field.reduced else Color.WHITE
     var aim := active and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
     eye.fov = Armoury.ZOOM[state.weapon] if aim else 76
-    arsenal.pose(aim,flash)
+    arsenal.pose(aim,0 if field.reduced else flash)
     if rain.visible:
         weather+=dt
         rain.position=player.position
@@ -715,11 +739,14 @@ func _process(dt):
             rain.multimesh.set_instance_transform(i,Transform3D(tilt,p))
     var k:int = state.weapon
     var lead: String = "RAINLINE   /   "+campaign.terrain.to_upper()+"    •    "+campaign.levels[site_id()].name+"    /    "+str(site_seed())
-    var warn := ""
+    var threats := []
     for b in bots:
-        if b.wind>0: warn+="   ! "+KINDS[b.i].to_upper()
+        if b.wind>0: threats.append(KINDS[b.i].to_upper())
+    var warning:String=threats[0] if threats.size() else ""
+    if threats.size()>1: warning+=" +%d"%(threats.size()-1)
+    field.update_alerts(dt,warning)
     hud.text=lead+"\n%d HP    /    %s   %d + %d    /    %d DRONES    /    RELAY %s"%[state.hp,arsenal.title(k).to_upper()+"   ·   "+arsenal.build.swatches.to_upper(),state.mag[k],state.stock[k],bots.size(),"ON" if state.power[site_id()] else "OFF"]
-    if warn: hud.text+="\n"+warn
+    if threats.size()>1: hud.text+="\n! "+"    ".join(threats)
     var target := relay if not state.power[site_id()] else arch
     var label := "RELAY" if not state.power[site_id()] else "ARCH"
     if state.power[site_id()] and not bots.is_empty():

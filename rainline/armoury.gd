@@ -202,6 +202,9 @@ func pose(aim:bool, flash:float):
         fit_preview()
         return
     image.position=Vector2.ZERO if aim else Vector2(95,70)
+    # The two open posts reach the crosshair at the pinned lens. Lower
+    # only their transparent overlay, keeping the world ray and lens fixed.
+    if aim and build.optic in ["Low","Irons"]: image.position.y=12
     gun.position.z=flash*.25
     if aim:
         camera.fov=40

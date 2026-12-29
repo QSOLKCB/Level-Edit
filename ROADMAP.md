@@ -6,7 +6,7 @@
 
 Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
 
-[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **9 of 12 refinements implemented. Next is [LE-R010 · The Field Kit](#le-r010--the-field-kit).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **10 of 12 refinements implemented. Next is [LE-R011 · The Agent Workbench](#le-r011--the-agent-workbench).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
 
 | Stage | First question | Work |
 | --- | --- | --- |
@@ -106,8 +106,10 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 ### LE-R010 · The Field Kit
 
-- [ ] Compare the pinned [Field Armoury](RAINLINE.md#field-armoury) snapshot with current [Foundry](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY) exports one family at a time. Begin with Swift and Tern. Check silhouette, material, Hip and focus clearance, and the effects of reduced geometry. Keep provenance and measure the package cost of each change.
-- [ ] Give relay activation, empty ammunition and incoming attacks distinct visual cues and optional locally synthesised cues using [Demolab](https://github.com/QSOLKCB/Demolab) as a reference. Check muted and reduced-motion play. Preserve all 600 loadouts, swap cooldowns and checkpoint migration. Record physical listening and input tests separately.
+**Implemented.** [The Field Kit](RAINLINE.md#field-kit) adds simultaneous text and icon alerts to Classic and Watershed. M enables local effects and V reduces motion. Session preferences leave checkpoints unchanged.
+
+- [x] [Compare all nine families](FIELD-KIT.md#foundry-comparison) individually, starting with Swift and Tern. The [measurements](evidence/field-kit.json) cover materials, silhouettes, Hip and focus clearance, and exporter costs for Close, World and Distant. Retain the pinned artwork. Lower Tern Low and Kestrel Irons by 12 pixels in focus to clear the reticle.
+- [x] [Exercise all three cues](tests/engines/feedback.gd), mute, low motion, the 40 silhouettes at Hip, focus and peak recoil, all 600 loadouts, cooldowns across swaps and checkpoint migration. [Device checks](FIELD-KIT.md#physical-checks) remain separate from automated evidence.
 
 ### LE-R011 · The Agent Workbench
 

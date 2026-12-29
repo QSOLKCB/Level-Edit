@@ -4,6 +4,12 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-R010 · The Field Kit
+
+In **World Builder**, export the **Two-site combat demo**, extract the ZIP and open `project.godot` in Godot 4. Press F5 and click to enter. A cyan check confirms a relay, an amber square flags an empty magazine, and a coral triangle warns of a drone attack. Press **M** for optional sound effects or **V** for low motion. These settings stay out of your checkpoints.
+
+[Field controls](RAINLINE.md#field-kit) · [Foundry comparison, package costs and device checks](FIELD-KIT.md)
+
 ## LE-R009 · Rainline Terrain
 
 In **World Builder → Preview terrain**, keep seed **21021** and switch between Ridge and Headwater. Compare the flat Classic site with Watershed's slopes, stream bed, reeds and cover. The white dots mark the camera survey. **Save terrain JSON** records every site of the selected world.
