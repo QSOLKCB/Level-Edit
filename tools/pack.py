@@ -82,6 +82,10 @@ def validate(path, files):
 
 
 def publish(out, files):
+    # A checksum can also match a truncated licence, notice or launcher.
+    for name, data in files.items():
+        if not data.strip():
+            raise ValueError(f'Empty transfer member: {name}')
     sums = ''.join(f'{hashlib.sha256(data).hexdigest()}  {name}\n' for name, data in files.items())
     members = {**files, 'SHA256SUMS': sums.encode()}
     # Stay on the destination filesystem. Never open the previous ZIP for writing.
