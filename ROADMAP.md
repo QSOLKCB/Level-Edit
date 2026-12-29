@@ -1,12 +1,27 @@
 # Level-Edit roadmap
 
-[Open the editor](https://qsolkcb.github.io/Level-Edit/) · [Workshop guide](README.md) · [AI authoring contract](AGENTS.md) · [Original missions](#original-missions)
+[Open the editor](https://qsolkcb.github.io/Level-Edit/) · [Workshop guide](README.md) · [Release downloads](README.md#release-downloads) · [AI authoring contract](AGENTS.md) · [Original missions](#original-missions)
+
+## v2.0.0 — THE BLUEPRINT
+
+**12 of 12 Blueprint refinements shipped** alongside the 22 original missions. [v2.0.0](https://github.com/QSOLKCB/Level-Edit/releases/tag/v2.0.0) points to [`e1b2ed6`](https://github.com/QSOLKCB/Level-Edit/commit/e1b2ed6e285d60e750d6f644948851c39df47776), the merge of [PR #36](https://github.com/QSOLKCB/Level-Edit/pull/36). [API 1.0.0 and CLI 2.8.0](API.md) retain their own versions.
+
+The [release build](https://github.com/QSOLKCB/Level-Edit/actions/runs/52594379724) passed automated checks. The [release report](https://github.com/QSOLKCB/Level-Edit/releases/download/v2.0.0/Level-Edit-Qualification.md) records the packaged files and the [published checksums](https://github.com/QSOLKCB/Level-Edit/releases/download/v2.0.0/SHA256SUMS) cover all five downloads. The sizes and hashes below describe each mission at the time it ran.
+
+## Remaining field checks
+
+The browser tests used emulated touch. Sustained Rainline runs used software rendering and dummy audio. Record the build hash, device, settings and failures for each [field check](QUALIFICATION.md#remaining-field-sign-off).
+
+- [ ] Repeat the Foundry repair, pan, zoom, cancel a stroke and reopen the project offline on a physical touchscreen. Record mobile Safari separately from desktop WebKit.
+- [ ] Run both Rainline terrain modes on lower-power graphics hardware. Record sustained frame times and input response.
+- [ ] Check the [Field Kit cues](FIELD-KIT.md#physical-checks) with sound on and off. Compare full and low motion. Record audibility and comfort.
+- [ ] Give an unfamiliar designer only the standalone editor and [trial brief](FIELD-TRIAL.md). Record any assistance and verify the saved repair after reopening it.
+
+[Interrupted saves](QUALIFICATION.md#interrupted-saves-and-sustained-play) recovered after process termination. Sudden power loss and storage-device failure remain untested.
 
 ## THE BLUEPRINT · Twelve refinements
 
-Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
-
-[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **10 of 12 refinements implemented. Next is [LE-R011 · The Agent Workbench](#le-r011--the-agent-workbench).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+The [Field Armoury build](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) provided the baseline. The offline player now verifies Cinder Exchange in 76 steps and the repaired Foundry Bypass in 20. The [Agent Workbench](WORKBENCH.md) lets another designer replay the repair and check why the route changed.
 
 | Stage | First question | Work |
 | --- | --- | --- |
@@ -124,8 +139,7 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 - [x] Build from a clean commit and run the [workflow](.github/workflows/check.yml), independent solver and edit comparisons, campaign replays and engine imports. All three transfer ZIPs matched the LE-R011 merge. Verify 157 manifest entries, licences and fresh launches. The real offline pair matched all 156 HUD positions and relay states with zero HTTP requests.
 - [x] Verify [Pages and disconnected kits](tests/qualification.py) in Chrome, Firefox and WebKit, including emulated touch, partial project rejection and recovery. [Interrupt Godot writes](tests/save_recovery.py) and recover in new processes. [Sustain 24 rendered laps](tests/soak.py) across both terrain modes with 3,072 m travelled and zero stuck ticks.
-- [ ] Complete the [physical checks](QUALIFICATION.md#remaining-field-sign-off) on a touchscreen and lower-power graphics hardware. Record an [independent designer](FIELD-TRIAL.md) completing the repair without assistance.
-- [x] Provide the review PR with exact source and artifact hashes, commands, known limits and a release recommendation. Leave the product version, tag and publication to the owner.
+- [x] Publish the [standalone editor, AI Kit, Exporter, PhaseOne pair, qualification report and checksums](README.md#release-downloads) for v2.0.0. Track the [remaining field checks](#remaining-field-checks) separately.
 
 ## How to work through the plan
 

@@ -1,12 +1,41 @@
-# Level-Edit
+# Level-Edit v2.0.0 — THE BLUEPRINT 👽
 
-[**Open Level-Edit**](https://qsolkcb.github.io/Level-Edit/) · [Authoring guide](AGENTS.md) · [Roadmap](ROADMAP.md)
+[![Release v2.0.0](https://img.shields.io/badge/release-v2.0.0-ffad61?style=flat-square)](https://github.com/QSOLKCB/Level-Edit/releases/tag/v2.0.0)
+[![Level checks on main](https://github.com/QSOLKCB/Level-Edit/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/QSOLKCB/Level-Edit/actions/workflows/check.yml?query=branch%3Amain)
+[![Offline HTML · 899 KiB](https://img.shields.io/badge/offline_HTML-899_KiB-66e2c5?style=flat-square)](https://github.com/QSOLKCB/Level-Edit/releases/download/v2.0.0/Level-Edit.html)
+[![JSON API 1.0.0](https://img.shields.io/badge/API-1.0.0-7dd3fc?style=flat-square)](API.md)
+[![Apache 2.0 licence](https://img.shields.io/badge/licence-Apache_2.0-d1d5db?style=flat-square)](LICENSE)
 
-**Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
+**[Open Level-Edit](https://qsolkcb.github.io/Level-Edit/)** · **[Download offline HTML](https://github.com/QSOLKCB/Level-Edit/releases/download/v2.0.0/Level-Edit.html)** · [All downloads](#release-downloads) · [Authoring guide](AGENTS.md) · [Agent Workbench](WORKBENCH.md) · [Roadmap](ROADMAP.md)
+
+Draw a level or describe it in JSON. Level-Edit finds the shortest legal route, shows where a shortcut breaks your rules and lets you play the result. The editor and command line use the same movement rules. The standalone editor runs from disk without a server, account or model API key.
+
+| Drafting Table · Plan the route | PhaseOne · Walk the same map |
+| :---: | :---: |
+| [![Cinder Exchange in the editor with the 76-step route drawn through both relays](docs/v2.0.0/drafting-table.png)](docs/v2.0.0/drafting-table.png) | [![First-person view approaching relay B in the offline player with the verified Cinder Exchange route](docs/v2.0.0/relay-lab.png)](docs/v2.0.0/relay-lab.png) |
+
+**Try Cinder Exchange.** Choose **Playtest → Run route** to follow all 76 steps. Choose **Back to edit**, then **Architect → Try annex**. The annex patch shortens the route to 72 steps. Both versions pass the survey.
+
+## Release downloads
+
+[**v2.0.0 release notes**](https://github.com/QSOLKCB/Level-Edit/releases/tag/v2.0.0) · [Tagged source](https://github.com/QSOLKCB/Level-Edit/tree/v2.0.0) · [Build locally](#build-and-check)
+
+| Download | What to open |
+| --- | --- |
+| [Standalone HTML](https://github.com/QSOLKCB/Level-Edit/releases/download/v2.0.0/Level-Edit.html)<br>920,599 bytes | Open the file in a browser to edit, play and [save a portable project](#le-r004--portable-projects). |
+| [AI Kit](https://github.com/QSOLKCB/Level-Edit/releases/download/v2.0.0/Level-Edit-AI-Kit.zip)<br>928,068 bytes | Extract the editor, CLI, JavaScript and Python SDKs, local agent tools and examples. Try the [first five commands](API.md#first-five-commands) with Bun 1.4.5. |
+| [Exporter](https://github.com/QSOLKCB/Level-Edit/releases/download/v2.0.0/Level-Edit-Exporter.zip)<br>943,929 bytes | Includes the AI Kit. Open the Godot project or try the [Three.js and GLB examples](EXPORT.md) in the examples folder. |
+| [PhaseOne pair](https://github.com/QSOLKCB/Level-Edit/releases/download/v2.0.0/Level-Edit-PhaseOne.zip)<br>803,621 bytes | For [offline 3D play](#play-the-offline-pair), extract the ZIP and keep both HTML files together. |
+| [Qualification report](https://github.com/QSOLKCB/Level-Edit/releases/download/v2.0.0/Level-Edit-Qualification.md)<br>15,953 bytes | Read the release checks, reproduction steps and remaining field tests. |
+| [Checksums](https://github.com/QSOLKCB/Level-Edit/releases/download/v2.0.0/SHA256SUMS)<br>444 bytes | Verify the five files above. |
+
+To verify the full set on Linux, save all six files together with their original names and run `sha256sum --check SHA256SUMS` before extracting any ZIP. Each ZIP also contains its own manifest for the extracted files.
+
+[Repair a shortcut](#find-a-forbidden-shortcut) · [Compare two fights](#follow-the-deciding-turn) · [Build a campaign](#build-a-campaign) · [Export to Godot](#le-020--field-command) · [Play Rainline](#le-021--rainline) · [Use the SDKs](SDK.md)
 
 ## LE-R012 · The Final Qualification
 
-Read the [qualification report](QUALIFICATION.md) for the tested builds, archive hashes, browser and engine results, and remaining field checks. The [independent design trial](FIELD-TRIAL.md) can be handed to a designer without disclosing the repair.
+All 12 Blueprint refinements shipped in v2.0.0. The [automated checks](QUALIFICATION.md) passed on the recorded configurations. Chrome, Firefox and WebKit produced the same portable project across 12 repair runs with emulated touch. [Field checks remain open](ROADMAP.md#remaining-field-checks) for physical touchscreens, lower-power graphics, audio, motion comfort and an [independent designer trial](FIELD-TRIAL.md).
 
 ## LE-R011 · The Agent Workbench
 
@@ -16,7 +45,9 @@ In a patch preview or a completed Autonomous Architect review, choose **Workbenc
 
 ## LE-R010 · The Field Kit
 
-In **World Builder**, export the **Two-site combat demo**, extract the ZIP and open `project.godot` in Godot 4. Press F5 and click to enter. A cyan check confirms a relay, an amber square flags an empty magazine, and a coral triangle warns of a drone attack. Press **M** for optional sound effects or **V** for low motion. These settings stay out of your checkpoints.
+In **World Builder**, set **Export terrain** to **Watershed** to match the screenshot. Choose **Two-site combat demo**, extract the ZIP and open `project.godot` in Godot 4. Press F5 and click to enter. A cyan check confirms a relay, an amber square flags an empty magazine, and a coral triangle warns of a drone attack. Press **M** for optional sound effects or **V** for low motion. These settings stay out of your checkpoints.
+
+![Rainline on Ridge in Watershed mode with separate warnings for an incoming attack, an empty magazine and an active relay](docs/v2.0.0/field-watershed.png)
 
 [Field controls](RAINLINE.md#field-kit) · [Foundry comparison, package costs and device checks](FIELD-KIT.md)
 
@@ -45,6 +76,8 @@ Change **First validation seed** to 20001 and rerun. The second group now clears
 ## LE-R006 · The Deciding Turn
 
 Open **Proving Ground · Balance** on Cinder Exchange. Keep **Shortest** and seed **208**. Both agents reload Swift on turn 69. Only the original takes damage. Choose **First response change** to see the sentry charge one turn earlier, then **First player change** to see the hit.
+
+![Turn 69 of Cinder Exchange with seed 208. Both agents reload. The sentry hits the original player for 22 HP while the heavy is out of range, leaving 21 and 43 HP respectively.](docs/v2.0.0/deciding-turn.png)
 
 Select a visited tile or the HP chart to move both recordings together. **Branch original** or **Branch trial** opens a playable copy at the selected live turn. Use **Save run** before closing the branch to keep it. [Follow the comparison turn by turn](#follow-the-deciding-turn).
 
@@ -98,6 +131,8 @@ For a quick check, open **Architect** on the original Cinder plan, preview the [
 ## LE-R002 · The Repair Bench
 
 Try a wall on a failing route before changing your map. Open **Maps → Foundry Bypass**, trace the skipped checkpoint in **The Surveyor** and select **Preview wall at (9, 5)**. Compare both routes and every rule, then save the patch or apply it as one edit. [Walk through the repair](#find-a-forbidden-shortcut)
+
+![The Repair Bench compares the 14-step shortcut with a 20-step route that visits the required checkpoint after one wall is added](docs/v2.0.0/repair-bench.png)
 
 ## LE-022 · Field Armoury
 
@@ -379,7 +414,7 @@ Only accepted moves are recorded. The editor keeps the latest walk and one pinne
 
 1. Open Cinder Exchange or your own map. Resolve any failed validation or survey first.
 2. Select **3D export · PhaseOne** under **Export & save**. Review the spawn, distance and order of relay pickups, gate crossings and exit.
-3. **Open in PhaseOne** sends the map to [Relay Lab](https://qsolkcb.github.io/PhaseOne/relay.html) in a URL fragment. In the [offline pair](#build-and-check) it opens the adjacent player file. The fragment stays out of HTTP requests but can appear in browser history or shared links. You can also choose **Download .phaseone.json** and **Open level** in PhaseOne-Relay-Lab.html.
+3. **Open in PhaseOne** sends the map to [Relay Lab](https://qsolkcb.github.io/PhaseOne/relay.html) in a URL fragment. In the [offline pair](#play-the-offline-pair) it opens the adjacent player file. The fragment stays out of HTTP requests but can appear in browser history or shared links. You can also choose **Download .phaseone.json** and **Open level** in PhaseOne-Relay-Lab.html.
 4. Check the game’s verification result. Walk the level or select **Run route**. Try the annex in Architect and translate again to see a shorter walk.
 
 Run `bun tools/check.cjs --phaseone examples/cinder.plan.json > cinder.phaseone.json` to produce the same file. A nonzero exit produces diagnostics. Keep the source plan for future edits. The game receives the checked route, tiles and room labels. Survey constraints and construction history stay in the editor.
@@ -432,7 +467,7 @@ A failed rule keeps **Playtest** available whenever there is a legal route. The 
 
 ## Try the two-wing puzzle
 
-Open `index.html` from a checkout in a modern browser, or open the standalone `Level-Edit.html` after building. No game engine, API key, package install or local server is required.
+Open `index.html` from a checkout in a modern browser, or open the [standalone HTML](#release-downloads) from disk. No game engine, API key, package install or local server is required.
 
 1. Start in **Cinder Exchange**. Follow the dotted route, or turn it off to explore. Enter **Playtest** and step on both relays to unlock the exit. **Run route** follows the shortest solution by default.
 2. Return to the map. Pick a brush or press 1–9. Drag to paint, right-click for floor and use Ctrl/Cmd+Z to undo. Placing the start, exit or a relay moves its existing marker. The outside wall is fixed.
@@ -505,7 +540,11 @@ Every ZIP must be **under 1,000,000 bytes**. The packer closes and reopens a tem
 
 ### Play the offline pair
 
-Supply a trusted, self-contained PhaseOne build. The packer copies it unchanged. Extract to a fresh directory so older files cannot mask a missing member.
+For v2.0.0, extract [Level-Edit-PhaseOne.zip](https://github.com/QSOLKCB/Level-Edit/releases/download/v2.0.0/Level-Edit-PhaseOne.zip) into a fresh folder. Open the **Level-Edit.html inside that folder** in a browser with WebGL 2 and WebAssembly. Keep `PhaseOne-Relay-Lab.html` beside it. Only the paired editor opens the local player.
+
+Choose **3D export · PhaseOne → Open in PhaseOne**. Verify **Cinder Exchange** at 76 steps and choose **Run route**. Then [repair Foundry Bypass](#find-a-forbidden-shortcut) in the editor and repeat. The player should show **Foundry Bypass** at 20 steps.
+
+To build the pair yourself, supply a trusted, self-contained PhaseOne build. The packer copies it unchanged.
 
 ```sh
 python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html &&
@@ -513,9 +552,7 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html &&
   (cd offline-pair && sha256sum -c SHA256SUMS)
 ```
 
-Keep both HTML files together and open `offline-pair/Level-Edit.html` from disk. Choose **3D export · PhaseOne → Open in PhaseOne**. Verify **Cinder Exchange** at 76 steps and choose **Run route**. Then [repair Foundry Bypass](#find-a-forbidden-shortcut) in the editor and repeat. The player should show **Foundry Bypass** at 20 steps.
-
-Run `python3 -S tests/archives.py -v` for archive checks. CI generates a realistic offline receiver and tests both launches in Chrome. To exercise the [pinned player](ROADMAP.md#le-r001--the-offline-pair), use Playwright 1.56.0 with its Chromium installed and run `python3 tests/offline_pair.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html`. This test checks the player digest, compares both fragments with CLI exports and plays both routes with networking disabled. For the separate native and WASM comparison after building PhaseOne, run `node tests/phaseone.mjs ../PhaseOne`.
+Run `python3 -S tests/archives.py -v` for archive checks. CI generates a realistic offline receiver and tests all three reference maps in Chrome. To exercise the [pinned player](ROADMAP.md#le-r001--the-offline-pair), use Playwright 1.56.0 with its Chromium installed and run `python3 tests/offline_pair.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html`. This test checks the player digest, compares the launch fragments with CLI exports and plays all three routes with networking disabled. For the separate native and WASM comparison after building PhaseOne, run `node tests/phaseone.mjs ../PhaseOne`.
 
 Tests compare the solver and survey rules with independent searches on 2,000 seeded maps and compare 1,000 generated edits against direct grid updates. The Playtester adds 1,000 comparisons of paired walks plus replay and invalid-input cases. The Director checks 1,000 seeded layouts and compares sight lines against an independent segment intersection calculation. Combat adds 1,000 seeded fights checked against replay plus collision, ammunition, timing and tuning cases. The GitHub workflow exercises both a local `/Level-Edit/` site and the standalone file in Chrome. It saves screenshots, the editor and the AI kit as a workflow artifact. The check report uses exit code 0 for a solved level passing all rules, 1 for a rejected, unsolved or failing level and 2 for input or parsing errors.
 
