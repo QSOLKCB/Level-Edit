@@ -4,6 +4,10 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-R012 · The Final Qualification
+
+Read the [qualification report](QUALIFICATION.md) for the tested builds, archive hashes, browser and engine results, and remaining field checks. The [independent design trial](FIELD-TRIAL.md) can be handed to a designer without disclosing the repair.
+
 ## LE-R011 · The Agent Workbench
 
 In a patch preview or a completed Autonomous Architect review, choose **Workbench → Save bundle**. On another machine open **AI handoff → Agent Workbench → Open JSON** to rerun the review and compare every recorded step. Your project stays untouched.

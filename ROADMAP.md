@@ -120,9 +120,12 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 ### LE-R012 · The Final Qualification
 
-- [ ] Build from a clean commit. Run the [workflow](.github/workflows/check.yml), independent solver and edit checks, campaign replays, engine imports and real offline pair. Extract every kit in a fresh folder and verify manifests, required licences and launch paths.
-- [ ] Test the Pages subpath and disconnected standalone HTML. Include browser engines, physical touch, lower-power graphics, sustained play, interrupted saves and an independent designer completing the repair without assistance. Record versions, devices, captures, timings, mismatches and untested cases.
-- [ ] Publish the evidence in the review PR with exact source and artifact hashes, commands, known limits and a release recommendation. Leave the product version, tag and publication to the owner.
+**Automated qualification passed. Field sign-off remains open.** The [report](QUALIFICATION.md) and [measurements](evidence/qualification.json) cover the tested revisions, captures, versions, commands and exceptions. A one-byte blank licence previously produced a successful 924,123-byte kit. The [regression](tests/archives.py) now confirms that blank licences, launchers and notices preserve the last good ZIP.
+
+- [x] Build from a clean commit and run the [workflow](.github/workflows/check.yml), independent solver and edit comparisons, campaign replays and engine imports. All three transfer ZIPs matched the LE-R011 merge. Verify 157 manifest entries, licences and fresh launches. The real offline pair matched all 156 HUD positions and relay states with zero HTTP requests.
+- [x] Verify [Pages and disconnected kits](tests/qualification.py) in Chrome, Firefox and WebKit, including emulated touch, partial project rejection and recovery. [Interrupt Godot writes](tests/save_recovery.py) and recover in new processes. [Sustain 24 rendered laps](tests/soak.py) across both terrain modes with 3,072 m travelled and zero stuck ticks.
+- [ ] Complete the [physical checks](QUALIFICATION.md#remaining-field-sign-off) on a touchscreen and lower-power graphics hardware. Record an [independent designer](FIELD-TRIAL.md) completing the repair without assistance.
+- [x] Provide the review PR with exact source and artifact hashes, commands, known limits and a release recommendation. Leave the product version, tag and publication to the owner.
 
 ## How to work through the plan
 
