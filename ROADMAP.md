@@ -6,7 +6,7 @@
 
 Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
 
-[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **4 of 12 refinements implemented. Next is [LE-R005 · The Campaign Graph](#le-r005--the-campaign-graph).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **5 of 12 refinements implemented. Next is [LE-R006 · The Deciding Turn](#le-r006--the-deciding-turn).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
 
 | Stage | First question | Work |
 | --- | --- | --- |
@@ -67,8 +67,11 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 ### LE-R005 · The Campaign Graph
 
-- [ ] Add a graph to [World Builder](WORLD.md). At a selected visit show earned passes, required passes, legal departures and the first choice that strands a player. Jump between the graph, map and journey.
-- [ ] Replay [The Tidal Array](examples/tide.world.json) in both branch orders. Keep the 125-move optimum and the 20-to-16 move Switchyard return. Remove a return link on a copy and show the offending visit and inventory. Undo and reopen the original save.
+**Implemented.** On the [merged R004 base](https://github.com/QSOLKCB/Level-Edit/commit/880b0eba3e5a755a850cbe81ce1c1e7aca0ef32a), removing `pump → hub` from [The Tidal Array](examples/tide.world.json) gave `WORLD_LOCKED` without a visit or inventory. The [Campaign Graph](WORLD.md#inspect-a-visit) now connects each visit to its map, earned passes, requirements and legal departures.
+
+- [x] The [browser regression](tests/graph.py) played both branch orders in 125 moves each. Switchyard took 20, 16 and 16 moves. Inspecting earlier visits hid later passes. Black Current restored 40 HP at turn 131. Edited combat drafts show movement and pass checks only.
+- [x] Removing the pump return on a copy showed a dead end on visit 2 with Transit and Coolant. The turbine-first save first lost its return on visit 4 with Power as well. Undo restored link order, both journeys and the original world. The [saved journey](examples/tide.journey.json) reopened after restart and reload.
+- [x] With only Power required at the tower, choosing the pumps stranded the player while Turbine hall still led to a win. The [solver regression](tests/graph.cjs) walked each diagnostic trace, checked its inventory and distinguished this `WORLD_TRAP` from a locked world and a closed loop. The existing 1,000 independent world comparisons passed.
 
 ### LE-R006 · The Deciding Turn
 

@@ -15,6 +15,22 @@ Open **World Builder · Campaigns**. Follow the mint trail with WASD, the arrow 
 
 The world has four maps and nine reachable exit states. You can take either branch first, repeat a branch, or pause mid-level. The verified itinerary always describes a fresh start. The remaining distance and highlighted exit use your actual progress.
 
+## Inspect a visit
+
+From **Play**, open **Graph**. Choose **Current journey** to inspect your actual visits, including a partial last walk. Movement campaigns also offer **Shortest journey** from spawn. Select a numbered visit below the graph. Each one shows only the passes earned up to that point, its move count and the cumulative distance. For Black Current the current journey also shows replayed HP and turns.
+
+- **Connections** shows the directed links. From the selected level, mint arrows are open and dashed arrows are locked. **Departures** lists each destination, its required passes and any missing passes. Even with every pass, you must reach E before travelling.
+- Choose **Visit map** for the trail, or select a level in the graph to open its map. A repeated level opens at its latest visit up to the selection. If it lies ahead, the graph selects its first visit. A map outside the itinerary has no visit inventory. Use the numbered buttons to compare returns. **Play** resumes your original position.
+- From **Edit world**, **Graph** checks the draft. Changed drafts show movement and pass requirements only, even for combat campaigns. Applying a draft still requires full verification. Inspecting a route never writes a journey or changes the active world.
+
+### Find a missing return
+
+Save the completed Tidal Array journey. In **Edit world**, remove `pump → hub` and choose **Graph** or **Verify & play**. The red arrow leads to Saltwater pumps on visit 2 with Transit and Coolant. No departure remains. **Inspect departure** selects the preceding Switchyard visit. For link-only edits, the warning also identifies the first broken transition in the active journey. If you took Turbine hall first, that transition comes on visit 4 with Transit, Coolant and Power.
+
+**WORLD_LOCKED** means there is no winning route from spawn. The graph shows a reachable dead end or, if every state has a departure, a closed loop. **WORLD_TRAP** means the world has a winning route but a legal choice can strand you. The graph shows the earliest such choice by visit count, breaking ties in link order, and lists alternatives that still lead to the final exit.
+
+**Undo link edit** reverses additions and removals on the draft in order, most recent first. It preserves link order and pass requirements. The history holds 56 edits and clears when you remove a level, replace or discard the draft, apply a world or reload. Undo the removal, choose **Edit world → Verify & play** and reopen the original save with **Import JSON**. A changed world still rejects saves from a different revision.
+
 ## Build your own
 
 1. Prepare a playable map in the main editor. In **Edit world**, choose **New from editor**. This resets the draft to a copy of that map. Set the campaign name and give the first pass a name.

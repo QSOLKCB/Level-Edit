@@ -149,6 +149,7 @@
   <div class="wcTop">
     <h2 id="wcTitle">Campaign</h2>
     <button id="wcPlay" aria-pressed="true">Play</button>
+    <button id="wcGraph" aria-pressed="false" disabled>Graph</button>
     <button id="wcBuild" aria-pressed="false">Edit world</button>
     <button class="accent" id="wcDesign">Autonomous Architect</button>
     <button id="wcCombatDemo">Black Current</button>
@@ -156,6 +157,43 @@
     <input id="wcFile" type="file" accept=".json,application/json" hidden>
   </div>
   <p id="wcMsg" role="status"></p>
+  <div id="wcGraphView" hidden>
+    <div class="wcBar graphTools">
+      <button id="wcNetworkTab" aria-pressed="true">Connections</button>
+      <button id="wcMapTab" aria-pressed="false">Visit map</button>
+      <span class="spacer"></span>
+      <button id="wcGraphUndo" hidden>Undo link edit</button>
+      <select id="wcItinerary" aria-label="Journey to inspect"></select>
+    </div>
+    <div id="wcStranded" hidden></div>
+    <div class="wcGrid">
+      <div>
+        <div id="wcNetwork" role="group" aria-label="Campaign levels">
+          <svg id="wcEdges" aria-hidden="true"></svg>
+          <div id="wcNodes"></div>
+        </div>
+        <div id="wcDetail" hidden>
+          <div class="wcInfo"><b id="wcDetailName"></b><span id="wcDetailWalk"></span></div>
+          <canvas id="wcVisitMap" width="960" height="550" aria-label="Selected map and recorded movement"></canvas>
+        </div>
+        <div id="wcKey"></div>
+      </div>
+      <div class="graphInspector" aria-live="polite">
+        <div class="caption" id="wcVisitNo"></div>
+        <h2 id="wcVisitName"></h2>
+        <p id="wcVisitStats"></p>
+        <div class="caption">Earned passes</div>
+        <div id="wcBadges"></div>
+        <div class="caption">Departures</div>
+        <div id="wcDepartures"></div>
+      </div>
+    </div>
+    <div class="wcInfo">
+      <b id="wcJourneyTitle">Journey</b>
+      <span id="wcDistance"></span>
+    </div>
+    <div id="wcJourneyList" role="group" aria-label="Journey visits"></div>
+  </div>
   <div id="wcGame" hidden>
     <div class="wcGrid">
       <div class="wcLeft">
@@ -247,7 +285,10 @@
           <label>To<select id="wcTo"></select></label>
         </div>
         <fieldset id="wcNeeds"><legend>Required passes</legend></fieldset>
-        <button id="wcConnect">+ Connect</button>
+        <div class="wcBar">
+          <button id="wcConnect">+ Connect</button>
+          <button id="wcUndoLink" disabled>Undo link edit</button>
+        </div>
       </div>
     </div>
     <div class="wcBar wcFooter">
@@ -791,6 +832,7 @@
 <script src="src/drafting.js"></script>
 <script src="src/editor.js"></script>
 <script src="src/factory-ui.js"></script>
+<script src="src/campaign-graph.js"></script>
 <script src="src/world-ui.js"></script>
 <script src="src/project.js"></script>
 <script src="src/project-ui.js"></script>

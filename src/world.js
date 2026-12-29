@@ -21,6 +21,59 @@ const WorldBuilder=(()=>{
   const title=(s,n)=>typeof s==='string'&&s.length<=n&&s.trim()&&!/[\x00-\x1f]/.test(s);
   const has=(mask,i)=>Boolean(mask&(1<<i));
 
+  function inventory(levels,links,at,earned,atExit){
+    const passes=levels.filter((_,i)=>earned(i)).map(l=>l.pass);
+    const exits=links.filter(l=>l.from===at).map(l=>{
+      const missing=l.requires.filter(i=>!earned(i)).map(i=>levels[i].pass);
+      return {to:levels[l.to].id,missing,open:atExit&&!missing.length};
+    });
+    return {passes,exits};
+  }
+
+  // A closed cycle can strand a player even when every exit has a legal link.
+  // A terminal component cannot gain a pass, since passes are never lost.
+  function closedCycle(start){
+    const forward=new Set([start]),back=new Set([start]);
+    for(const s of forward)for(const {next} of s.edges){
+      if(next.mask!==start.mask)return null;
+      forward.add(next);
+    }
+    for(const s of back)for(const {state} of s.parents)if(forward.has(state))back.add(state);
+    return back.size===forward.size?[...forward]:null;
+  }
+
+  function stranded(levels,links,queue,pending){
+    const first=queue[0],locked=pending.has(first);
+    // The queue is breadth first. In a winnable world the first losing
+    // state has a winning parent. When even spawn loses, show a concrete
+    // dead end or entry to a closed cycle, without blaming a player choice.
+    let target=pending.values().next().value,cycle;
+    if(locked){
+      target=queue.find(s=>!s.edges.length);
+      if(!target)for(const s of queue){
+        cycle=closedCycle(s);
+        if(cycle){target=s;break;}
+      }
+    }
+    const path=[];
+    for(let s=target;;s=s.parents[0].state){
+      path.push(s);
+      if(s===first)break;
+    }
+    path.reverse();
+    const legs=path.map(({i},j)=>({level:levels[i].id,
+      walk:j&&has(path[j-1].mask,i)?levels[i].again:levels[i].first}));
+    const visits=path.map(s=>inventory(levels,links,s.i,i=>has(s.mask,i),true));
+    const code=locked?'WORLD_LOCKED':'WORLD_TRAP';
+    const badges=levels.filter((_,i)=>has(target.mask,i)).map(l=>l.id);
+    const message=locked?'No route to the final exit. Check pass requirements.':
+      'No way to finish from '+levels[target.i].id+' after clearing '+badges.join(', ')+'.';
+    // Keep the versioned issue unchanged. The editor consumes the trace separately.
+    const alternatives=locked?[]:path.at(-2).edges.filter(e=>!pending.has(e.next)).map(e=>levels[e.next.i].id);
+    const witness={locked,legs,visits,alternatives,cycle:cycle?.map(s=>levels[s.i].id)||[]};
+    throw Object.assign(Error(message),{issue:{code,message},witness});
+  }
+
   // Every departure is from E with all local relays active. Thus a frontier
   // state only needs the current level and the set of earned passes.
   function graph(levels,links,start,finish){
@@ -55,12 +108,7 @@ const WorldBuilder=(()=>{
       pending.delete(best);
       for(const {state,length} of best.parents)state.cost=Math.min(state.cost,length+best.cost);
     }
-    check(Number.isFinite(first.cost),'WORLD_LOCKED','No route to the final exit. Check pass requirements.');
-    if(pending.size){
-      const s=pending.values().next().value;
-      const badges=levels.filter((_,i)=>has(s.mask,i)).map(l=>l.id);
-      check(false,'WORLD_TRAP','No way to finish from '+levels[s.i].id+' after clearing '+badges.join(', ')+'.');
-    }
+    if(pending.size)stranded(levels,links,queue,pending);
     levels.forEach((l,i)=>check(queue.some(s=>s.i===i),'WORLD_UNREACHABLE','Cannot reach '+l.id+'.','levels.'+i));
     links.forEach((l,i)=>check(used.has(l),'WORLD_LINK','This connection never opens.','links.'+i));
     for(const s of queue)s.best=s.edges.find(e=>e.next.cost+e.walk.length===s.cost);
@@ -154,13 +202,10 @@ const WorldBuilder=(()=>{
       const {g,id}=levels[state.i],mask=progress[state.i].relays;
       const atExit=pos===g.exit,complete=atExit&&state.i===finish;
       const route=atExit?'':L.routeFrom(g,pos,mask);
-      const exits=links.filter(l=>l.from===state.i).map(l=>{
-        const missing=l.requires.filter(i=>!progress[i].cleared).map(i=>levels[i].pass);
-        return {to:levels[l.to].id,missing,open:atExit&&!missing.length};
-      });
+      const {passes,exits}=inventory(levels,links,state.i,i=>progress[i].cleared,atExit);
       return {format:'le-campaign/1',base,states:count,optimalSteps:levels[start].first.length+first.cost,
         solution,journey,steps,progress,level:id,at:[pos%g.w,Math.floor(pos/g.w)],atExit,complete,
-        passes:levels.filter((_,i)=>progress[i].cleared).map(l=>l.pass),exits,
+        passes,exits,
         remaining:route.length+state.cost,route,next:state.best?levels[state.best.next.i].id:null};
     }
     return {base,review};
