@@ -84,8 +84,9 @@ const LevelEdit=(()=>{
       case 'world':{
         if(q.format==='rainline'&&'journey' in q)input('CONFLICT','Rainline starts fresh. Use godot to replay a journey.');
         if(q.format!=='rainline'&&'seed' in q)input('CONFLICT','Choose rainline to set a terrain seed.');
+        if(q.format!=='rainline'&&('terrain' in q||'preview' in q))input('CONFLICT','Terrain and preview require Rainline.');
         const report=(await Wld.prepare(q.world)).review(q.journey);
-        if(q.format==='rainline')return (cjs?require('./campaign.js'):GodotCampaign).rainline(q.world,report,q.seed);
+        if(q.format==='rainline')return (cjs?require('./campaign.js'):GodotCampaign).rainline(q.world,report,q.seed,q.terrain,q.preview);
         return q.format==='godot'?(cjs?require('./campaign.js'):GodotCampaign).asset(q.world,report):report;
       }
       case 'validate':return checked(map);

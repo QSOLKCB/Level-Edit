@@ -637,6 +637,14 @@ summary{cursor:pointer}
 .wcRain p{font-size:13px;line-height:1.45;margin:4px 0 0}
 .wcRain label{font-size:12px}
 #wcSeed{display:block;width:135px;padding:6px 8px}
+#wcSites{flex:1 1 100%;min-width:0;border-top:1px solid #396063;padding-top:12px}
+#wcSites label{max-width:100%;width:240px}
+#wcSiteInfo{font:12px var(--mono);margin-right:auto}
+#wcFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin:12px 0}
+#wcFields figure{background:#101821;border:1px solid var(--line);border-radius:8px;padding:10px;margin:0;min-width:0}
+#wcFields .chosen{border-color:#8aeace}
+#wcFields figcaption{display:flex;align-items:center;justify-content:space-between;font:13px var(--mono)}
+#wcFields canvas{display:block;width:100%;margin:8px auto;max-width:460px}
 .wcFooter{border-top:1px solid var(--line);margin-top:15px;padding-top:13px}
 #wcStorage{margin-left:auto}
 #wcEdit .wcBar label{flex:1;min-width:110px}

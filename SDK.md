@@ -2,6 +2,7 @@
 
 Use `await client.rainline(world, 21021)` in JavaScript or `client.rainline(world, 21021)` in Python for a [seeded Godot FPS project](RAINLINE.md). The returned asset contains a base64 ZIP. Each FPS run starts fresh.
 
+Preview [Watershed](RAINLINE.md#terrain-preview) with `await client.rainline(world, 21021, {terrain:'watershed', preview:true})` or `client.rainline(world, 21021, terrain='watershed', preview=True)`. Inspect the returned `le-terrain/1` sites, then omit the preview option to export that layout. Omit both options to keep Classic.
 
 **Godot campaigns** · Use `await client.godotCampaign(world, journey)` in JavaScript or `client.godot_campaign(world, journey)` in Python. Omit the journey to start fresh. [ZIP decoding and verification](CAMPAIGN.md)
 

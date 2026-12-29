@@ -4,6 +4,12 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-R009 · Rainline Terrain
+
+In **World Builder → Preview terrain**, keep seed **21021** and switch between Ridge and Headwater. Compare the flat Classic site with Watershed's slopes, stream bed, reeds and cover. The white dots mark the camera survey. **Save terrain JSON** records every site of the selected world.
+
+Set **Export terrain** to **Watershed** and choose **Two-site combat demo**. Extract the ZIP, import `project.godot` in Godot 4 and press F5. Classic remains the default for existing checkpoints. [See the continuous walks and matched camera measurements](RAINLINE.md#terrain-evidence).
+
 ## LE-R008 · The Interchange
 
 Open **3D export · PhaseOne** and select a target name to inspect its scale, axes, spawn, collision, gates and omissions. Choose **Summary JSON** for a checked report or the file extension beside the target for the export. Jump to any relay or gate below the preview. All files still start at spawn.

@@ -146,8 +146,14 @@ class Client:
         fields = {} if validation_seed is None else {"validationSeed": validation_seed}
         return self.call("design", brief=brief, **fields)
 
-    def rainline(self, world: Document, seed: int = 21021) -> Document:
-        return self.call("world", world=world, format="rainline", seed=seed)
+    def rainline(self, world: Document, seed: int = 21021, *, terrain: str | None = None,
+                 preview: bool = False) -> Document:
+        options = {}
+        if terrain is not None:
+            options["terrain"] = terrain
+        if preview:
+            options["preview"] = preview
+        return self.call("world", world=world, format="rainline", seed=seed, **options)
 
     def godot_campaign(self, world: Document, journey: Document | None = None) -> Document:
         fields = {"world": world, "format": "godot"}

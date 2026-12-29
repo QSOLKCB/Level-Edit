@@ -31,7 +31,8 @@ const InterfaceContracts=(()=>{
   define('recommend','Return an improved Director layout or NO_IMPROVEMENT.',['map'],trial);
   define('versus','Compare two layouts on paired agents.',['map','layout','challenger'],{target:'goal'});
 
-  define('world','Verify campaign links, geometric routes and movement or combat saves. Choose godot for the tactical journey or rainline for a fresh seeded FPS.',['world'],{journey:'journey',format:'worldFormat',seed:'rainSeed'});
+  define('world','Verify a campaign, export a tactical journey or preview and export seeded Rainline sites.',['world'],
+    {journey:'journey',format:'worldFormat',seed:'rainSeed',terrain:'terrain',preview:'flag'});
   const design={first:101,count:6,holdout:24};
   define('design','Rank campaigns within the trial budget, then test the winner on 24 separate agents.',['brief'],
     {validationSeed:'validationSeed'});
@@ -104,6 +105,7 @@ const InterfaceContracts=(()=>{
     style:{enum:['light','standard','intense'],default:'standard'},goal:{enum:[35,65,90],default:65},
     pace:{...int(0,100),default:25},generations:{...int(1,6),default:3},
     evolutionSeed:{...int(0,4294967295),default:42},
+    terrain:{enum:['classic','watershed'],default:'classic'},
     validationSeed:{...int(0,4294967295),default:design.first+10000,
       not:int(design.first-design.holdout+1,design.first+design.count-1)},
     seed:{...int(0,4294967295),default:1},count:{...int(1,limits.agents),default:24},
@@ -116,7 +118,7 @@ const InterfaceContracts=(()=>{
       if(key==='world'){
         schema.if={required:['format'],properties:{format:literal('rainline')}};
         schema.then={not:{required:['journey']}};
-        schema.else={not:{required:['seed']}};
+        schema.else={not:{anyOf:['seed','terrain','preview'].map(key=>({required:[key]}))}};
       }
       return schema;
     })),

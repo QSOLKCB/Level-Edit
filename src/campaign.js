@@ -121,14 +121,17 @@ light_energy = 0.65
   }
   // Project world connectivity and Director rosters onto seeded outdoor sites.
   // A real-time run has its own clock and checkpoints, independent of the grid.
-  function rainline(world,report,seed=21021){
+  function rainline(world,report,seed=21021,terrain='classic',preview=false){
+    const T=node?require('./terrain.js'):RainlineTerrain;
+    if(preview)return T.preview(world,report.base,seed,terrain);
     const library=node?require('./rainline-data.js'):RainlineData;
     const number=id=>world.levels.findIndex(level=>level.id===id);
     const levels=world.levels.map(({id,map,pass,layout})=>({
       name:map.name,pass,roles:(layout?.units||[]).map(u=>['runner','sentry','heavy'].indexOf(u.kind)),
       exits:world.links.filter(l=>l.from===id).map(l=>({to:number(l.to),requires:l.requires.map(number)}))
     }));
-    const data={base:report.base,seed,levels,start:number(world.start),finish:number(world.finish)};
+    const data={base:report.base,seed,terrain,levels,start:number(world.start),finish:number(world.finish)};
+    if(terrain==='watershed')levels.forEach((level,i)=>level.field=T.site((seed+i)>>>0,terrain));
     const scene=`[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://range.gd" id="1"]
@@ -141,7 +144,8 @@ foundry_size = ${library.foundrySize}
 meshes = "${library.meshes}"
 unpacked = ${library.size}
 `;
-    const play=`LE-022  /  RAINLINE     Seed ${seed}
+    const play=`RAINLINE  /  ${terrain.toUpperCase()}     Seed ${seed}
+Classic loads older checkpoints. Watershed uses its own save slot.
 Import project.godot into Godot 4, press F5 and click once to enter.
 WASD move, mouse look, left fire, right focus, R reload, 1–9 or wheel equip.
 Tab opens the Field Armoury. Click a model, part or swatch. Drag to orbit.

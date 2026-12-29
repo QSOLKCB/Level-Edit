@@ -58,6 +58,7 @@ const WorldSession=(()=>{
     el('Graph').disabled=false;
     el('Import').disabled=el('CombatDemo').disabled=selected!=='Play';
     el('Title').textContent=world.name;
+    terrain.install(world);
   }
   function mode(build){
     tab(build?'Build':'Play');
@@ -312,6 +313,7 @@ const WorldSession=(()=>{
     timer=setInterval(()=>report.atExit?advance('',report.next):advance(report.route[0]),120);
   };
   el('Save').onclick=()=>{pause();download('campaign.journey.json',report.journey,true);};
+  const terrain=TerrainPreview(el,pause);
   el('Godot').onclick=()=>project('Godot',world);
   el('Rain').onclick=()=>project('Rain',world);
   el('Range').onclick=()=>project('Range',rainlineWorld);
@@ -319,7 +321,7 @@ const WorldSession=(()=>{
     pause();
     const button=el(id),fps=id!=='Godot';
     if(fps&&!el('Seed').reportValidity())return;
-    const options=fps?{format:'rainline',seed:el('Seed').valueAsNumber}:{format:'godot',journey:report.journey};
+    const options=fps?{format:'rainline',seed:el('Seed').valueAsNumber,terrain:el('Terrain').value}:{format:'godot',journey:report.journey};
     button.disabled=true;
     try{
       const reply=await LevelEdit.run({api:LevelEdit.version,op:'world',world:source,...options});
@@ -327,7 +329,7 @@ const WorldSession=(()=>{
       const file=reply.result,link=tag('a');
       const bytes=Uint8Array.from(atob(file.content),ch=>ch.charCodeAt(0));
       link.href=URL.createObjectURL(new Blob([bytes],{type:file.mime}));
-      link.download=fps?'Rainline-'+options.seed+'.zip':'Level-Edit-Campaign.zip';
+      link.download=fps?'Rainline-'+(options.terrain==='classic'?'':'Watershed-')+options.seed+'.zip':'Level-Edit-Campaign.zip';
       link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
       message((fps?'Rainline · '+source.name:'All maps + journey')+' · Extract, import project.godot and press F5 · SHA-256 '+file.sha256.slice(0,16)+'…');
     }catch{message('Cannot create the Godot project. Check the world and journey.',true);}
