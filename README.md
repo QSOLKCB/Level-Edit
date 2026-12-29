@@ -4,6 +4,32 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-R004 · Portable Projects
+
+Take a level and its playtest evidence to another computer in one **.le-project.json** file. Both saving and reopening work directly from the standalone HTML, including when browser storage is disabled.
+
+1. Open **Projects**. The editable plan or tile map always travels with its named rooms and survey. Unsolved drafts are welcome.
+2. Choose the optional items, then **Save project**. A changed map can leave a layout or recording on an older revision. The panel labels and excludes those items. Undo the change or load matching evidence to include them.
+3. In another tab or profile, choose **Projects → Open file**. Compare both columns and expand **SHA-256 revisions** to check the source and compiled map. Every attachment is checked before **Replace workspace** becomes available.
+4. Choose **Cancel** to keep working or **Replace workspace** to accept the entire file. Replacement clears map undo, redo and the pinned route. It also clears any absent layout, walk or fight. A project without a world leaves World Builder alone.
+
+| Optional item | How to include it | After opening |
+| --- | --- | --- |
+| Director | Apply a layout in Director | Open Director or Playtest with the applied layout |
+| Walk | Take steps in Playtest or open a recording in Review runs | **Review runs → Latest walk** |
+| Fight | Close Combat Lab after playing or opening a recording | **Combat Lab → Last fight** restores the recorded layout, settings and turns |
+| World and journey | Open the active campaign in World Builder. Apply draft changes first. Uncheck Journey for a fresh start. | Open **World Builder** to resume. Replacing a world discards its unapplied draft. |
+
+The project holds one walk and one fight. To choose different recordings, open their individual JSON files in the respective tools before saving. **Import JSON**, **Export**, **Save plan**, and the individual recording and campaign controls remain available. Save a copy before closing the tab.
+
+### Project file contract
+
+[`le-project/1`](src/project.js) is UTF-8 JSON under 1,000,000 bytes. The top-level fields are `format`, `sourceRevision`, `mapRevision`, `manifest` and `members`. Each manifest entry has a unique `path`, a UTF-8 byte count `bytes` and lowercase `sha256` of the exact JSON string at the same index in `members`, measured after decoding the outer JSON. Each member may use up to 100,000 bytes.
+
+The writer uses Architect's canonical JSON in this order, omitting unselected items. Only `source.json` is required. The other allowed paths are `director.json`, `walk.json`, `combat.json`, `world.json` and `journey.json`. A journey requires its world. These are fixed labels inside the file. Opening a project reads no external paths.
+
+The reader recomputes both revisions, validates the layout, replays each recording against the compiled map and verifies the journey against the independent world revision. The checksums detect corruption. They do not authenticate the author.
+
 ## LE-R003 · The Drafting Table
 
 Open **Cinder Exchange** and move over the tile at **X 14, Y 9**. The strip below the map shows the active brush, coordinates, room name (**Exchange**) and zoom. Validation stays visible while you scroll through the desktop tools. Each completed stroke updates the route and costs one undo.
@@ -369,6 +395,7 @@ bun tools/check.cjs --compile examples/lock.plan.json > switchback.level.json
 bun tests/engine.cjs
 bun tests/survey.cjs
 bun tests/architect.cjs
+bun tests/project.cjs
 bun tests/translator.cjs
 bun tests/playtester.cjs
 bun tests/director.cjs

@@ -283,5 +283,8 @@ const Studio=(()=>{
     if(action==='openEvolution')compare(EvolutionUI);
   }
   el('dirFight').onclick=()=>{apply(false);el('combat').click();};
-  return {open,match,frame,layout:map=>match(map)?applied.layout:null};
+  function restore(kit,layout){
+    applied=layout?{kit,key:Architect.canonical(kit.map),layout}:null;
+  }
+  return {open,match,frame,layout:map=>match(map)?applied.layout:null,restore,record:()=>applied?.layout};
 })();

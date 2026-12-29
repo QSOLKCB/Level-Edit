@@ -6,7 +6,7 @@
 
 Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
 
-[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **3 of 12 refinements implemented. Next is [LE-R004 · Portable Projects](#le-r004--portable-projects).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **4 of 12 refinements implemented. Next is [LE-R005 · The Campaign Graph](#le-r005--the-campaign-graph).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
 
 | Stage | First question | Work |
 | --- | --- | --- |
@@ -59,8 +59,11 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 ### LE-R004 · Portable Projects
 
-- [ ] Collect the editable source, survey, applied Director layout, selected recordings and optional world and journey in a bounded, versioned local project. Keep plain JSON import and export. Show what will be replaced and which items belong to another revision.
-- [ ] Reopen in an empty offline profile. Compare source and compiled revisions, replay outcomes and named rooms. Reject duplicate paths, oversized entries, missing members, stale saves and a corrupt last member before changing the workspace. Test with browser storage disabled.
+**Implemented.** On the [merged R003 base](https://github.com/QSOLKCB/Level-Edit/commit/eee60a33720f5337c510c22de2bbeae896397309), Cinder's individual plan and tile exports retained all nine named rooms and the survey. The [browser regression](tests/projects.py) then stopped at the missing Projects control.
+
+- [x] [Portable Projects](README.md#le-r004--portable-projects) keeps the editable source with optional Director layout, walk, fight, world and journey. The save panel excluded three stale attachments after a rename. The replacement preview identified cleared items and warned before discarding a World Builder draft. Cancel preserved that draft.
+- [x] The checkout and standalone HTML both reopened a six-member, 4,876-byte file in a fresh offline Chrome profile with browser storage disabled. Re-export matched byte for byte, SHA-256 `1613c102b9538601f89653c7ee09c10744264ee10a82cd34edfa51b8fe05ff1b`. Both source and compiled revisions matched. The two-step partial walk, 91-turn win at 62 HP and 125-step Tidal Array finish replayed. Black Current separately restored turn 131 at 40 HP.
+- [x] [Check the envelope and replay each member](src/project.js) before committing. [Boundary tests](tests/project.cjs) accepted 100,000 bytes per member and 999,999 per file, rejecting the next byte. Duplicate paths, missing members, stale revisions, illegal actions and a one-byte change to the last journey left the existing map, history and campaign intact. A clean retry succeeded. Cross-engine browser coverage remains open for final qualification.
 
 ### LE-R005 · The Campaign Graph
 

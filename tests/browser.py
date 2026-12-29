@@ -15,6 +15,7 @@ from playwright.sync_api import sync_playwright
 from offline_pair import coord as tile_coord, paired_launch
 from repair import repair_bench
 from drafting import drafting_table
+from projects import projects
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'build'
@@ -1057,6 +1058,8 @@ with sync_playwright() as p:
         standalone_sdk()
         drafting_table(browser, root/'index.html', 1)
         drafting_table(browser, out/'Level-Edit.html', 2)
+        projects(browser, root/'index.html')
+        projects(browser, out/'Level-Edit.html')
         project_path()
         paired_launch(browser)
         load('build/Level-Edit.html')
