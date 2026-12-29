@@ -483,6 +483,17 @@ const WorldSession=(()=>{
   };
   const designer=$('designPanel'),form=$('briefForm'),results=$('designResults');
   const status=text=>{$('designStatus').textContent=text;};
+  const validationSeed=$('designSeed'),seedRule=InterfaceContracts.defs.validationSeed;
+  validationSeed.value=seedRule.default;
+  function showGroup(){
+    const start=validationSeed.valueAsNumber,count=InterfaceContracts.design.holdout;
+    const overlap=start>=seedRule.not.minimum&&start<=seedRule.not.maximum;
+    validationSeed.setCustomValidity(overlap?'Validation cannot include a search seed (101–106).':'');
+    $('designGroup').textContent=overlap?'Overlaps search seeds':validationSeed.validity.valid?
+      count+' agents · '+start+'–'+((start+count-1)>>>0):'Choose a whole seed';
+    $('designGroup').className=validationSeed.validity.valid?'':'bad';
+  }
+  showGroup();
   const fields=Object.keys(emberBrief).filter(k=>k!=='format');
   for(const key of fields)form.elements.namedItem(key).value=emberBrief[key];
   function brief(){
@@ -498,25 +509,81 @@ const WorldSession=(()=>{
   let designTicket=0;
   function invalidate(){
     designTicket++;
+    showGroup();
     results.replaceChildren();
     $('designReport').disabled=true;
     $('designRun').disabled=false;
     status('Run this brief to compare new drafts.');
   }
   form.oninput=invalidate;
+  function evidenceTable(headers,rows){
+    const table=tag('table'),head=table.createTHead().insertRow(),body=table.createTBody();
+    for(const label of headers)head.append(tag('th',label));
+    for(const values of rows){
+      const row=body.insertRow();
+      for(const value of values)row.append(tag('td',value));
+    }
+    return table;
+  }
+  function opinion(v){
+    const panel=tag('div'),head=tag('div'),scores=tag('div'),stages=tag('div');
+    panel.id='designOpinion';head.className='wcBar';scores.id='designScores';stages.id='designStages';
+    head.append(tag('b','Second opinion'),tag('span',v.count+' linked runs · seeds '+v.first+'–'+v.seeds.at(-1)));
+    for(const [value,label] of [[v.wins,'Wins'],[v.losses,'Losses'],[v.timeouts,'Timeouts'],[v.worstStage||'None','Worst stage']]){
+      const cell=tag('div');
+      cell.append(tag('strong',value),tag('span',label));scores.append(cell);
+    }
+    for(const s of v.stages){
+      const row=tag('div'),bar=tag('div'),label=tag('span',s.level);
+      row.dataset.level=s.level;
+      if(s.level===v.worstStage)label.className='worst';
+      for(const n of [s.wins,s.losses,s.timeouts]){
+        const part=tag('i');part.style.width=100*n/v.count+'%';bar.append(part);
+      }
+      row.append(label,bar,tag('span',s.entered+' entered · '+s.wins+' won · '+s.losses+' lost · '+s.timeouts+' timed out'));
+      stages.append(row);
+    }
+    const {linked,routes,cleared}=v.coverage;
+    const note=tag('p','Linked runs reached '+linked+' of '+routes+' routes, following the shortest path with carried gear. '+
+      'Worst stage counts losses and timeouts. Grey means the agent never arrived.');
+    const runs=tag('details');
+    runs.append(tag('summary','Agent outcomes · '+v.count+' runs'),evidenceTable(
+      ['Seed','Last stage','Result','Turns','HP','Kills','Shots'],
+      v.outcomes.map(o=>[o.seed,o.level,o.status==='limit'?'timeout':o.status,o.turns,o.hp,o.kills,o.shots])));
+    const paths=tag('details'),pct=n=>(n/100).toFixed(2);
+    paths.id='designCoverage';
+    paths.append(tag('summary','Evolution · '+cleared+' of '+routes+' routes cleared · '+v.routeSimulations+' fresh starts'),
+      tag('p','Shortest route · Compare only the agents who reached each stage. Evolution starts with full gear and uses single-map spawn rules.'),
+      evidenceTable(['Stage','Entered','Linked wins','Fresh wins','Linked only','Fresh only'],v.stages.map(s=>
+        [s.level,s.entered,s.wins,s.paired.freshWins,s.paired.linkedOnly,s.paired.freshOnly])),
+      tag('p','All routes · '+v.count+' fresh starts per route. One win counts as a cleared route. '+
+        'These fights are scored separately from the campaign. Pace target '+v.stages[0].evolution.pace+'%.'),
+      evidenceTable(['Stage','Worst gap','Stationary','Pace gap','Diversity'],v.stages.map(({level,evolution:e})=>
+        [level,pct(e.difficultyGap)+' pp',pct(e.stationary)+'%',pct(e.paceGap)+' pp',pct(e.diversity)+'%'])));
+    const rows=[];
+    for(const {level,evolution:e} of v.stages)e.paths.forEach(({label,route},i)=>{
+      const {wins,outcomes}=e.rows[i],limits=outcomes.filter(x=>x==='limit').length;
+      rows.push([level,label,route.length,wins,v.count-wins-limits,limits]);
+    });
+    paths.append(evidenceTable(['Stage','Route','Steps','Wins','Losses','Timeouts'],rows));
+    panel.append(head,scores,stages,note,paths,runs);
+    return panel;
+  }
   function reviewDesign(reply){
-    const {trials,candidates,simulations,brief}=reply.result;
+    const {trials,candidates,simulations,brief,budget,selected,validation}=reply.result;
     $('designReport').disabled=false;
     $('designReport').onclick=()=>download('campaign.evidence.json',reply,true);
-    status(trials.length+' trials · '+simulations+' simulations · target '+brief.target+'% · '+
-      (candidates.length?'Ranked by distance to target. Open Expedition JSON in PhaseOne.':
-      'No winning run. Check the trial log, change the seed or relax the brief.'));
+    status(budget.used+' / '+budget.limit+' trials · '+budget.repairs+' repairs · '+budget.rejected+
+      ' rejected · '+simulations+' search runs · target '+brief.target+'%'+
+      (selected?'':' · No winning run. Validation skipped. Check the trial log.'));
     for(const {trial,expedition} of candidates){
       const card=tag('article'),t=trials[trial-1],win=t.outcomes.find(o=>o.seed===t.witness);
       const maps=tag('div'),bar=tag('div'),r=t.repair;
       maps.className='designMaps';bar.className='wcBar';
-      card.append(tag('b','Trial '+trial+' · '+t.wins+'/'+t.outcomes.length+' clears · '+win.turns+' turns · '+win.hp+' HP at finish'),
+      card.append(tag('b',(trial===selected.trial?'Selected · ':'')+'Trial '+trial+' · '+t.wins+'/'+t.outcomes.length+
+        ' search clears · agent '+t.witness+' · '+win.turns+' turns · '+win.hp+' HP at finish'),
         tag('p',r?'Trial '+r.parent+' repair · '+r.level+' drone '+r.unit+' · '+r.from+' → '+r.to:'Generated from seed '+t.seed));
+      if(trial===selected.trial)card.append(opinion(validation));
       for(const [i,l] of expedition.world.levels.entries()){
         const figure=tag('figure');
         figure.append(miniature(l.map),tag('figcaption',l.map.name+' · '+t.steps[i]+' steps · '+l.layout.units.length+' drones'));
@@ -537,14 +604,19 @@ const WorldSession=(()=>{
     const log=tag('details');
     log.open=!candidates.length;
     log.append(tag('summary','Trial log · receipt '+reply.receipt.slice(0,12)));
-    for(const row of trials)log.append(tag('p','#'+row.trial+' · '+
-      (row.repair?'Repair of '+row.repair.parent:'Seed '+row.seed)+' · '+
-      (row.rejected?row.rejected.issue+' '+(row.rejected.level||''):row.wins+' clears · winning agent '+row.witness)));
+    for(const row of trials){
+      const r=row.repair;
+      const origin=r?'Repair of '+r.parent+' · '+r.level+' drone '+r.unit+' · '+r.from+' → '+r.to:'Seed '+row.seed;
+      const score=row.outcomes?' · '+row.wins+'/'+row.outcomes.length+' clears':'';
+      const reason=row.rejected?row.rejected.issue+' '+(row.rejected.level||''):'winning agent '+row.witness;
+      log.append(tag('p','#'+row.trial+' · '+origin+score+' · '+reason));
+    }
     results.append(log);
   }
   form.onsubmit=async e=>{
     e.preventDefault();invalidate();
     const ticket=designTicket,request={api:LevelEdit.version,op:'design',brief:brief()};
+    if(validationSeed.valueAsNumber!==seedRule.default)request.validationSeed=validationSeed.valueAsNumber;
     $('designRun').disabled=true;
     status('Checking survey routes and simulating campaigns…');
     const reply=await LevelEdit.run(request);

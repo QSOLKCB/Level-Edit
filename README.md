@@ -4,6 +4,14 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-R007 · The Second Opinion
+
+Open **World Builder → Autonomous Architect → Generate & test**. The original six agents guide repairs and ranking. Once the shortlist is fixed, 24 different agents test the selected campaign. Inspect **Agent outcomes** for individual runs and **Evolution** for a comparison with fresh starts on each stage.
+
+On Ember Line the winner remains trial 2. Agent 102's winning journey takes 155 turns and finishes with 5 HP. The second group clears 7 of 24 campaigns. Bay 1 stops nine agents. Of the 15 reaching Bay 2, seven clear it with carried gear and 11 clear it in isolation.
+
+Change **First validation seed** to 20001 and rerun. The second group now clears six campaigns. The trial order, selected world and winning journey stay identical. **Evidence** saves both groups and the full trial log. [Read the results and reproduce the comparison](DESIGN.md#the-second-opinion).
+
 ## LE-R006 · The Deciding Turn
 
 Open **Proving Ground · Balance** on Cinder Exchange. Keep **Shortest** and seed **208**. Both agents reload Swift on turn 69. Only the original takes damage. Choose **First response change** to see the sentry charge one turn earlier, then **First player change** to see the hit.
@@ -439,6 +447,7 @@ bun tests/proving.cjs
 bun tests/decision.cjs
 bun tests/world.cjs
 bun tests/graph.cjs
+bun tests/opinion.cjs
 python3 -S tests/bridge.py
 bun tests/factory.cjs
 python3 -S tests/factory.py

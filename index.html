@@ -120,7 +120,7 @@
     <button aria-label="Close Architect">✕</button>
   </form>
   <h2 id="designTitle">The Autonomous Architect</h2>
-  <p>Build a linked combat campaign. Six agents test each valid draft with one shared loadout across maps. Each repair costs one trial.</p>
+  <p>Seeds 101–106 guide repairs and rank drafts. A separate group tests the winner after selection. Each repair costs one trial.</p>
   <form id="briefForm">
     <div class="briefFields">
       <label>Campaign name<input name="name" required maxlength="52"></label>
@@ -133,6 +133,10 @@
       <label>Trial budget<input type="number" name="budget" min="1" max="12" required></label>
     </div>
     <div class="wcBar">
+      <label for="designSeed">First validation seed</label>
+      <input id="designSeed" type="number" min="0" max="4294967295" required aria-describedby="designGroup">
+      <span id="designGroup"></span>
+      <span class="spacer"></span>
       <button class="primary" id="designRun">Generate &amp; test</button>
       <button type="button" id="designBrief">Brief ↓</button>
       <button type="button" id="designReport" disabled>Evidence ↓</button>

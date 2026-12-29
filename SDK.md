@@ -119,7 +119,7 @@ In the editor, choose **AI handoff → API & SDKs · Try a request**. Download t
 
 ## Verify locally
 
-Run a [campaign brief](DESIGN.md) with `await client.design(brief)` in JavaScript or `client.design(brief)` in Python. Check for an empty candidates array before choosing a campaign.
+Run a [campaign brief](DESIGN.md) with `await client.design(brief)` in JavaScript or `client.design(brief)` in Python. Check for an empty candidates array before choosing a campaign. To change the 24 validation agents, use `await client.design(brief, {validationSeed: 20001})` or `client.design(brief, validation_seed=20001)`. Compare `selected` and `validation` separately. The validation group cannot include any of the search seeds 101–106.
 
 Use the [World Builder](WORLD.md) with `await client.world(world, journey)` in JavaScript or `client.world(world, journey)` in Python. Omit journey to start fresh. Feed the returned solution back as the second argument to verify completion.
 

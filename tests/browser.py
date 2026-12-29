@@ -18,6 +18,7 @@ from drafting import drafting_table
 from projects import projects
 from graph import graph
 from turns import turns
+from opinion import opinion
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'build'
@@ -1066,6 +1067,8 @@ with sync_playwright() as p:
         graph(browser, out/'Level-Edit.html')
         turns(browser, root/'index.html')
         turns(browser, out/'Level-Edit.html')
+        opinion(browser, root/'index.html')
+        opinion(browser, out/'Level-Edit.html')
         project_path()
         paired_launch(browser)
         load('build/Level-Edit.html')

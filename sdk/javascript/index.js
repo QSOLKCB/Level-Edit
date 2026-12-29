@@ -45,7 +45,7 @@
     async call(op,fields={}){return unwrap(await this.request(op,fields));}
     capabilities(){return this.call('capabilities');}
     schema(name){return this.call('schema',{name});}
-    design(brief){return this.call('design',{brief});}
+    design(brief,options={}){return this.call('design',bind(options,{brief}));}
     rainline(world,seed=21021){
       return this.call('world',{world,format:'rainline',seed});
     }
