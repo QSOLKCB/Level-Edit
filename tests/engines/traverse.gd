@@ -62,8 +62,15 @@ func run():
     await physics_frame
     await physics_frame
     g.capture(true)
+    if g.watershed:
+        for code in [KEY_M,KEY_V]:
+            var event := InputEventKey.new()
+            event.keycode=code
+            event.pressed=true
+            g._unhandled_input(event)
     g.equip(4)
     for site in 2:
+        assert(g.field.sound==g.watershed and g.field.reduced==g.watershed)
         assert(g.site_id()==site and g.player.collision_mask==1 and g.bots.size()==3)
         if g.campaign.get("terrain")=="watershed": check_floor()
         # Fire along the actual camera ray at the nearest live drone.
@@ -97,6 +104,7 @@ func run():
             await physics_frame
             await physics_frame
     assert(g.state.won and stuck==0 and g.valid(g.state))
+    assert(ticks==1280 and g.state.hp==100)
     # Only after the finish, round-trip this checkpoint and reject the other mode.
     var wet: bool = g.campaign.get("terrain","classic")=="watershed"
     assert(g.save_path.begins_with("user://rainline-4-" if wet else "user://rainline-3-"))
@@ -108,6 +116,10 @@ func run():
     assert(g.store_run())
     g.restart()
     assert(g.restore_run() and g.state.won and g.site_id()==1)
+    assert(g.field.sound==wet and g.field.reduced==wet)
     DirAccess.remove_absolute(g.save_path)
+    # Fixed FPS simulates 21 seconds of walking faster than the dummy audio
+    # thread runs. Let the mixer release the last stopped voice before quit.
+    if wet: OS.delay_msec(160)
     print("TRAVERSAL PASS · cache, relay, arch and live combat on both sites")
     quit()

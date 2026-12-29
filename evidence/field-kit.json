@@ -1,0 +1,1316 @@
+{
+  "revision": "e3315bce5b0077db4ba7c55536117efca69b0ee3",
+  "workshopSHA256": "32d7790086596babcd054fb21f43a61f81cf2863c1930ac1f7051de132d41cbd",
+  "pinnedRevision": "4b53549ec576ed1c095efe66a33c7982f807aa0e",
+  "pinnedSHA256": "dbdf4b8c245e5a993ba27b5faa8dd251df78c13a11b0704568afb33dae016f79",
+  "zlib": "1.3.2",
+  "families": {
+    "Swift": {
+      "Close": {
+        "glbSHA256": [
+          "5007dba0a584455f70ae51213d80d3a10b5ae9468964e0f502560a25a0a7a236",
+          "f2283ec5cb3abda30398c939e5a72df2dfcf49bbe606cb010bae74ee2b8d97f0"
+        ],
+        "sameGeometry": true,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "signal",
+          "white",
+          "rubber"
+        ],
+        "triangles": 5864,
+        "library": 161312,
+        "project": 364753,
+        "exporter": 996370,
+        "views": {
+          "focus": {
+            "clearance": 59,
+            "pixels": 91381,
+            "rgb": 60505,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 142,
+            "pixels": 55846,
+            "rgb": 35045,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 194480,
+            "rgb": 117134,
+            "xor": 0
+          }
+        }
+      },
+      "World": {
+        "glbSHA256": [
+          "4495a06c28868d76358c0178675bc94cb57d1a153ce2c16691f38c2ec9b3a1b6",
+          "38cb4876d736a2d7eb8e54a887da5ecc3e62f8dd5789c4a9fb8186a0e177c934"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "signal",
+          "white",
+          "rubber"
+        ],
+        "triangles": 3848,
+        "library": 157095,
+        "project": 359129,
+        "exporter": 988290,
+        "views": {
+          "focus": {
+            "clearance": 59,
+            "pixels": 91398,
+            "rgb": 60550,
+            "xor": 17
+          },
+          "hip": {
+            "clearance": 142,
+            "pixels": 56049,
+            "rgb": 35139,
+            "xor": 203
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 195059,
+            "rgb": 118978,
+            "xor": 579
+          }
+        }
+      },
+      "Distant": {
+        "glbSHA256": [
+          "5de23f2bf472d568d330d1ba5589a8e0d9112e2e1fcb7851e22509128f9b2dcb",
+          "231d40aca79cae30dbd0b73f51caebef332220a87efea2c51cf297edfffc3254"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "signal",
+          "white",
+          "rubber"
+        ],
+        "triangles": 1724,
+        "library": 153289,
+        "project": 354057,
+        "exporter": 982519,
+        "views": {
+          "focus": {
+            "clearance": 59,
+            "pixels": 91979,
+            "rgb": 62102,
+            "xor": 598
+          },
+          "hip": {
+            "clearance": 142,
+            "pixels": 56344,
+            "rgb": 36543,
+            "xor": 498
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 195206,
+            "rgb": 121336,
+            "xor": 726
+          }
+        }
+      },
+      "Pinned": {
+        "triangles": 5864,
+        "views": {
+          "focus": {
+            "clearance": 59,
+            "pixels": 91381,
+            "rgb": 0,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 142,
+            "pixels": 55846,
+            "rgb": 0,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 194480,
+            "rgb": 0,
+            "xor": 0
+          }
+        }
+      }
+    },
+    "Tern": {
+      "Close": {
+        "glbSHA256": [
+          "96ac03cbc8ce5c2e483b786501d2f6194660d7f995568a15ac7695f7110ee13b",
+          "5187a0d7c1d323878312595ac7d262aac355ee6a9f24682a0983c1064278b47c"
+        ],
+        "sameGeometry": true,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "rubber",
+          "signal",
+          "white"
+        ],
+        "triangles": 5600,
+        "library": 161307,
+        "project": 364745,
+        "exporter": 996263,
+        "views": {
+          "focus": {
+            "clearance": 40,
+            "pixels": 110882,
+            "rgb": 72225,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 144,
+            "pixels": 65813,
+            "rgb": 47440,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 196419,
+            "rgb": 129066,
+            "xor": 0
+          }
+        }
+      },
+      "World": {
+        "glbSHA256": [
+          "d12d1547864ee3f1d9223034050b4cd17d8a72eb616ab0a6800c40ccb23a3c4f",
+          "377fffe8a65b8d0b5b4544aae0b641be0d2eab5d427bb85a641b87bbb0452baa"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "rubber",
+          "signal",
+          "white"
+        ],
+        "triangles": 3528,
+        "library": 156640,
+        "project": 358525,
+        "exporter": 987744,
+        "views": {
+          "focus": {
+            "clearance": 40,
+            "pixels": 110965,
+            "rgb": 71999,
+            "xor": 83
+          },
+          "hip": {
+            "clearance": 144,
+            "pixels": 65891,
+            "rgb": 47445,
+            "xor": 78
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 196764,
+            "rgb": 130467,
+            "xor": 345
+          }
+        }
+      },
+      "Distant": {
+        "glbSHA256": [
+          "ab682735ae44e6563650700dc9cc8b6121987eccfdc96f0a0f49c7af0094aec4",
+          "c0588281c9ea0c0a56cbebe6c3979601c2161b265c49c0852bf16d5033153c06"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "rubber",
+          "signal",
+          "white"
+        ],
+        "triangles": 1668,
+        "library": 152611,
+        "project": 353153,
+        "exporter": 981008,
+        "views": {
+          "focus": {
+            "clearance": 40,
+            "pixels": 111451,
+            "rgb": 73762,
+            "xor": 569
+          },
+          "hip": {
+            "clearance": 144,
+            "pixels": 66328,
+            "rgb": 49054,
+            "xor": 515
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 196928,
+            "rgb": 132935,
+            "xor": 509
+          }
+        }
+      },
+      "Pinned": {
+        "triangles": 5600,
+        "views": {
+          "focus": {
+            "clearance": 40,
+            "pixels": 110882,
+            "rgb": 0,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 144,
+            "pixels": 65813,
+            "rgb": 0,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 196419,
+            "rgb": 0,
+            "xor": 0
+          }
+        }
+      }
+    },
+    "Kestrel": {
+      "Close": {
+        "glbSHA256": [
+          "688a82e26234c6d313fa30455209156d22e557d6e101051de12cf131f53de4e2",
+          "24618ade4338b2434b2fe4a3afbbc5869c7e17070ffc06fb45e9868051cd021e"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "Graphite",
+          "Cerakote",
+          "Trim",
+          "Titanium",
+          "Signal",
+          "Elastomer"
+        ],
+        "triangles": 24860,
+        "library": 162045,
+        "project": 365729,
+        "exporter": 998809,
+        "views": {
+          "focus": {
+            "clearance": 56,
+            "pixels": 101882,
+            "rgb": 62760,
+            "xor": 2616
+          },
+          "hip": {
+            "clearance": 183,
+            "pixels": 62956,
+            "rgb": 38750,
+            "xor": 809
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 78769,
+            "rgb": 24853,
+            "xor": 1090
+          }
+        }
+      },
+      "World": {
+        "glbSHA256": [
+          "ecec0105d5c3778c84c99fbacbdb2cf1873e7ea3107aacdff4c8df9a2fbf0740",
+          "1ef2490f2e57c49b68f37f4d2673483adb1c088f32beb38afdd1d402594909fa"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "Graphite",
+          "Cerakote",
+          "Trim",
+          "Titanium",
+          "Signal",
+          "Elastomer"
+        ],
+        "triangles": 11508,
+        "library": 132688,
+        "project": 326589,
+        "exporter": 940209,
+        "views": {
+          "focus": {
+            "clearance": 56,
+            "pixels": 102253,
+            "rgb": 60804,
+            "xor": 2987
+          },
+          "hip": {
+            "clearance": 183,
+            "pixels": 63083,
+            "rgb": 40086,
+            "xor": 838
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 78911,
+            "rgb": 29501,
+            "xor": 1200
+          }
+        }
+      },
+      "Distant": {
+        "glbSHA256": [
+          "e16ee71f21cc55643d1542b9350530aa96da67f5722b7d0f1a3a571b918e1d05",
+          "74f9de3412e67c7d7cec2bcbfc41f2126867696b62484be3db84cc0788989ffd"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "Graphite",
+          "Cerakote",
+          "Trim",
+          "Titanium",
+          "Signal",
+          "Elastomer"
+        ],
+        "triangles": 8296,
+        "library": 126101,
+        "project": 317805,
+        "exporter": 929653,
+        "views": {
+          "focus": {
+            "clearance": 56,
+            "pixels": 102571,
+            "rgb": 62295,
+            "xor": 3305
+          },
+          "hip": {
+            "clearance": 183,
+            "pixels": 63295,
+            "rgb": 41175,
+            "xor": 1038
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 78930,
+            "rgb": 30910,
+            "xor": 1215
+          }
+        }
+      },
+      "Pinned": {
+        "triangles": 24688,
+        "views": {
+          "focus": {
+            "clearance": 56,
+            "pixels": 99266,
+            "rgb": 0,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 183,
+            "pixels": 62693,
+            "rgb": 0,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 78717,
+            "rgb": 0,
+            "xor": 0
+          }
+        }
+      }
+    },
+    "Heron": {
+      "Close": {
+        "glbSHA256": [
+          "58f40f5168730c20074fae571d1c1e4c4fe8fd34c781511369efe32eb8ac9702",
+          "d3f5a10658c8d33553d721caacf06fe2894d54a5215475e6a53c604cc27e08cf"
+        ],
+        "sameGeometry": true,
+        "changedMaterials": [
+          "ink",
+          "dark",
+          "steel",
+          "signal",
+          "edge",
+          "rubber",
+          "white"
+        ],
+        "triangles": 5776,
+        "library": 161313,
+        "project": 364753,
+        "exporter": 996263,
+        "views": {
+          "focus": {
+            "clearance": 45,
+            "pixels": 96373,
+            "rgb": 71535,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 150,
+            "pixels": 57932,
+            "rgb": 39390,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 198172,
+            "rgb": 96659,
+            "xor": 0
+          }
+        }
+      },
+      "World": {
+        "glbSHA256": [
+          "bc22d80e13695a7fc4c9cee3d45390e0b98d5409aad4e0fd6b086390276f91e7",
+          "6a8ce9118b0cd85af41b17abeb5c6c8bb57871dceb1889e36e3ac1ca253adc32"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "dark",
+          "steel",
+          "signal",
+          "edge",
+          "rubber",
+          "white"
+        ],
+        "triangles": 3704,
+        "library": 157031,
+        "project": 359045,
+        "exporter": 988045,
+        "views": {
+          "focus": {
+            "clearance": 45,
+            "pixels": 96373,
+            "rgb": 71042,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 150,
+            "pixels": 58090,
+            "rgb": 39393,
+            "xor": 158
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 198779,
+            "rgb": 99148,
+            "xor": 607
+          }
+        }
+      },
+      "Distant": {
+        "glbSHA256": [
+          "a37807c60f4f960dca103d0140022dd534a7391c4c4982c41071fcb1e080c1fd",
+          "38d6b8988cd0910145c5f6ee2190b816f34b49830c4a28fbbb8c47a4126de9c6"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "dark",
+          "steel",
+          "signal",
+          "edge",
+          "rubber",
+          "white"
+        ],
+        "triangles": 1688,
+        "library": 153155,
+        "project": 353877,
+        "exporter": 982156,
+        "views": {
+          "focus": {
+            "clearance": 45,
+            "pixels": 96692,
+            "rgb": 72559,
+            "xor": 319
+          },
+          "hip": {
+            "clearance": 149,
+            "pixels": 58331,
+            "rgb": 40572,
+            "xor": 399
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 199025,
+            "rgb": 101246,
+            "xor": 853
+          }
+        }
+      },
+      "Pinned": {
+        "triangles": 5776,
+        "views": {
+          "focus": {
+            "clearance": 45,
+            "pixels": 96373,
+            "rgb": 0,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 150,
+            "pixels": 57932,
+            "rgb": 0,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 198172,
+            "rgb": 0,
+            "xor": 0
+          }
+        }
+      }
+    },
+    "Osprey": {
+      "Close": {
+        "glbSHA256": [
+          "f14ce086983279c7a92d4836fa79286aa62223ae6b92e81b24091e2c21f4194f",
+          "3a54b68276b3f0c62b9c95f1842bf5b25e0aa5cc5fa9c14dee8fc5622be86f4e"
+        ],
+        "sameGeometry": true,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "signal",
+          "rubber",
+          "white"
+        ],
+        "triangles": 4244,
+        "library": 161309,
+        "project": 364749,
+        "exporter": 996318,
+        "views": {
+          "focus": {
+            "clearance": 42,
+            "pixels": 78536,
+            "rgb": 48532,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 161,
+            "pixels": 50306,
+            "rgb": 30746,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 153376,
+            "rgb": 87639,
+            "xor": 0
+          }
+        }
+      },
+      "World": {
+        "glbSHA256": [
+          "22bb4d03028988384dab42961275875c1f7171158f1f19768a5e5842542bcdc9",
+          "f259914d6f0af880c6566c3fb6b59a8d39a06917ff6c2848567c655d1d3f6c91"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "signal",
+          "rubber",
+          "white"
+        ],
+        "triangles": 2700,
+        "library": 158465,
+        "project": 360957,
+        "exporter": 990234,
+        "views": {
+          "focus": {
+            "clearance": 42,
+            "pixels": 78732,
+            "rgb": 48652,
+            "xor": 196
+          },
+          "hip": {
+            "clearance": 161,
+            "pixels": 50536,
+            "rgb": 30861,
+            "xor": 230
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 153848,
+            "rgb": 89625,
+            "xor": 472
+          }
+        }
+      },
+      "Distant": {
+        "glbSHA256": [
+          "fcfcef9b70fe10cad0659cbc12357d74a3a04db466085c4e9d1d2927293d5471",
+          "f81acb17c351d6aaf25ac9773449d0e0ae9f4053ace262cd95b67e0e37f7e43e"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "signal",
+          "rubber",
+          "white"
+        ],
+        "triangles": 1236,
+        "library": 155958,
+        "project": 357613,
+        "exporter": 986583,
+        "views": {
+          "focus": {
+            "clearance": 42,
+            "pixels": 78973,
+            "rgb": 49715,
+            "xor": 437
+          },
+          "hip": {
+            "clearance": 161,
+            "pixels": 50772,
+            "rgb": 31758,
+            "xor": 466
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 154093,
+            "rgb": 91848,
+            "xor": 717
+          }
+        }
+      },
+      "Pinned": {
+        "triangles": 4244,
+        "views": {
+          "focus": {
+            "clearance": 42,
+            "pixels": 78536,
+            "rgb": 0,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 161,
+            "pixels": 50306,
+            "rgb": 0,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 153376,
+            "rgb": 0,
+            "xor": 0
+          }
+        }
+      }
+    },
+    "Puffin": {
+      "Close": {
+        "glbSHA256": [
+          "2a99e876dfc2363dd9860ebbccd6d1b73aa1772179eb0554f601477a955b7e25",
+          "570d6ec1c5f06e995d8b51d153e912192747a1042b69962a2defba91f32bc47c"
+        ],
+        "sameGeometry": true,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "rubber",
+          "white",
+          "signal"
+        ],
+        "triangles": 4700,
+        "library": 161306,
+        "project": 364745,
+        "exporter": 996374,
+        "views": {
+          "focus": {
+            "clearance": 44,
+            "pixels": 75390,
+            "rgb": 55611,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 158,
+            "pixels": 50930,
+            "rgb": 35361,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 209007,
+            "rgb": 112938,
+            "xor": 0
+          }
+        }
+      },
+      "World": {
+        "glbSHA256": [
+          "b59af0a7d822f2d30729bdf32a9dc2a695705c53f9bdb9c8305bb102ee35fd7c",
+          "47cad32d66162da460dff8a5717aaa0a2233cda9b3eab1946764d3071f831e42"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "rubber",
+          "white",
+          "signal"
+        ],
+        "triangles": 2788,
+        "library": 158321,
+        "project": 360765,
+        "exporter": 990051,
+        "views": {
+          "focus": {
+            "clearance": 44,
+            "pixels": 75501,
+            "rgb": 56418,
+            "xor": 111
+          },
+          "hip": {
+            "clearance": 158,
+            "pixels": 51155,
+            "rgb": 35433,
+            "xor": 225
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 209630,
+            "rgb": 115155,
+            "xor": 623
+          }
+        }
+      },
+      "Distant": {
+        "glbSHA256": [
+          "64c1be9b698e204d1e5c37c1bc7d2d467ee9e8c2108eecb3c27e31fc119db36a",
+          "2bbc711c56a96fe32050dbd6e5c2ae98a911c5345622cb3961b7d70377562bf4"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "rubber",
+          "white",
+          "signal"
+        ],
+        "triangles": 1484,
+        "library": 155879,
+        "project": 357509,
+        "exporter": 986749,
+        "views": {
+          "focus": {
+            "clearance": 44,
+            "pixels": 75858,
+            "rgb": 57147,
+            "xor": 468
+          },
+          "hip": {
+            "clearance": 157,
+            "pixels": 51490,
+            "rgb": 36315,
+            "xor": 560
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 209910,
+            "rgb": 118575,
+            "xor": 903
+          }
+        }
+      },
+      "Pinned": {
+        "triangles": 4700,
+        "views": {
+          "focus": {
+            "clearance": 44,
+            "pixels": 75390,
+            "rgb": 0,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 158,
+            "pixels": 50930,
+            "rgb": 0,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 209007,
+            "rgb": 0,
+            "xor": 0
+          }
+        }
+      }
+    },
+    "Kingfisher": {
+      "Close": {
+        "glbSHA256": [
+          "12ca02e9336b8b13a3a6b27690d1474aef40cd106c1f9b0e57c3c6e6d4b85bee",
+          "0e085fc07cd5c24fd316a6577b455d4cb1f21315b6cfb24468689d81fa7625aa"
+        ],
+        "sameGeometry": true,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "dark",
+          "edge",
+          "rubber",
+          "white",
+          "signal"
+        ],
+        "triangles": 4552,
+        "library": 161311,
+        "project": 364753,
+        "exporter": 996329,
+        "views": {
+          "focus": {
+            "clearance": 44,
+            "pixels": 80071,
+            "rgb": 58721,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 150,
+            "pixels": 52238,
+            "rgb": 37190,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 211754,
+            "rgb": 110953,
+            "xor": 0
+          }
+        }
+      },
+      "World": {
+        "glbSHA256": [
+          "6c71f94d723e6bde8b4927840eab1422cf93fc5dfc3666c4f261740d5087b1a4",
+          "cc6376581288934bcaa3ca839c8d019a63a8f1a0c73b6eac64c53bded1505a38"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "dark",
+          "edge",
+          "rubber",
+          "white",
+          "signal"
+        ],
+        "triangles": 2552,
+        "library": 158199,
+        "project": 360601,
+        "exporter": 989805,
+        "views": {
+          "focus": {
+            "clearance": 44,
+            "pixels": 80114,
+            "rgb": 59437,
+            "xor": 43
+          },
+          "hip": {
+            "clearance": 150,
+            "pixels": 52421,
+            "rgb": 37464,
+            "xor": 183
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 212457,
+            "rgb": 113259,
+            "xor": 703
+          }
+        }
+      },
+      "Distant": {
+        "glbSHA256": [
+          "35db416afc24834d97f64f157651b502d65d88c44d12bead0fb40e85dca249e6",
+          "2a9725e389c034f70fb4cdf9b2e09cc19807e9d14999ac67f75f59147fc5cc79"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "dark",
+          "edge",
+          "rubber",
+          "white",
+          "signal"
+        ],
+        "triangles": 1316,
+        "library": 156219,
+        "project": 357961,
+        "exporter": 987162,
+        "views": {
+          "focus": {
+            "clearance": 44,
+            "pixels": 80517,
+            "rgb": 60281,
+            "xor": 446
+          },
+          "hip": {
+            "clearance": 150,
+            "pixels": 52709,
+            "rgb": 38160,
+            "xor": 471
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 212643,
+            "rgb": 115934,
+            "xor": 891
+          }
+        }
+      },
+      "Pinned": {
+        "triangles": 4552,
+        "views": {
+          "focus": {
+            "clearance": 44,
+            "pixels": 80071,
+            "rgb": 0,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 150,
+            "pixels": 52238,
+            "rgb": 0,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 211754,
+            "rgb": 0,
+            "xor": 0
+          }
+        }
+      }
+    },
+    "Ibis": {
+      "Close": {
+        "glbSHA256": [
+          "60497664451da7eff4d88f8a2b8ecb1a181a999c3407b5bfd6147d9a424e6f45",
+          "034c4fcf65f01bbfd77882c57dc5b111b323703b524639b698c9ecb50b092edf"
+        ],
+        "sameGeometry": true,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "dark",
+          "edge",
+          "rubber",
+          "white",
+          "signal"
+        ],
+        "triangles": 4132,
+        "library": 161314,
+        "project": 364757,
+        "exporter": 996459,
+        "views": {
+          "focus": {
+            "clearance": 48,
+            "pixels": 79741,
+            "rgb": 58054,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 153,
+            "pixels": 50911,
+            "rgb": 33537,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 184020,
+            "rgb": 73708,
+            "xor": 0
+          }
+        }
+      },
+      "World": {
+        "glbSHA256": [
+          "076d89cb2f53e8ba313773e5742e2fb98fe1c82f9ecfe2fce13b480b84ce0989",
+          "bc312afe07f026a8e12e672e1f3d9457b9b4980f86246bbc1c470a293233698e"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "dark",
+          "edge",
+          "rubber",
+          "white",
+          "signal"
+        ],
+        "triangles": 2344,
+        "library": 158378,
+        "project": 360841,
+        "exporter": 990041,
+        "views": {
+          "focus": {
+            "clearance": 47,
+            "pixels": 79805,
+            "rgb": 58336,
+            "xor": 64
+          },
+          "hip": {
+            "clearance": 153,
+            "pixels": 51200,
+            "rgb": 33678,
+            "xor": 289
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 184536,
+            "rgb": 75225,
+            "xor": 516
+          }
+        }
+      },
+      "Distant": {
+        "glbSHA256": [
+          "175f6d3d946d2b2b9037d390c9978f201e10dec1c4458f3fa6088c5c810c516e",
+          "8aac2e4538cfc70f615b501cc89fab5891a60760eab36308447dffbfcc8c087d"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "dark",
+          "edge",
+          "rubber",
+          "white",
+          "signal"
+        ],
+        "triangles": 1188,
+        "library": 156285,
+        "project": 358049,
+        "exporter": 987350,
+        "views": {
+          "focus": {
+            "clearance": 47,
+            "pixels": 80234,
+            "rgb": 59438,
+            "xor": 493
+          },
+          "hip": {
+            "clearance": 153,
+            "pixels": 51526,
+            "rgb": 34605,
+            "xor": 615
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 184875,
+            "rgb": 78434,
+            "xor": 855
+          }
+        }
+      },
+      "Pinned": {
+        "triangles": 4132,
+        "views": {
+          "focus": {
+            "clearance": 48,
+            "pixels": 79741,
+            "rgb": 0,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 153,
+            "pixels": 50911,
+            "rgb": 0,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 184020,
+            "rgb": 0,
+            "xor": 0
+          }
+        }
+      }
+    },
+    "Peregrine": {
+      "Close": {
+        "glbSHA256": [
+          "d2c733a511db869cb21a5aeaf4b5e2edfa8b1bf59eed104ef5e4dbf315580742",
+          "90d1a67db85aca0dc7c8db9498c645fce0ddb9056e18bbf40e409a92b67b52d4"
+        ],
+        "sameGeometry": true,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "rubber",
+          "signal",
+          "white"
+        ],
+        "triangles": 4028,
+        "library": 161307,
+        "project": 364745,
+        "exporter": 996172,
+        "views": {
+          "focus": {
+            "clearance": 33,
+            "pixels": 64888,
+            "rgb": 36265,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 153,
+            "pixels": 38353,
+            "rgb": 27237,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 91164,
+            "rgb": 47268,
+            "xor": 0
+          }
+        }
+      },
+      "World": {
+        "glbSHA256": [
+          "fa811ea7072b482e7b3555e34d3dbfd5deab1129aa5000f7d3495605ffe1166d",
+          "4465b8b2188f51bd109c9f49e055b5c28bad77b9d9ad698afaa6024e3d65f5e1"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "rubber",
+          "signal",
+          "white"
+        ],
+        "triangles": 2440,
+        "library": 158474,
+        "project": 360969,
+        "exporter": 990349,
+        "views": {
+          "focus": {
+            "clearance": 33,
+            "pixels": 65077,
+            "rgb": 37636,
+            "xor": 189
+          },
+          "hip": {
+            "clearance": 153,
+            "pixels": 38436,
+            "rgb": 27602,
+            "xor": 83
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 91504,
+            "rgb": 49760,
+            "xor": 342
+          }
+        }
+      },
+      "Distant": {
+        "glbSHA256": [
+          "5671dd7a7506983066eac0f86254d5828ab8da259bc7c932e2bb19780a70212c",
+          "d0b44f667624ec2733abe56b8e93e559ef1470749f1ca1531b072e03ae7a2117"
+        ],
+        "sameGeometry": false,
+        "changedMaterials": [
+          "ink",
+          "steel",
+          "edge",
+          "dark",
+          "rubber",
+          "signal",
+          "white"
+        ],
+        "triangles": 1156,
+        "library": 156210,
+        "project": 357949,
+        "exporter": 987169,
+        "views": {
+          "focus": {
+            "clearance": 33,
+            "pixels": 65238,
+            "rgb": 38853,
+            "xor": 398
+          },
+          "hip": {
+            "clearance": 153,
+            "pixels": 38721,
+            "rgb": 28157,
+            "xor": 368
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 91644,
+            "rgb": 52305,
+            "xor": 482
+          }
+        }
+      },
+      "Pinned": {
+        "triangles": 4028,
+        "views": {
+          "focus": {
+            "clearance": 33,
+            "pixels": 64888,
+            "rgb": 0,
+            "xor": 0
+          },
+          "hip": {
+            "clearance": 153,
+            "pixels": 38353,
+            "rgb": 0,
+            "xor": 0
+          },
+          "side": {
+            "clearance": 0,
+            "pixels": 91164,
+            "rgb": 0,
+            "xor": 0
+          }
+        }
+      }
+    }
+  },
+  "control": {
+    "library": 161253,
+    "project": 364673,
+    "exporter": 996121
+  }
+}

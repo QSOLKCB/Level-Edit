@@ -6,9 +6,11 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import wave
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
@@ -20,6 +22,7 @@ cli = [shutil.which('bun') or 'node', root/'cli/level-edit.cjs', 'world']
 build = root/'build'
 render = '--render' in sys.argv
 surveys = {}
+sounds = {}
 
 
 def run(folder, script, marker, flags, timeout=35):
@@ -33,6 +36,27 @@ def run(folder, script, marker, flags, timeout=35):
         raise
     print(folder.name,result.stdout,result.stderr)
     assert result.returncode==0 and marker in result.stdout and 'ERROR:' not in result.stderr
+    if script in ('feedback','traverse'):
+        assert 'ObjectDB instances leaked' not in result.stderr
+
+
+def feedback(folder, mode):
+    flags = ['--audio-driver','Dummy'] if render else ['--headless']
+    run(folder,'feedback','FIELD PASS',flags,60)
+    # Verify the actual PCM streams independently of any listening device.
+    for i,(name,length) in enumerate([('relay',7200),('empty',2160),('incoming',6000)]):
+        path = folder/f'cue{i}.wav'
+        with wave.open(str(path)) as f:
+            assert f.getparams()[:4] == (1,2,24000,length)
+            pcm = struct.unpack(f'<{length}h',f.readframes(length))
+        assert pcm[0] == pcm[-1] == 0 and 4000 < max(map(abs,pcm)) <= 6200
+        assert abs(sum(pcm)/length) < 32
+        assert sounds.setdefault(name,pcm)==pcm
+        if render:
+            shutil.copyfile(path,build/f'field-{name}.wav')
+    assert len(set(sounds.values()))==3
+    if render:
+        shutil.copyfile(folder/'field.png',build/f'field-{mode}.png')
 
 
 def measure(folder, mode):
@@ -84,7 +108,7 @@ with tempfile.TemporaryDirectory() as tmp:
         folder = parent/(name+mode)
         with zipfile.ZipFile(archive) as z:
             assert z.testzip() is None
-            assert set(z.namelist()) == {'armoury.gd','rack.gd','range.gd','layout.gd','project.godot','world.json','main.tscn','PLAY.txt'}
+            assert set(z.namelist()) == {'armoury.gd','rack.gd','field.gd','range.gd','layout.gd','project.godot','world.json','main.tscn','PLAY.txt'}
             assert json.loads(z.read('world.json')) == world
             z.extractall(folder)
         scene = (folder/'main.tscn').read_text()
@@ -106,6 +130,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert site == dict(level['field'],id=site['id'],name=site['name'])
             else:
                 assert 'field' not in level and site['heights']==[]
+        feedback(folder,mode)
         run(folder,'traverse','TRAVERSAL PASS',['--headless','--fixed-fps','60'])
         if render:
             if not wet:

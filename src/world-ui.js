@@ -124,7 +124,7 @@ const WorldSession=(()=>{
     el('Title').textContent=world.name;
     el('Outdoor').textContent='Fresh outdoor run · '+world.levels.length+' sites · '+
       (world.format==='le-world/2'?world.levels.reduce((n,l)=>n+l.layout.units.length,0)+' drones':'exploration only')+
-      '. Keeps links and passes. Your tactical save stays here. Press Tab in Godot for 9 weapons and 15 finishes.';
+      '. Keeps links and passes. Your tactical save stays here. In Godot use Tab for 9 weapons and 15 finishes, M for sound and V for low motion.';
     el('Build').disabled=el('Play').disabled=el('Import').disabled=false;
   }
   // Commit only after checking the entire world and replaying every move.

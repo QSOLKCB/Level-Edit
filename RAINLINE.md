@@ -19,9 +19,25 @@ A real-time first-person Godot 4 campaign. Track the cyan transmitter across an 
 | E | Use a relay, recover a case, open or cancel the link menu |
 | 1–7 in the menu | Follow an unlocked link |
 | P | Toggle rain |
+| M | Toggle locally generated sound effects, initially muted |
+| V | Toggle low motion |
 | K, L | Save locally, load at the current site's landing |
 
 Break contact with copper runners, move behind cover during sentry wind-up and step away from a heavy's locked position. The HUD points to the next objective and warns of incoming attacks. The radius of the playable clearing is 39 metres. Crossing the storm perimeter returns you to the landing. Hut doors align north to south. Towers are landmarks with solid service cores.
+
+## Field Kit
+
+Three alerts can appear together to the right of the HUD. The icons and text work with sound off. Outside the armoury, press **M** for sound or **V** for low motion, even while paused.
+
+| Alert | When it appears | Optional sound |
+| --- | --- | --- |
+| Cyan check · Relay live | First activation on a site, for 2.6 seconds | Rising sweep |
+| Amber square · Mag empty | Last round or empty weapon equipped. Reload with R, swap or use X if out of reserves. | Dry click on the last round and each accepted empty trigger pull |
+| Coral triangle · Incoming | A drone winds up. Back away from runners, take cover from sentries or step aside from heavies. | Descending warning at wind-up |
+
+Low motion hides rain, visual recoil and the damage flash. P still sets your rain preference for full motion. Manual look, aiming and combat timing stay unchanged. Sound and motion choices survive restarts, travel and loads in this session. A new launch starts muted with full motion. No samples or downloads are needed.
+
+Tern Low and Kestrel Irons sit 12 pixels lower in focus on the 1280 × 720 canvas. The camera and shot ray stay centred. All nine families retain the original parts, finishes and checkpoint IDs.
 
 ## Field Armoury
 

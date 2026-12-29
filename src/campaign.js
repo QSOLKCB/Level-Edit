@@ -152,6 +152,10 @@ Tab opens the Field Armoury. Click a model, part or swatch. Drag to orbit.
 Arrows cycle models and paint. O/F/B change optic, front and optional stock.
 Tab returns. C cycles paint in play. K saves the entire loadout with the run.
 X sends a short pulse without ammo. P toggles rain. Esc pauses.
+M toggles local sound effects (initially muted). V toggles low motion.
+Low motion hides rain, recoil and the damage flash. Labels stay visible.
+Circle = link live, square = magazine empty, triangle = incoming attack.
+These options last for the session. Close the armoury before changing them.
 Use E at the cyan relay and collect the gold case for ammo and health.
 Clear every drone. Break contact with runners, take cover from sentries,
 and step out of a heavy's lock. Stay inside the storm perimeter.
