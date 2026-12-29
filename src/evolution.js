@@ -127,12 +127,18 @@ const Evolution=(()=>{
       training,validation,paths,distances,history,evaluated:pool.length,
       simulations:paths.length*(pool.length*training.count+finalists.length*validation.count),finalists};
   }
-  function analyse(...args){
-    const work=search(...args);
+  function finish(work){
     let step;
     do{step=work.next();}while(!step.done);
     return step.value;
   }
-  return {search,analyse};
+  // Score one fixed layout from fresh starts, without creating any mutations.
+  function benchmark(kit,layout,cohort,target,pace=25){
+    const paths=P.candidates(kit,layout),distances=pairs(kit.g,paths);
+    const metrics=finish(measure({kit,paths,distances,target,pace},layout,cohort));
+    return {paths,pace,...metrics};
+  }
+  function analyse(...args){return finish(search(...args));}
+  return {search,analyse,benchmark};
 })();
 if(typeof module!=='undefined')module.exports=Evolution;

@@ -6,7 +6,7 @@
 
 Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
 
-[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **6 of 12 refinements implemented. Next is [LE-R007 · The Second Opinion](#le-r007--the-second-opinion).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **7 of 12 refinements implemented. Next is [LE-R008 · The Interchange](#le-r008--the-interchange).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
 
 | Stage | First question | Work |
 | --- | --- | --- |
@@ -83,8 +83,11 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 ### LE-R007 · The Second Opinion
 
-- [ ] [Autonomous Architect](DESIGN.md) currently ranks and repairs with the same six agents. Freeze the selected campaign before evaluating a separate, declared group of seeds. Show wins, losses, timeouts, worst stage, route coverage and the trial budget used.
-- [ ] Reproduce [Ember Line](examples/ember.brief.json) before extending the evaluation. Preserve trial 2 and agent 102's 155-turn, 5 HP journey. Prove that changing only the second group cannot change the selected design. Compare with [Evolution](EVOLUTION.md) on shared metrics and retain empty results and failed repairs.
+**Implemented.** On the [merged R006 base](https://github.com/QSOLKCB/Level-Edit/commit/691436828018714831e333010eb389ade4d939d9), [Ember Line](examples/ember.brief.json) selected trial 2. [The Second Opinion](DESIGN.md#the-second-opinion) freezes that choice after ranking with seeds 101–106. Agent 102 still finishes in 155 turns with 5 HP.
+
+- [x] All six trials used 36 search runs, including three repairs. Seeds 10101–10124 produced 7 linked wins, 17 losses and no timeouts. Bay 1 stopped the most agents (9 of 24). Bay 2 stopped 8 of 15 arrivals. All seven who reached Bay 3 won.
+- [x] Linked play entered three of nine routes. [Evolution](EVOLUTION.md) scored the same layouts on all nine routes in 216 fresh starts. Each had a clear. Of the 15 agents who reached Bay 2, 11 cleared its shortest route with fresh gear and seven in the campaign.
+- [x] The [replay checks](tests/opinion.cjs) preserved every trial and candidate with six wins on seeds 20001–20024 and again with forced timeouts. [Browser checks](tests/opinion.py) matched CLI evidence and the [original expedition](examples/ember.expedition.json), retained a rejected repair with no winner and recovered without changing the active save.
 
 ### LE-R008 · The Interchange
 

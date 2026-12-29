@@ -80,7 +80,7 @@ const LevelEdit=(()=>{
     switch(op){
       case 'capabilities':return meta;
       case 'schema':return schema(q.name);
-      case 'design':return (cjs?require('./design.js'):CampaignDesign).run(q.brief);
+      case 'design':return (cjs?require('./design.js'):CampaignDesign).run(q.brief,q.validationSeed);
       case 'world':{
         if(q.format==='rainline'&&'journey' in q)input('CONFLICT','Rainline starts fresh. Use godot to replay a journey.');
         if(q.format!=='rainline'&&'seed' in q)input('CONFLICT','Choose rainline to set a terrain seed.');

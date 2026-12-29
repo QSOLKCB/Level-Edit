@@ -35,6 +35,7 @@ jobs:
           bun tests/world.cjs
           bun tests/graph.cjs
           bun tests/frontline.cjs
+          bun tests/opinion.cjs
           python3 tools/relay.py
           bun build/level-edit.mjs
           bun tests/interface.cjs

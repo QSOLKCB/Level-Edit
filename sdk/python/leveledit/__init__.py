@@ -142,8 +142,9 @@ class Client:
     def schema(self, name: str) -> Document:
         return self.call("schema", name=name)
 
-    def design(self, brief: Document) -> Document:
-        return self.call("design", brief=brief)
+    def design(self, brief: Document, *, validation_seed: int | None = None) -> Document:
+        fields = {} if validation_seed is None else {"validationSeed": validation_seed}
+        return self.call("design", brief=brief, **fields)
 
     def rainline(self, world: Document, seed: int = 21021) -> Document:
         return self.call("world", world=world, format="rainline", seed=seed)
