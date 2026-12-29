@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>Level Edit · Field Command · QSOL-IMC</title>
+<title>Level Edit · The Drafting Table · QSOL-IMC</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
   <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="currentColor"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LEVEL<span>EDIT</span></div>
-  <span class="tag">LE–020</span>
+  <span class="tag">DRAFTING TABLE</span>
   <div class="spacer"></div>
   <button id="examples">Maps ▾</button>
   <button id="import">Import JSON</button>
@@ -28,33 +28,35 @@
       <button id="route" aria-pressed="true">◇ &nbsp; Route</button>
     </div>
     <div class="drawing">
-      <div class="tools" id="tools" aria-label="Tile brushes"></div>
+      <div class="tools" id="tools" role="group" aria-label="Tile brushes"></div>
       <div id="board">
-        <canvas id="map" aria-label="Tile map. Select a brush and paint interior cells."></canvas>
+        <canvas id="map" tabindex="0" aria-label="Tile map" aria-describedby="mapHelp"></canvas>
+        <span id="mapHelp" hidden>Use arrows to move, 1 through 9 to choose a brush and Enter or Space to place it. Plus and minus zoom. Escape cancels.</span>
       </div>
     </div>
-    <div class="foot"><span id="pos">X — &nbsp; Y —</span><span id="brush">Wall</span><span class="spacer"></span><span id="hint">Drag to paint · Right-click for floor</span></div>
+    <div class="foot">
+      <strong id="brush">Wall</strong>
+      <div class="readout"><span id="pos"></span><span id="roomLabel"></span></div>
+      <span id="hint"></span>
+      <div class="viewControls" role="group" aria-label="Map view">
+        <button id="pan" aria-pressed="false" title="Drag the map without painting">Pan</button>
+        <button id="zoomOut" aria-label="Zoom out">−</button>
+        <output id="zoom" aria-label="Map zoom">100%</output>
+        <button id="zoomIn" aria-label="Zoom in">+</button>
+        <button id="fit" title="Fit the entire map">Fit</button>
+      </div>
+    </div>
   </div>
   <aside>
-    <section>
-      <div class="caption">01 &nbsp; / &nbsp; Validation</div>
+    <section class="validation" aria-label="Validation">
+      <div class="caption">Validation</div>
       <h2 id="status" aria-live="polite"></h2>
       <div id="metrics"></div>
       <div id="issues"></div>
-      <button id="openWorld" class="wide accent">World Builder · Campaigns</button>
-      <button id="director" class="wide accent">Director · Encounters</button>
-      <button id="combat" class="wide primary">Combat Lab · Fight</button>
-      <button id="openDebrief" class="wide accent">Debrief · AI replays</button>
-      <button id="openPaths" class="wide accent">Pathfinder · Compare routes</button>
-      <button id="openProving" class="wide accent">Proving Ground · Balance</button>
-      <button id="openEvolution" class="wide accent">Evolution · Compare layouts</button>
-      <button id="runs" class="wide">Review runs</button>
-      <button id="translate" class="wide accent">3D export · PhaseOne ↗</button>
-      <button id="plan" class="subtle">Save plan ↓</button>
-      <button id="report" class="subtle">Save check report ↓</button>
     </section>
+    <div class="inspector">
     <section>
-      <div class="caption">02 &nbsp; / &nbsp; The Surveyor</div>
+      <div class="caption">The Surveyor</div>
       <label class="row" for="minimum">Minimum steps<span class="spacer"></span><input id="minimum" type="number" min="0" max="6144" step="1" placeholder="Off"></label>
       <div class="row rules">
         <button id="room" aria-pressed="false">+ Room</button>
@@ -74,12 +76,32 @@
         <button id="normal">Return to shortest route</button>
       </div>
     </section>
+    <section class="tasks">
+      <div class="caption">Design &amp; play</div>
+      <button id="openWorld">World Builder<small>Campaigns</small></button>
+      <button id="director">Director<small id="directorState">Encounters</small></button>
+      <button id="combat" class="accent">Combat Lab<small>Fight</small></button>
+      <button id="runs">Review runs<small>Walks</small></button>
+    </section>
+    <section class="tasks">
+      <div class="caption">Compare &amp; tune</div>
+      <button id="openDebrief">Debrief<small>AI replays</small></button>
+      <button id="openPaths">Pathfinder<small>Compare routes</small></button>
+      <button id="openProving">Proving Ground<small>Balance</small></button>
+      <button id="openEvolution">Evolution<small>Compare layouts</small></button>
+    </section>
+    <section class="tasks">
+      <div class="caption">Export &amp; save</div>
+      <button id="translate" class="accent">3D export · PhaseOne ↗</button>
+      <button id="plan">Save plan ↓</button>
+      <button id="report">Save check report ↓</button>
+    </section>
     <section>
-      <div class="caption">03 &nbsp; / &nbsp; Objectives</div>
+      <div class="caption">Objectives</div>
       <div id="objectives"></div>
     </section>
     <section>
-      <div class="caption">04 &nbsp; / &nbsp; AI handoff</div>
+      <div class="caption">AI handoff</div>
       <p>Describe a change. Send the design brief and source to your AI. Review a small patch or a complete map before applying.</p>
       <textarea id="request" rows="3" maxlength="2000" aria-label="Design request">Add a side passage while preserving the minimum route length and all survey rules.</textarea>
       <button class="accent wide" id="prompt">Copy AI brief</button>
@@ -88,6 +110,7 @@
       <button class="wide" id="edit">Review / paste JSON</button>
     </section>
     <div class="notice"><i></i> Offline · No model connected</div>
+    </div>
   </aside>
 </main>
 <dialog id="designPanel" aria-labelledby="designTitle">
@@ -739,6 +762,7 @@
 <script src="src/design.js"></script>
 <script src="src/factory.js"></script>
 <script src="sdk/javascript/index.js"></script>
+<script src="src/drafting.js"></script>
 <script src="src/editor.js"></script>
 <script src="src/factory-ui.js"></script>
 <script src="src/world-ui.js"></script>

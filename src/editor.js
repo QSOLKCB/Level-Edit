@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const map=$('map'), ctx=map.getContext('2d');
 const undo=[],redo=[];
-let current=samples[0],level=Level.compile(current), g, report, hover=null, brush='#', route=true, drawBox;
+let current=samples[0],level=Level.compile(current), g, report, brush='#', route=true;
 let surveyTool=null, selection=null, witness=null;
 let stroke=null, currentPlayer, timer=null, toastTimer, staged=null;
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -26,23 +26,24 @@ function render(){
     map.width=Math.round(w*ratio);map.height=Math.round(h*ratio);
   }
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
-  const s=Math.min((w-42)/g.w,(h-42)/g.h);
-  drawBox={x:(w-s*g.w)/2+6,y:(h-s*g.h)/2+6,s};
-  const coords=witness?.coordinates || (route && report.route ? Level.trace(g,report.route) : []);
+  const {box,cursor}=table.frame(w,h,g);
+  $('pos').textContent=cursor?'X '+cursor.x+'  Y '+cursor.y:'X —  Y —';
+  $('roomLabel').textContent=cursor?roomAt(cursor.x,cursor.y)||'':'';
+  $('hint').textContent=table.pan?'Drag to pan · Esc to paint':surveyTool?'Esc to cancel':
+    map.matches(':focus-visible')?'Arrows to move · Enter to place':'Drag to paint · Right-click for floor';
+  const coords=stroke?[]:witness?.coordinates || (route && report.route ? Level.trace(g,report.route) : []);
   const steps=coords.map(([x,y])=>y*g.w+x);
-  Art.board(ctx,g,drawBox,steps,hover,brush,!!witness);
-  Art.overlay(ctx,drawBox,level.survey,selection?.rect,witness?.coordinates[+$('scrub').value]);
-
+  Art.board(ctx,stroke?Level.world(stroke):g,box,steps,cursor,stroke?.tile||brush,!!witness);
+  Art.overlay(ctx,box,level.survey,selection?.rect,stroke?null:witness?.coordinates[+$('scrub').value]);
 }
 function describe(i){
   return (i.x!==undefined?'('+i.x+', '+i.y+') ':'')+i.message;
 }
 function inside(p){return p && p.x>0 && p.y>0 && p.x<g.w-1 && p.y<g.h-1;}
 function clearTool(){
-  surveyTool=null;selection=null;
+  table.resetTool();surveyTool=null;
   for(const id of ['room','checkpoint'])$(id).setAttribute('aria-pressed',false);
   $('how').textContent='Drag an optional room or mark a tile every solution must visit.';
-  $('hint').textContent='Drag to paint · Right-click for floor';
   $('brush').textContent=tools.find(v=>v[0]===brush)[1];
   for(const b of $('tools').children)b.setAttribute('aria-pressed',b.dataset.tile===brush);
 }
@@ -73,7 +74,7 @@ for(const id of ['room','checkpoint'])$(id).onclick=()=>{
     $('how').textContent=id==='room'?'Drag across a region. It must be possible to enter it and also to finish without it.':
       'Pick a tile. Any winning route that skips it is a forbidden shortcut.';
     $('brush').textContent=id==='room'?'Draw optional room':'Place checkpoint';
-    $('hint').textContent='Escape to cancel';
+    table.focus();
   }
   render();
 };
@@ -166,7 +167,7 @@ function refresh(){
   $('route').setAttribute('aria-pressed',route);$('route').disabled=!report.route;
   $('play').disabled=!report.route;
   $('openEvolution').disabled=$('openProving').disabled=$('director').disabled=$('openPaths').disabled=$('openDebrief').disabled=$('combat').disabled=!report.route;
-  $('director').textContent=Studio.match(level)?'Director · Applied':'Director · Encounters';
+  $('directorState').textContent=Studio.match(level)?'Applied':'Encounters';
   $('translate').disabled=!report.ok;
   $('translate').title=report.ok?'Export for Godot, Three.js, GLB or PhaseOne':'Resolve validation issues first';
   refreshSurvey();
@@ -179,12 +180,12 @@ function remember(before){
 function replace(next){
   clearTool();
   const compiled=Level.compile(next),before=current;
-  current=next;level=compiled;remember(before);hover=null;refresh();
+  current=next;level=compiled;remember(before);refresh();
 }
 function travel(from,to){
   if(!from.length||stroke||selection)return;
   clearTool();
-  to.push(current);current=from.pop();level=Level.compile(current);hover=null;refresh();
+  to.push(current);current=from.pop();level=Level.compile(current);refresh();
 }
 $('undo').onclick=()=>travel(undo,redo);$('redo').onclick=()=>travel(redo,undo);
 $('route').onclick=()=>{route=witness?true:!route;refresh();};
@@ -217,71 +218,53 @@ tools.forEach(([t,label],i)=>{
   const b=document.createElement('button'),icon=document.createElement('canvas');icon.width=icon.height=64;
   const c=icon.getContext('2d');
   if(Art.labels[t])Art.icon(c,t,4,4,56);else Art.tile(c,t,5,5,54,1);
-  b.dataset.tile=t;b.title=label+' ('+(i+1)+')';b.append(icon,label);b.onclick=()=>select(t);$('tools').append(b);
+  b.dataset.tile=t;b.title=label+' ('+(i+1)+')';b.append(icon,label);b.onclick=()=>{select(t);table.focus();};$('tools').append(b);
 });
-function cell(e){
-  const r=map.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-drawBox.x)/drawBox.s),y=Math.floor((e.clientY-r.top-drawBox.y)/drawBox.s);
-  return x<0||y<0||x>=g.w||y>=g.h?null:{x,y};
+// The draft owns its rows. Validation, exports and history see only complete edits.
+function paint(x,y){
+  const {rows,tile}=stroke;
+  if(x<=0||y<=0||x>=g.w-1||y>=g.h-1||rows[y][x]===tile)return;
+  if('SEab'.includes(tile))for(let i=0;i<rows.length;i++)rows[i]=rows[i].replace(tile,'.');
+  rows[y]=rows[y].slice(0,x)+tile+rows[y].slice(x+1);
 }
-function paint(x,y,t){
-  if(x<=0||y<=0||x>=g.w-1||y>=g.h-1)return;
-  const rows=level.rows;
-  if(rows[y][x]===t)return;
-  if('SEab'.includes(t))for(let i=0;i<rows.length;i++)rows[i]=rows[i].replace(t,'.');
-  rows[y]=rows[y].slice(0,x)+t+rows[y].slice(x+1);
-}
-map.oncontextmenu=e=>e.preventDefault();
-map.onpointerdown=e=>{
-  if(stroke||selection||![0,2].includes(e.button))return;
-  const p=cell(e);if(!p)return;
-  if(surveyTool){
-    if(e.button===2){clearTool();render();return;}
-    if(!inside(p)){toast('Select an interior tile.');return;}
-    map.setPointerCapture(e.pointerId);
-    selection={id:e.pointerId,first:p,rect:[p.x,p.y,1,1]};
-    map.onpointermove(e);return;
+function begin(p,erase){
+  if(surveyTool&&erase){clearTool();return;}
+  if(!inside(p))return;
+  if(surveyTool)selection={first:p,rect:[p.x,p.y,1,1]};
+  else{
+    stroke={rows:level.rows.slice(),last:p,tile:erase?'.':brush};
+    paint(p.x,p.y);
   }
-  map.setPointerCapture(e.pointerId);
-  stroke={id:e.pointerId,before:current,last:p,t:e.button===2?'.':brush};
-  map.onpointermove(e);
-};
-map.onpointermove=e=>{
-  if(stroke && stroke.id!==e.pointerId)return;
-  hover=cell(e);
-  $('pos').textContent=hover?'X '+hover.x+'   Y '+hover.y+(roomAt(hover.x,hover.y)?' · '+roomAt(hover.x,hover.y):''):'X —   Y —';
-  if(selection && selection.id===e.pointerId && inside(hover)){
+}
+function drag(p){
+  if(selection&&inside(p)){
     const {first}=selection;
     selection.rect=surveyTool==='room'?
-      [Math.min(first.x,hover.x),Math.min(first.y,hover.y),Math.abs(hover.x-first.x)+1,Math.abs(hover.y-first.y)+1]:
-      [hover.x,hover.y,1,1];
+      [Math.min(first.x,p.x),Math.min(first.y,p.y),Math.abs(p.x-first.x)+1,Math.abs(p.y-first.y)+1]:
+      [p.x,p.y,1,1];
   }
-  if(!stroke||!hover){render();return;}
-  const {last,t}=stroke,dx=hover.x-last.x,dy=hover.y-last.y;
-  const n=Math.max(Math.abs(dx),Math.abs(dy),1);
-  for(let i=1;i<=n;i++)paint(Math.round(last.x+i*dx/n),Math.round(last.y+i*dy/n),t);
-  stroke.last=hover;refresh();
-};
-map.onpointercancel=()=>{selection=null;render();};
-map.onlostpointercapture=e=>{
-  if(selection && selection.id===e.pointerId){
+  if(!stroke)return;
+  const {last}=stroke,dx=p.x-last.x,dy=p.y-last.y;
+  const n=Math.max(Math.abs(dx),Math.abs(dy));
+  for(let i=1;i<=n;i++)paint(Math.round(last.x+i*dx/n),Math.round(last.y+i*dy/n));
+  stroke.last=p;
+}
+function commit(){
+  if(selection){
     const tuple=selection.rect;
-    selection=null;
     const key=surveyTool==='room'?'optionalRooms':'checkpoints';
     if(key==='checkpoints')tuple.length=2;
     changeSurvey(s=>{(s[key]??=[]).push(tuple);});
     return;
   }
-  if(!stroke||stroke.id!==e.pointerId)return;
-  try{
-    if(stroke.before===current){
-      current=Architect.paint(current,level.rows);
-      remember(stroke.before);
-    }
-  }catch(error){toast(error.message);}
-  stroke=null;level=Level.compile(current);refresh();
-};
-map.onpointerleave=()=>{hover=null;$('pos').textContent='X —   Y —';render();};
-new ResizeObserver(render).observe(map);
+  if(!stroke)return;
+  const rows=stroke.rows;
+  stroke=null;
+  if(rows.every((row,i)=>row===level.rows[i]))return;
+  try{replace(Architect.paint(current,rows));}
+  catch(error){toast(error.message);}
+}
+const table=draftingTable(map,{render,begin,drag,commit,discard(){stroke=null;selection=null;}});
 
 function roomAt(x,y){
   return level.rooms?.find(([a,b,w,h,name])=>name&&x>=a&&x<a+w&&y>=b&&y<b+h)?.[4];
@@ -620,11 +603,11 @@ document.addEventListener('keydown',e=>{
     if(k.length===1&&'qewasdr'.includes(k)){e.preventDefault();control(k);}
     return;
   }
-  if(document.querySelector('dialog[open]')||e.target.matches('input,textarea')||stroke)return;
+  if(document.querySelector('dialog[open]')||e.target.matches('input,textarea,select'))return;
   if(e.key==='Escape'){clearTool();render();return;}
-  if(selection)return;
+  if(selection||stroke)return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();}
-  else if(/^[1-9]$/.test(e.key))select(tools[Number(e.key)-1][0]);
+  else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-9]$/.test(e.key)){select(tools[Number(e.key)-1][0]);table.focus();}
 });
 refresh();select('#');
 

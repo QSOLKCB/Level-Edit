@@ -4,6 +4,19 @@
 
 **Level-Edit** is an offline level editor for AI authors and human designers. An agent describes a level in JSON. The editor draws it, finds a shortest legal route and lets you walk through the result. The same map and movement rules run in the browser and command line.
 
+## LE-R003 · The Drafting Table
+
+Open **Cinder Exchange** and move over the tile at **X 14, Y 9**. The strip below the map shows the active brush, coordinates, room name (**Exchange**) and zoom. Validation stays visible while you scroll through the desktop tools. Each completed stroke updates the route and costs one undo.
+
+| Task | Controls |
+| --- | --- |
+| Paint | Select a brush or press **1–9**. Drag with one finger or the left mouse button. Right-click paints floor. **Esc** cancels an unfinished stroke or survey selection. |
+| Move the view | Use **+** and **−**, the wheel or a two-finger pinch. Zoom ranges from **100%** (the whole map) to **800%**. Drag with **Pan**, the middle button or two fingers. **Fit** restores the whole map and exits Pan. |
+| Place by keyboard | Tab to the map or choose a brush. Use the arrow keys to move, then **Enter** or **Space** to place. In Pan mode the arrows move the view. Press **Esc** to return to painting. |
+| Reverse an edit | **Ctrl/Cmd+Z** undoes a stroke. Add **Shift** to redo. Moving the view leaves history intact. |
+
+For a quick check, open **Architect** on the original Cinder plan, preview the [annex patch](examples/annex.patch.json) and apply it. The shortest route drops from **76** to **72** steps. Undo restores the original plan and route.
+
 ## LE-R002 · The Repair Bench
 
 Try a wall on a failing route before changing your map. Open **Maps → Foundry Bypass**, trace the skipped checkpoint in **The Surveyor** and select **Preview wall at (9, 5)**. Compare both routes and every rule, then save the patch or apply it as one edit. [Walk through the repair](#find-a-forbidden-shortcut)
@@ -268,7 +281,7 @@ Only accepted moves are recorded. The editor keeps the latest walk and one pinne
 ## Walk your design in PhaseOne
 
 1. Open Cinder Exchange or your own map. Resolve any failed validation or survey first.
-2. Select **3D export · PhaseOne** below Validation. Review the spawn, distance and order of relay pickups, gate crossings and exit.
+2. Select **3D export · PhaseOne** under **Export & save**. Review the spawn, distance and order of relay pickups, gate crossings and exit.
 3. **Open in PhaseOne** sends the map to [Relay Lab](https://qsolkcb.github.io/PhaseOne/relay.html) in a URL fragment. In the [offline pair](#build-and-check) it opens the adjacent player file. The fragment stays out of HTTP requests but can appear in browser history or shared links. You can also choose **Download .phaseone.json** and **Open level** in PhaseOne-Relay-Lab.html.
 4. Check the game’s verification result. Walk the level or select **Run route**. Try the annex in Architect and translate again to see a shorter walk.
 
@@ -284,7 +297,7 @@ Open **Cinder Exchange → Architect → Try annex**. The example patch adds a 3
 
 For your own design, select **Architect → Rooms**. Choose an existing room or **+ New room**. Adjust its name or rectangle. On a plan the rectangle carves floor, then links and marks are applied at their original coordinates. On an imported tile map the rectangle labels existing cells. In overlaps the first named room supplies the hover and playtest label. Switch to **Patch JSON** to edit multiple operations. Returning to **Rooms** starts a fresh single-room edit. Closing the dialog discards any unapplied edits.
 
-Use **Save plan** below Validation for an editable construction file. Normal painting updates only affected marks, with up to 256 marks per plan. **Export** produces the compiled tile map with room annotations and survey rules. It omits the corridor and mark instructions. Tile maps and source plans have different patch revisions.
+Use **Save plan** under **Export & save** for an editable construction file. Normal painting updates only affected marks, with up to 256 marks per plan. **Export** produces the compiled tile map with room annotations and survey rules. It omits the corridor and mark instructions. Tile maps and source plans have different patch revisions.
 
 ## Find a forbidden shortcut
 

@@ -6,7 +6,7 @@
 
 Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
 
-[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **2 of 12 refinements implemented. Next is [LE-R003 · The Drafting Table](#le-r003--the-drafting-table).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **3 of 12 refinements implemented. Next is [LE-R004 · Portable Projects](#le-r004--portable-projects).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
 
 | Stage | First question | Work |
 | --- | --- | --- |
@@ -51,8 +51,11 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 ### LE-R003 · The Drafting Table
 
-- [ ] Give the map more room. Group the existing actions by task, keep validation visible and make the active brush, zoom, coordinates and room name legible. Add pan, fit, keyboard placement and touch gestures. Keep one grid transform for drawing, selection and hit testing.
-- [ ] Edit a 48 × 32 map at several scale factors, including a 390-pixel viewport. Check corner cells, borders, pointer cancellation, focus restoration and a pinched view. A cancelled gesture makes no edit. One stroke takes one undo. Replay the [annex patch](examples/annex.patch.json) from 76 to 72 steps and back.
+**Implemented.** On the [merged R002 base](https://github.com/QSOLKCB/Level-Edit/commit/d573e38390c8b2e46bbbde46a62112923d3b841f), cancelling a single wall in a 5 × 3 corridor changed `#S.E#` to `#S#E#`. The editor committed on loss of pointer capture. It now previews a private copy and commits on release.
+
+- [x] [Group tools by task](README.md#le-r003--the-drafting-table) with validation in view. At 1440 × 900 the canvas grew from 1032 × 725 to 1086 × 740 CSS pixels. At 390 × 844 it grew from 281 to 363 pixels tall. The map strip shows brush, coordinates, room and zoom.
+- [x] Use [one grid transform](src/drafting.js) for drawing, hit testing and survey selections. The [browser regression](tests/drafting.py) edited a 48 × 32 plan at both viewport sizes, with 1× and 2× display density. It covered fit, 125%, 150%, a moving pinch to 200% and the 800% limit. Corner cells, fixed borders, keyboard placement, focus return and a panned 4 × 3 survey rectangle matched expectations.
+- [x] Pointer cancellation, lost capture, Escape, blur and two-finger navigation preserved source and history. A nine-tile stroke took one undo and one redo restored it. The [annex patch](examples/annex.patch.json) gave 76 → 72 → 76 steps and restored the original plan. Chrome touch input was emulated. Physical touch remains open for [final qualification](#le-r012--the-final-qualification).
 
 ### LE-R004 · Portable Projects
 
