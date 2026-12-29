@@ -143,7 +143,13 @@ const Runs=(()=>{
         run={format:'le-run/1',base:await Architect.revision(map),origin,route,plan};
       }
       const report=await Playtester.review(map,run);
-      if(id===ticket&&modal.open)present(map,run,report,demo);
+      if(id===ticket&&modal.open){
+        if(file){
+          latest={id:key(map),origin:run.origin,route:run.route,plan:run.plan};
+          el('lastRun').disabled=false;
+        }
+        present(map,run,report,demo);
+      }
     }catch(err){if(id===ticket&&modal.open)message(err.message);}
   }
   function open(map,download,inGame=false){
@@ -175,5 +181,9 @@ const Runs=(()=>{
   function filename(){return selected.map.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'map';}
   el('saveRun').onclick=()=>save(filename()+'.run.json',selected.run);
   el('saveAnalysis').onclick=()=>save(filename()+'.review.json',selected.report);
-  return {begin,record,open,last:map=>latest?.id===key(map)?latest.route:null};
+  function restore(map,run){
+    ticket++;active=pinned=selected=null;
+    latest=run?{id:key(map),origin:run.origin,route:run.route,plan:run.plan}:null;
+  }
+  return {begin,record,open,restore,recording:()=>latest,last:map=>latest?.id===key(map)?latest.route:null};
 })();

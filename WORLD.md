@@ -29,6 +29,8 @@ The editor keeps one active campaign and journey in local storage for the curren
 
 Use **World JSON** and **Save journey** to keep a portable pair before replacing a campaign or restarting. To resume elsewhere, use **Import JSON** in Play mode for the world first and the journey second. A journey can resume directly against its matching active world. **Save solution** gives you the verified shortest journey from spawn. Invalid imports leave the game intact.
 
+To carry the active campaign with the editor map, close World Builder and choose **Projects → Save project**. Include **Journey** to resume, or omit it to start at spawn. Only the verified world travels. Apply any draft edits first. **Projects → Open file** previews the replacement before applying it in memory. The next move or restart uses normal device autosave when available.
+
 Persistence covers position, visits, relay and gate state, passes, and completion in the campaign grid. Director encounters, combat recordings, health and ammunition remain in their own tools.
 
 ## Data contract

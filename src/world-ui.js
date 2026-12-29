@@ -1,5 +1,5 @@
 // Apache-2.0 · The campaign and its editable draft are separate from the map editor.
-(()=>{
+const WorldSession=(()=>{
   const el=id=>$('wc'+id),panel=$('worldPanel');
   const key='level-edit:world:1:'+location.pathname;
   let world,kit,report,draft,timer,epoch=0,showRoute=true;
@@ -62,6 +62,16 @@
       message(instructions());
     }
   }
+  function install(source,next,checked){
+    epoch++;
+    pause();
+    world=source;kit=next;report=checked;draft=null;
+    el('Title').textContent=world.name;
+    el('Outdoor').textContent='Fresh outdoor run · '+world.levels.length+' sites · '+
+      (world.format==='le-world/2'?world.levels.reduce((n,l)=>n+l.layout.units.length,0)+' drones':'exploration only')+
+      '. Keeps links and passes. Your tactical save stays here. Press Tab in Godot for 9 weapons and 15 finishes.';
+    el('Build').disabled=el('Play').disabled=el('Import').disabled=false;
+  }
   // Commit only after checking the entire world and replaying every move.
   async function load(source,save,remember=true){
     const ticket=++epoch;
@@ -69,11 +79,7 @@
     const next=await WorldBuilder.prepare(source);
     const checked=next.review(save);
     if(ticket!==epoch)return;
-    world=source;kit=next;report=checked;draft=null;
-    el('Title').textContent=world.name;
-    el('Outdoor').textContent='Fresh outdoor run · '+world.levels.length+' sites · '+
-      (world.format==='le-world/2'?world.levels.reduce((n,l)=>n+l.layout.units.length,0)+' drones':'exploration only')+
-      '. Keeps links and passes. Your tactical save stays here. Press Tab in Godot for 9 weapons and 15 finishes.';
+    install(source,next,checked);
     mode(false);
     if(remember)persist();
   }
@@ -100,7 +106,7 @@
     }catch(e){problem(e);}
     finally{el('Build').disabled=el('Play').disabled=el('Import').disabled=!kit;}
   };
-  panel.addEventListener('close',pause);
+  panel.addEventListener('close',()=>{epoch++;pause();});
   el('Play').onclick=()=>mode(false);
   el('Build').onclick=()=>mode(true);
 
@@ -282,9 +288,11 @@
   async function readFile(input,fn){
     const file=input.files[0];input.value='';
     if(!file)return;
+    const ticket=++epoch;
     try{
       if(file.size>150000)throw Error();
       const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+      if(!panel.open||ticket!==epoch)return;
       await fn(data);
     }catch(e){problem(e);}
   }
@@ -387,12 +395,13 @@
     drawDraft();message('Connection added.');
   };
   el('Apply').onclick=async()=>{
-    const candidate=clone(draft);
+    const candidate=clone(draft),ticket=++epoch;
     try{
       for(const level of candidate.levels){
         if(candidate.format==='le-world/1')delete level.layout;
         else if(!level.layout)level.layout=(await Director.prepare(level.map)).suggest(el('Style').value);
       }
+      if(!panel.open||ticket!==epoch)return;
       await load(candidate,Architect.canonical(candidate)===Architect.canonical(world)?report.journey:undefined);}
     catch(e){problem(e);}
   };
@@ -467,5 +476,12 @@
     $('designRun').disabled=false;
     if(!reply.ok)return status(reply.issues[0].message);
     reviewDesign(reply);
+  };
+  return {
+    snapshot:()=>({world,journey:report?.journey,draft:!!draft}),
+    restore(source,next,checked){
+      install(source,next,checked);
+      el('Storage').textContent='Opened from project · Autosave on next move';
+    }
   };
 })();

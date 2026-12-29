@@ -4,7 +4,7 @@ const Lab=(()=>{
   const C=Combat,compass=Level.compass,tints={runner:'#88e8ff',sentry:'#ffdeb0',heavy:'#ff96ce'};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let kit,game,source,slot,dir,lock,report,download,name,timer,epoch=0,searchId=0;
-  let original,plan;
+  let original,plan,previous;
   function message(text,error=false){
     el('labFeedback').textContent=text;el('labFeedback').className=error?'bad':'good';
   }
@@ -176,7 +176,19 @@ const Lab=(()=>{
   };
   el('resetLab').onclick=()=>reset();
   el('labClose').onclick=()=>dialog.close();
-  dialog.onclose=()=>{stop();epoch++;};
+  dialog.onclose=()=>{
+    stop();epoch++;
+    if(game?.p.turn)previous=game.save();
+  };
+  function restore(file){
+    epoch++;game=null;previous=file;
+  }
+  function loadRun(file,label){
+    const next=C.replay(kit,file);
+    previous=file;original=null;plan=null;source=label;clearReport();reset(next);
+    el('lastFight').hidden=false;
+  }
+  el('lastFight').onclick=()=>loadRun(previous,'Last fight');
   el('saveLab').onclick=()=>{stop();download(name+'.combat.json',game.save());};
   el('loadLab').onclick=()=>{stop();el('labFile').click();};
   el('labFile').onchange=async()=>{
@@ -187,8 +199,7 @@ const Lab=(()=>{
       if(file.size>100000)throw Error('File exceeds 100,000 bytes.');
       const input=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
       if(id!==epoch||!dialog.open||game.p.turn!==old)return;
-      const next=C.replay(kit,JSON.parse(input));
-      original=null;plan=null;source='Imported run';clearReport();reset(next);
+      loadRun(JSON.parse(input),'Imported run');
     }catch(error){if(id===epoch)message(error.message,true);}
   };
   function clearReport(){
@@ -234,10 +245,11 @@ const Lab=(()=>{
     if(!current()||document.querySelector('dialog[open]'))return;
     original=null;plan=null;kit=next;source=layout?'Applied Director':'Standard preview';name=slug;download=save;
     el('labTitle').textContent=map.name;
+    el('lastFight').hidden=previous?.layout.base!==kit.base;
     el('goal').value='65';clearReport();reset(C.start(kit,layout||kit.suggest()));
     dialog.showModal();dialog.scrollTop=0;
     if(entry==='openDebrief')review();
     if(entry==='openPaths')paths();
   }
-  return {open};
+  return {open,restore,recording:()=>previous};
 })();
