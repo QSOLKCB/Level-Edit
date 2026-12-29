@@ -28,6 +28,7 @@ class Toolsmith(unittest.TestCase):
         trial = level.apply(patch)
         challenger = level.recommend(layout=layout)
         results = {
+            'workbench': client.workbench(client.workbench(example('bypass.review'))),
             'design': client.design(example('ember.brief')),
             'world': client.world(example('tide.world')), 'capabilities': client.capabilities(), 'schema': client.schema('plan'),
             'validate': level.validate(), 'inspect': level.inspect(), 'compile': level.compile(),
@@ -54,6 +55,12 @@ class Toolsmith(unittest.TestCase):
         self.assertEqual(results['simulate']['wins'], 393)
         self.assertEqual(level.source, original)
         invalid = dict(format='le/1', name='Blocked', rows=['#####', '#S#E#', '#####'])
+        for name in ('bypass', 'ember'):
+            bundle = client.workbench(example(name+'.review'))
+            self.assertEqual(client.workbench(bundle), bundle)
+            with self.assertRaises(LevelEditError) as error:
+                client.workbench(dict(bundle, steps=[]))
+            self.assertEqual(error.exception.code, 'MISMATCH')
         queries = [
             dict(api=version, op='inspect', id='first', map=original),
             dict(api=version, op='validate', map=invalid),
@@ -64,12 +71,16 @@ class Toolsmith(unittest.TestCase):
         ]
         queries += [dict(api=version, op='simulate', map=original, layout=layout,
                          id=f'agent-{seed}', agents=1, seed=seed) for seed in range(42, 1042)]
+        for item in (results['workbench'], bundle, dict(bundle, steps=[]),
+                     dict(example('ember.review'), validationSeed=101)):
+            queries.append(dict(api=version, op='workbench', review=item))
         replies = client.batch(iter(queries))
         self.assertEqual(len(replies), len(queries))
         self.assertEqual([r['exit'] for r in replies[:6]], [0, 1, 1, 2, 2, 0])
+        self.assertEqual([r['exit'] for r in replies[-4:]], [0, 0, 1, 2])
         self.assertEqual(level.request('inspect', id='first'), replies[0])
-        self.assertEqual(sum(r['result']['wins'] for r in replies[6:]), 393)
-        self.assertEqual(sum(r['result']['turns'] for r in replies[6:]), 59191)
+        self.assertEqual(sum(r['result']['wins'] for r in replies[6:1006]), 393)
+        self.assertEqual(sum(r['result']['turns'] for r in replies[6:1006]), 59191)
         for q, r in zip(queries, replies):
             self.assertEqual(r['id'], q.get('id'))
         with tempfile.TemporaryDirectory() as temp:
@@ -81,7 +92,7 @@ class Toolsmith(unittest.TestCase):
         self.assertEqual(len(replies), len(js['replies']))
         for i, r in enumerate(replies):
             self.assertEqual(r, js['replies'][i], i)
-        print('24 operations, 1,000 seeded replies, Unicode and rejected requests matched across SDKs')
+        print('25 operations, 1,000 seeded replies, Unicode and rejected requests matched across SDKs')
 
     def test_errors_and_snapshots(self):
         source = example('cinder.plan')

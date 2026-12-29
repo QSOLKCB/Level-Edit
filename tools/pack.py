@@ -30,6 +30,7 @@ KIT = (
     'examples/ember.brief.json', 'examples/ember.expedition.json', 'src/design.js', 'BRIDGE.md',
     'cli/mcp.cjs', 'cli/http.cjs', 'examples/bridge.py', 'EVOLUTION.md', 'src/evolution.js',
     'FACTORY.md', 'schemas/factory.json', 'examples/factory.json', 'src/generator.js',
+    'WORKBENCH.md', 'src/workbench.js', 'examples/bypass.review.json', 'examples/ember.review.json',
     'src/factory.js', 'src/factory-worker.js', 'cli/worker.cjs', 'cli/factory.cjs',
 )
 

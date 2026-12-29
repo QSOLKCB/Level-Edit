@@ -86,7 +86,9 @@ const LevelFactory=(()=>{
       const {Worker}=require('node:worker_threads');
       worker=new Worker(require.resolve('../cli/worker.cjs'));
     }else{
-      const inline=typeof bundledWorker==='string'?bundledWorker:globalThis.document?.getElementById('factorySource')?.textContent;
+      const entry=globalThis.document?.getElementById('factorySource');
+      const inline=typeof bundledWorker==='string'?bundledWorker:entry&&
+        Array.from(document.querySelectorAll('script[data-factory]'),s=>s.textContent).join('\n')+'\n'+entry.textContent;
       if(inline)url=URL.createObjectURL(new Blob(['const RainlineData=',JSON.stringify(RainlineData),';\n',inline],{type:'text/javascript'}));
       try{worker=new Worker(url||new URL('src/factory-worker.js',document.baseURI));}
       catch(e){if(url)URL.revokeObjectURL(url);throw e;}
@@ -161,8 +163,12 @@ const LevelFactory=(()=>{
     if(prior!==null){
       check(object(prior)&&Object.keys(header).every(k=>prior[k]===header[k])&&Array.isArray(prior.rows),
         'Checkpoint belongs to a different job.');
+      check(canonical(prior.job)===canonical(job),'Checkpoint input changed.');
       for(const row of prior.rows)await restore(row);
-      check(prior.receipt===await seal(prior.rows),'Checkpoint receipt mismatch.');
+      const rows=slots.filter(Boolean);
+      check(prior.rows.every((row,i)=>row===rows[i])&&prior.receipt===await seal(rows),'Checkpoint receipt mismatch.');
+      check(prior.complete===(done===total)&&canonical(prior.summary)===canonical(summary(rows)),
+        'Checkpoint summary changed.');
     }
     if(storage)for(const row of storage.open(header))await restore(row);
     const reused=done,queue=[];

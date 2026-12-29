@@ -72,6 +72,11 @@ process.on('exit',()=>{if(!finished)process.exitCode=1;});
   await assert.rejects(client.factory(example,{workers:9}));
   await assert.rejects(client.benchmark({...example,count:1}));
   await assert.rejects(client.factory({...full.job,seed:4},{previous:paused.result}));
+  for(const change of [p=>p.job.seed++,p=>p.summary.wins++,p=>p.complete=true,p=>p.receipt='0'.repeat(64)]){
+    const previous=structuredClone(paused.result);
+    change(previous);
+    await assert.rejects(client.factory(full.job,{previous}),e=>e.issue.code==='FACTORY');
+  }
   paused.result.rows[0].map.name='corrupt';
   await assert.rejects(client.factory(full.job,{previous:paused.result}));
   finished=true;

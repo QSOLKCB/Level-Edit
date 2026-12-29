@@ -19,6 +19,7 @@ from projects import projects
 from graph import graph
 from turns import turns
 from opinion import opinion
+from workbench import workbench
 from interchange import interchange
 from terrain import terrain
 
@@ -769,6 +770,10 @@ with sync_playwright() as p:
             assert count==9
             asset=page.evaluate("async m=>await new LevelEditSDK.Level(m).export({format:'glb'})",source)
             assert base64.b64decode(asset['content'])[:4]==b'glTF'
+            review=json.loads((root/'examples/bypass.review.json').read_bytes())
+            saved=page.evaluate('async q=>new LevelEditSDK.Client().workbench(q)',review)
+            replay=page.evaluate('async q=>new LevelEditSDK.Client().workbench(q)',saved)
+            assert saved==replay and replay['evidence']['after']['steps']==20
             job=json.loads((root/'examples/factory.json').read_bytes())
             summary=page.evaluate('async q=>(await new LevelEditSDK.Client().factory(q,{workers:2})).result.summary',job)
             assert summary['agents']==288 and summary['wins']==190
@@ -1079,6 +1084,8 @@ with sync_playwright() as p:
         turns(browser, out/'Level-Edit.html')
         opinion(browser, root/'index.html')
         opinion(browser, out/'Level-Edit.html')
+        workbench(browser, root/'index.html')
+        workbench(browser, out/'Level-Edit.html')
         interchange(browser, root/'index.html')
         interchange(browser, out/'Level-Edit.html')
         terrain(browser, root/'index.html')

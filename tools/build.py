@@ -13,9 +13,13 @@ rainline=json.loads((root/'examples/rainline.world.json').read_text())
 with (root/'src/samples.js').open('a') as f:
     f.write('const rainlineWorld = '+json.dumps(rainline)+';\n')
 page=(root/'index.html').read_text()
-for script in ('engine','architect','translator','geometry','exporter','samples','art','playtester','runs','director','studio','combat','debrief','replay','pathfinder','proving','decision','evolution','evolution-ui','arena','trails','gear','lab','world','campaign-rules','campaign-view','rainline-data','terrain','campaign','contracts','api','generator','design','factory','drafting','editor','factory-ui','campaign-graph','terrain-ui','world-ui','project','project-ui','export-ui'):
+core=('engine','architect','translator','geometry','exporter','playtester','director','combat','debrief',
+      'pathfinder','proving','evolution','world','campaign-rules','campaign-view','rainline-data','terrain','campaign','contracts','api','generator','design','workbench','factory')
+for script in (*core,'samples','art','runs','studio','replay','decision','evolution-ui','arena','trails','gear',
+               'lab','drafting','editor','workbench-ui','factory-ui','campaign-graph','terrain-ui','world-ui','project','project-ui','export-ui'):
+    marker=' data-factory' if script in core and script!='rainline-data' else ''
     js=(root/'src'/f'{script}.js').read_text().replace('</script',r'<\/script')
-    page=page.replace(f'<script src="src/{script}.js"></script>',f'<script>\n{js}\n</script>')
+    page=page.replace(f'<script src="src/{script}.js"></script>',f'<script{marker}>\n{js}\n</script>')
 sdk=(root/'sdk/javascript/index.js').read_text()
 page=page.replace('<script src="sdk/javascript/index.js"></script>','<script>\n'+sdk+'\n</script>')
 page=page.replace('<link rel="stylesheet" href="src/style.css">','<style>\n'+(root/'src/style.css').read_text()+'\n</style>')
@@ -24,18 +28,15 @@ dest.mkdir(exist_ok=True)
 
 
 # A standalone browser client with no editor, DOM or network dependencies.
-core=('engine','architect','translator','geometry','exporter','playtester','director','combat','debrief',
-      'pathfinder','proving','evolution','world','campaign-rules','campaign-view','rainline-data','terrain','campaign','contracts','api','generator','design','factory')
 scripts=[(root/'src'/f'{name}.js').read_text() for name in core if name!='rainline-data']
-# Keep a copy of the worker source in the offline file. No importScripts over file://.
-worker='\n'.join([*scripts,(root/'src/factory-worker.js').read_text()])
-inline='<script type="text/plain" id="factorySource">'+worker.replace('</script',r'<\/script')+'</script>'
+# The offline worker reuses the marked inline scripts in document order.
+worker_entry=(root/'src/factory-worker.js').read_text()
+inline='<script type="text/plain" id="factorySource">'+worker_entry.replace('</script',r'<\/script')+'</script>'
 # The editor checks for the embedded worker synchronously during startup.
 (dest/'Level-Edit.html').write_text(page.replace('<body>','<body>\n'+inline,1))
 # Reuse the browser core as worker source. The kit's CLI can also read
 # the data alone through CommonJS without initialising a second engine.
 assets=(root/'src/rainline-data.js').read_text()
-worker_entry=(root/'src/factory-worker.js').read_text()
 bundle='\n'.join([
     '// QSOL-IMC · Apache-2.0', '(()=>{', assets,
     'if(typeof module!=="undefined")return;',

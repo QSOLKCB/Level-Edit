@@ -513,7 +513,7 @@ const WorldSession=(()=>{
     designTicket++;
     showGroup();
     results.replaceChildren();
-    $('designReport').disabled=true;
+    $('designReview').disabled=$('designReport').disabled=true;
     $('designRun').disabled=false;
     status('Run this brief to compare new drafts.');
   }
@@ -573,7 +573,8 @@ const WorldSession=(()=>{
   }
   function reviewDesign(reply){
     const {trials,candidates,simulations,brief,budget,selected,validation}=reply.result;
-    $('designReport').disabled=false;
+    $('designReview').disabled=$('designReport').disabled=false;
+    $('designReview').onclick=()=>WorkbenchUI.design(reply.result.brief,reply.result.validation.first);
     $('designReport').onclick=()=>download('campaign.evidence.json',reply,true);
     status(budget.used+' / '+budget.limit+' trials · '+budget.repairs+' repairs · '+budget.rejected+
       ' rejected · '+simulations+' search runs · target '+brief.target+'%'+

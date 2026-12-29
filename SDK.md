@@ -8,6 +8,10 @@ Preview [Watershed](RAINLINE.md#terrain-preview) with `await client.rainline(wor
 
 The JavaScript and Python clients share [Level-Edit API 1.0.0](API.md). They run offline on a checkout or an extracted AI kit. Keep the kit together so the clients can find the engine. No package installation, tokens or server are needed.
 
+## Replay a review
+
+Use `await client.workbench(review)` in JavaScript or `client.workbench(review)` in Python. Pass a parsed [review request](WORKBENCH.md) or the returned bundle. For the outer receipt use `client.run` with `api`, `op` set to `workbench` and the same `review` value.
+
 ## Batch generation and simulation
 
 Both clients expose [Factory jobs](FACTORY.md). Use `await client.factory(job, {workers: 4})` in JavaScript or `client.factory(job, workers=4)` in Python. Read `result.complete`, each row’s API reply and the ordered receipt. Execution timing lives under `stats`.
@@ -124,7 +128,7 @@ Run a [campaign brief](DESIGN.md) with `await client.design(brief)` in JavaScrip
 
 Use the [World Builder](WORLD.md) with `await client.world(world, journey)` in JavaScript or `client.world(world, journey)` in Python. Omit journey to start fresh. Feed the returned solution back as the second argument to verify completion.
 
-Run `python3 -S tests/sdk.py`. The Python suite also launches the JavaScript suite, checks all 24 named operations and compares 1,000 individual agent replies, failures and Unicode handling. To exercise the browser and both extracted examples, run `python3 tools/pack.py` before the existing browser suite.
+Run `python3 -S tests/sdk.py`. The Python suite also launches the JavaScript suite, checks all 25 named operations and compares 1,000 individual agent replies, failures and Unicode handling. To exercise the browser and both extracted examples, run `python3 tools/pack.py` before the existing browser suite.
 
 ## 3D exports
 

@@ -58,7 +58,8 @@ with TemporaryDirectory() as temp:
         {'api':'1.0.0', 'op':'capabilities'}])
     assert client.factory(mixed, workers=2)['result']['summary']['rejected'] == 2
 
-    job = dict(example, count=120, agents=12)
+
+def interrupt(job, temp, total):
     source = Path(temp)/'work.json'
     source.write_text(json.dumps(job))
     run = Path(temp)/'interrupted'
@@ -74,10 +75,40 @@ with TemporaryDirectory() as temp:
             child.kill()
             child.wait()
     committed = {p:p.stat().st_mtime_ns for p in run.glob('[0-9]*.json')}
-    assert 0 < len(committed) < job['count']
+    assert 0 < len(committed) < total
     recovered = client.factory(job, workers=3, resume=run)
     assert recovered['stats']['reused'] == len(committed)
-    assert recovered['stats']['executed'] == job['count']-len(committed)
+    assert recovered['stats']['executed'] == total-len(committed)
     assert all(p.stat().st_mtime_ns == t for p,t in committed.items())
-    assert recovered['result'] == client.factory(job)['result']
-    print('Factory · hard stop, reused',len(committed),'of 120, matched clean run. Corrupt and stale checkpoints refused.')
+    serial = client.factory(job, workers=1)['result']
+    result = recovered['result']
+    assert result == serial
+    assert [row['index'] for row in result['rows']] == list(range(total))
+    assert [row['reply'].get('receipt') for row in result['rows']] == [
+        row['reply'].get('receipt') for row in serial['rows']]
+    assert 'elapsedMs' in recovered['stats'] and 'elapsedMs' not in result
+    print('Factory · hard stop, reused',len(committed),'of',total,'matched serial',result['receipt'])
+    return result
+
+
+with TemporaryDirectory() as temp:
+    interrupt(dict(example, count=120, agents=12), temp, 120)
+
+with TemporaryDirectory() as temp:
+    # Real replay bundles plus a deliberately changed receipt, in original order.
+    bundles = [client.workbench(json.loads((root/'examples'/f'{name}.review.json').read_bytes()))
+               for name in ('bypass', 'ember')]
+    requests = [dict(api='1.0.0', id=f'replay-{i}', op='workbench', review=bundles[i%2])
+                for i in range(32)]
+    requests[2]['review'] = dict(bundles[0], steps=[])
+    job = dict(format=example['format'], mode='requests', requests=requests)
+    result = interrupt(job, temp, len(requests))
+    assert result['summary']['rejected'] == 1
+    assert result['rows'][2]['reply']['issues'][0]['code'] == 'MISMATCH'
+    run = Path(temp)/'interrupted'
+    row = run/'0.json'
+    changed = json.loads(row.read_bytes())
+    changed['reply']['receipt'] = '0'*64
+    row.write_text(json.dumps(changed))
+    rejected(job, resume=run, workers=3)
+    print('Factory · changed Workbench receipt, corrupt and stale checkpoints refused.')

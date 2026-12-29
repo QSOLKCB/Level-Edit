@@ -810,3 +810,24 @@ summary{cursor:pointer}
   .graphInspector{padding:12px}
   #wcJourneyList{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Agent Workbench */
+#workbench{max-height:92dvh;overflow-wrap:anywhere}
+#workbench h2{margin:8px 0 4px}
+#workbench .caption{color:var(--a);margin:0}
+#workbench .row{flex-wrap:wrap;justify-content:space-between}
+#wbSummary{background:#192e35;border-left:3px solid var(--cool);border-radius:4px;padding:12px 16px;line-height:1.7}
+#wbSummary strong{font-size:16px}
+#wbSteps{list-style:none;padding:0}
+#wbSteps li{display:grid;grid-template-columns:6em 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
+#wbSteps code,#wbReceipt{color:var(--muted)}
+#wbSteps span,#wbSteps code,#wbReceipt,#wbDetail{font:12px/1.5 var(--mono)}
+#wbReceipt{display:block;margin-top:6px}
+#workbench details{margin:16px 0}
+#wbDetail{white-space:pre-wrap;max-height:32vh;overflow:auto;background:var(--bg);padding:12px}
+@media(max-width:600px){
+  #wbSteps li{grid-template-columns:5em 1fr}
+  #wbSteps span{grid-column:2}
+  #workbench .row button{flex:1}
+  #workbench .spacer{display:none}
+}
