@@ -19,7 +19,8 @@ function help(){
     'Use - for one input document on stdin. Only Factory checkpoints write files.',
     ...info.operations.map(op=>'  '+usage(op)+'\n    '+commands[op].description),
     '  world WORLD [--journey FILE] --format godot --asset   Emit a project ZIP',
-    '  world WORLD --format rainline [--seed N] --asset   Emit a fresh Godot FPS ZIP',
+    '  world WORLD --format rainline [--seed N] [--terrain classic|watershed] --asset   Emit a fresh Godot FPS ZIP',
+    '  world WORLD --format rainline --terrain watershed --preview --raw   Inspect site layouts',
     '  export MAP --format godot|three|glb --asset   Emit file bytes on stdout',
     '  request [FILE|-]   Run one API request',
     '  batch [FILE|-]     JSONL in and out, one reply per line',
@@ -130,7 +131,7 @@ async function command(op,args){
       case 'point':q[key]=[number(),number()];break;
       case 'generations':case 'pace':case 'evolutionSeed':case 'validationSeed':
       case 'rainSeed':case 'seed':case 'count':case 'goal':case 'turn':q[key]=number();break;
-      case 'schemaName':case 'style':case 'worldFormat':case 'exportFormat':q[key]=take();break;
+      case 'schemaName':case 'style':case 'worldFormat':case 'terrain':case 'exportFormat':q[key]=take();break;
       default:q[key]=take();files.push(key);
     }
   }
@@ -171,6 +172,7 @@ async function main(args){
   const op=filtered.shift();
   try{
     if(asset){
+      if(args.includes('--preview'))fail('FLAGS','Choose either --preview or --asset.');
       if(args.includes('--summary'))fail('FLAGS','Choose either --summary or --asset.');
       if(!['world','export'].includes(op)||raw||compact||args.includes('--json')||args.indexOf('--asset')!==args.lastIndexOf('--asset'))
         fail('FLAGS','Use --asset only with export or world, without JSON output flags.');

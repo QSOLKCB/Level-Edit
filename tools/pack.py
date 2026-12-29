@@ -26,7 +26,7 @@ KIT = (
     'examples/current.world.json', 'examples/current.journey.json', 'WORLD.md', 'src/world.js',
     'examples/tide.world.json', 'examples/tide.journey.json', 'examples/rainline.world.json',
     'src/rainline-data.js', 'RAINLINE.md', 'EXPORT.md', 'CAMPAIGN.md', 'src/campaign-rules.js',
-    'src/campaign-view.js', 'src/campaign.js', 'src/geometry.js', 'src/exporter.js', 'DESIGN.md',
+    'src/campaign-view.js', 'src/terrain.js', 'src/campaign.js', 'src/geometry.js', 'src/exporter.js', 'DESIGN.md',
     'examples/ember.brief.json', 'examples/ember.expedition.json', 'src/design.js', 'BRIDGE.md',
     'cli/mcp.cjs', 'cli/http.cjs', 'examples/bridge.py', 'EVOLUTION.md', 'src/evolution.js',
     'FACTORY.md', 'schemas/factory.json', 'examples/factory.json', 'src/generator.js',

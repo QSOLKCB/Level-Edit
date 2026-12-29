@@ -20,6 +20,7 @@ from graph import graph
 from turns import turns
 from opinion import opinion
 from interchange import interchange
+from terrain import terrain
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'build'
@@ -1080,6 +1081,8 @@ with sync_playwright() as p:
         opinion(browser, out/'Level-Edit.html')
         interchange(browser, root/'index.html')
         interchange(browser, out/'Level-Edit.html')
+        terrain(browser, root/'index.html')
+        terrain(browser, out/'Level-Edit.html')
         project_path()
         paired_launch(browser)
         load('build/Level-Edit.html')

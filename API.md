@@ -81,7 +81,7 @@ Use `level-edit COMMAND` or `bun cli/level-edit.cjs COMMAND`. Each uppercase pos
 | `simulate MAP [--layout FILE] [--agents 24] [--seed 1]` | Shortest-route wins, losses, timeouts, turns and win fraction. Seeds increment modulo 2³² |
 | `balance MAP [--layout FILE] [--target 65]` | Proposed power and armour settings using stock baseline |
 | `design BRIEF [--validation-seed N]` | [Rank expeditions and evaluate the selected campaign](DESIGN.md#the-second-opinion). Optional request field `validationSeed` starts 24 held-out seeds, default 10101. |
-| `world WORLD --format rainline [--seed N]` | [Fresh outdoor FPS campaign](RAINLINE.md), default seed 21021. Add `--asset` for the Godot ZIP. |
+| `world WORLD --format rainline [--seed N] [--terrain MODE] [--preview]` | [Outdoor FPS campaign](RAINLINE.md#terrain-preview). Defaults to seed 21021 and `classic`. Choose `watershed` for relief. Use `--preview --raw` for `le-terrain/1` or `--asset` for the Godot ZIP. |
 | `world WORLD [--journey JOURNEY] [--format godot]` | [Verify a campaign and replay a journey](WORLD.md) with per-level relays and passes. Version 2 worlds include combat and derive persistent inventory from the action log. [Godot mode](CAMPAIGN.md) returns a project asset. Add --asset for ZIP bytes. |
 | `evolve MAP [--layout FILE] [--target 65] [--pace 25] [--generations 3] [--seed 42]` | [Held-out trade-offs between route diversity, pace and difficulty](EVOLUTION.md) |
 | `prove MAP [--layout FILE] [--target 65]` | Proving Ground report for a single encounter change |

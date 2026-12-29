@@ -6,15 +6,18 @@ func _initialize():
 
 func run():
     var unique := {}
+    var placements := ""
     for seed_value in 1000:
         var a = Layout.new().generate(seed_value)
         var b = Layout.new().generate(seed_value)
         assert(a==b)
         unique[JSON.stringify(a)]=true
+        placements+=JSON.stringify(a)+"\n"
         for p in a:
             if p[0]!="exit": assert(abs(p[1])>2)
             if p[0] not in ["relay","tower"]: assert(abs(p[2])>2)
     assert(unique.size()==1000)
+    assert(placements.sha256_text()=="49686f3a4dfb94fa0505a3e277ee0ddbcd302b3f77d3b902fd3f8260f501218b")
     print("1000 repeatable layouts, 1000 unique, central lane reserved")
     g=load("res://main.tscn").instantiate()
     root.add_child(g)

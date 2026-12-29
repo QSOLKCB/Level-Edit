@@ -14,6 +14,10 @@ const ARCH = Vector3(0,0,-24)
 @export var meshes: String
 @export var unpacked: int
 var campaign: Dictionary
+var layout := Layout.new()
+var watershed := false
+var arch: Vector3
+var landing: Vector3
 var save_path: String
 var choosing := false
 var routes := Label.new()
@@ -46,7 +50,8 @@ var active := false
 
 func _ready():
     campaign = JSON.parse_string(Marshalls.base64_to_utf8(packet))
-    save_path = "user://rainline-3-%s-%d.json" % [campaign.base,campaign.seed]
+    watershed = campaign.terrain=="watershed"
+    save_path = "user://rainline-%d-%s-%d.json" % [4 if watershed else 3,campaign.base,campaign.seed]
     var raw := Marshalls.base64_to_raw(meshes).decompress(unpacked,FileAccess.COMPRESSION_DEFLATE)
     var data = JSON.parse_string(raw.get_string_from_utf8())
     for id in data.meshes:
@@ -78,7 +83,11 @@ func _ready():
         art[id] = mesh
     add_child(land)
     add_child(player)
-    player.motion_mode=CharacterBody3D.MOTION_MODE_FLOATING
+    if watershed:
+        player.floor_snap_length=.28
+        player.floor_constant_speed=true
+    else:
+        player.motion_mode=CharacterBody3D.MOTION_MODE_FLOATING
     player.collision_layer = 4
     player.collision_mask = 1
     var cap := CapsuleShape3D.new()
@@ -131,7 +140,7 @@ func _ready():
     restart()
 
 func restart():
-    state = {"format":"rainline/3","base":campaign.base,"seed":campaign.seed,
+    state = {"format":"rainline/4" if watershed else "rainline/3","base":campaign.base,"seed":campaign.seed,
         "route":[int(campaign.start)],"hp":100,"weapon":0,"mag":CAPS.duplicate(),"stock":Armoury.STOCK.duplicate(),
         "loadout":arsenal.defaults(),
         "power":[],"used":[],"enemies":[],"won":false}
@@ -205,18 +214,30 @@ func place(id:String,pos:Vector3):
             collider(obj,Vector3.UP*size.y/2,size)
     return obj
 
+func ground_at(x:float,z:float) -> float:
+    return layout.ground(x,z)
+
 func load_site():
     for child in land.get_children(): child.free()
     bots.clear()
     var site := site_id()
     land_huts.clear()
-    var rows = Layout.new().generate(site_seed())
+    layout.field=campaign.levels[site].field if watershed else {}
+    var rows = layout.field.rows if watershed else layout.generate(site_seed())
+    arch=ARCH+Vector3.UP*ground_at(0,-24)
+    landing=Vector3(0,ground_at(0,24),24)
     wet_ground()
-    collider(land,Vector3(0,-.15,0),Vector3(380,.3,380))
+    if not watershed: collider(land,Vector3(0,-.15,0),Vector3(380,.3,380))
+    var brush := []
     for p in rows:
-        if p[0]=="hut": land_huts.append(Vector3(p[1],0,p[2]))
-        if p[0]=="cache" and state.used[site]: cache=Vector3(p[1],0,p[2])
-        else: place(p[0],Vector3(p[1],0,p[2]))
+        var at := Vector3(p[1],ground_at(p[1],p[2]),p[2])
+        if p[0]=="hut": land_huts.append(at)
+        if p[0]=="cache" and state.used[site]: cache=at
+        elif watershed and p[0]=="rush": brush.append(Transform3D(Basis.IDENTITY,at))
+        else: place(p[0],at)
+    # Batch the short banks. Leave distant trees and hills independently
+    # culled, since most are behind the camera at any given time.
+    if not brush.is_empty(): reeds(brush)
     for i in 22:
         var angle := TAU*i/22
         var pt := Vector3(sin(angle),0,cos(angle))*(51+i%11)
@@ -231,6 +252,7 @@ func load_site():
         var tree := MeshInstance3D.new()
         tree.mesh=art.fir
         tree.position=Vector3(sin(angle),0,cos(angle))*(42+(i*7)%13)
+        tree.position.y=ground_at(tree.position.x,tree.position.z)
         tree.scale=Vector3.ONE*(.56+(i%8)*.105)
         land.add_child(tree)
     # The central strip stays free of static cover. Slots are unique even
@@ -242,6 +264,7 @@ func load_site():
         if state.enemies[site][i]<=0: continue
         var role := int(campaign.levels[site].roles[i])
         var pos := Vector3(slots[i].x,[.65,1.5,1.25][role],slots[i].y)
+        pos.y+=ground_at(pos.x,pos.z)
         var obj = place(KINDS[role],pos)
         var hit = collider(obj,Vector3.ZERO,Vector3([1.02,1.24,1.6][role],.88,.9),2)
         hit.set_meta("unit",i)
@@ -251,7 +274,7 @@ func load_site():
     queued_pulse = false
     damage = 0.0
     hit_mark = 0.0
-    player.position = Vector3(0,0,24)
+    player.position = landing
     player.velocity = Vector3.ZERO
     player.rotation = Vector3.ZERO
     eye.rotation = Vector3.ZERO
@@ -261,17 +284,24 @@ func load_site():
     equip(state.weapon)
     tell("Return to the lime arch" if state.power[site] else "E at the cyan relay  /  gold cache restores health and reserves")
 
+func reeds(transforms:Array):
+    var batch := MultiMeshInstance3D.new()
+    var m := MultiMesh.new()
+    m.transform_format=MultiMesh.TRANSFORM_3D
+    m.mesh=art.rush
+    m.instance_count=transforms.size()
+    for i in transforms.size(): m.set_instance_transform(i,transforms[i])
+    batch.multimesh=m
+    land.add_child(batch)
+
 # Fine gravel gives the player a sense of speed. The low tracks lead north.
 func wet_ground():
-    var ground := MeshInstance3D.new()
-    var plane := PlaneMesh.new()
-    plane.size=Vector2(380,380)
-    ground.mesh=plane
     var shader := Shader.new()
     shader.code="""
 shader_type spatial;
 varying vec2 pos;
 uniform float offset;
+uniform bool upland;
 void vertex() { pos = VERTEX.xz; }
 float hash2(vec2 p) {
     vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -293,6 +323,14 @@ void fragment(){
     vec3 peat=mix(vec3(.018,.038,.032),vec3(.102,.142,.086),turf);
     vec3 gravel=mix(vec3(.08,.079,.067),vec3(.19,.174,.136),turf);
     vec3 base=mix(peat,gravel,path)*(1.0-.29*track);
+    if(upland){
+        vec3 heath=mix(vec3(.035,.081,.055),vec3(.26,.21,.105),COLOR.g);
+        base=mix(base,heath*(.55+turf),.72*(1.0-path));
+        base=mix(base,vec3(.16,.17,.18)*(.5+turf),smoothstep(.32,.82,COLOR.b));
+        float channel=smoothstep(.58,.84,COLOR.r+turf*.2);
+        puddle=max(puddle*.35,channel);
+        base=mix(base,vec3(.12,.28,.26),channel);
+    }
     float speck=hash2(floor(p*41.0));
     ALBEDO=mix(base*(.72+.45*speck),vec3(.045,.093,.113),puddle);
     ROUGHNESS=mix(.89,.13,puddle);
@@ -302,8 +340,31 @@ void fragment(){
     var material := ShaderMaterial.new()
     material.shader=shader
     material.set_shader_parameter("offset",float(site_seed()%997))
-    ground.material_override=material
-    land.add_child(ground)
+    material.set_shader_parameter("upland",watershed)
+    if not watershed:
+        var ground := MeshInstance3D.new()
+        var plane := PlaneMesh.new()
+        plane.size=Vector2(380,380)
+        ground.mesh=plane
+        ground.material_override=material
+        land.add_child(ground)
+        return
+    var faces := PackedVector3Array()
+    for z in [0,Layout.HALF]:
+        for x in [0,Layout.HALF]:
+            var chunk := MeshInstance3D.new()
+            chunk.name="Patch%d_%d"%[x,z]
+            chunk.mesh=layout.patch(x,z)
+            chunk.material_override=material
+            faces.append_array(chunk.mesh.get_faces())
+            land.add_child(chunk)
+    var body := StaticBody3D.new()
+    var collision := CollisionShape3D.new()
+    var shape := ConcavePolygonShape3D.new()
+    shape.set_faces(faces)
+    collision.shape=shape
+    body.add_child(collision)
+    land.add_child(body)
 
 func atmosphere():
     var env := Environment.new()
@@ -391,7 +452,7 @@ func activate():
         for obj in land.get_children():
             if obj is MeshInstance3D and obj.mesh==art.cache: obj.visible=false
         tell("Cache recovered")
-    elif pt.distance_to(ARCH)<2.8:
+    elif pt.distance_to(arch)<2.8:
         if not cleared(state,site):
             tell("Activate the relay and clear all drones first")
         elif site==int(campaign.finish):
@@ -468,6 +529,7 @@ func tick_bot(bot,dt):
         bot.wind=0.0
         if sees and bot.i==0:
             var to: Vector3 = unit.position+delta.normalized()*dt*2.8
+            to.y=ground_at(to.x,to.z)+.65
             if ray(unit.position,to+delta.normalized()*.5,1).is_empty(): unit.position=to
         return
     if bot.wind>0:
@@ -506,7 +568,7 @@ func valid(d) -> bool:
     for key in state:
         if not d.has(key): return false
     if not d.format is String or not d.base is String or not number(d.seed,4294967295): return false
-    if d.format!="rainline/3" or d.base!=campaign.base or d.seed!=campaign.seed: return false
+    if d.format!=("rainline/4" if watershed else "rainline/3") or d.base!=campaign.base or d.seed!=campaign.seed: return false
     if not number(d.hp,100) or d.hp<1 or not number(d.weapon,CAPS.size()-1) or not d.won is bool: return false
     if not arsenal.valid(d.loadout): return false
     var n:int = campaign.levels.size()
@@ -543,7 +605,7 @@ func valid(d) -> bool:
     return not d.won or (prev==campaign.finish and cleared(d,prev))
 
 func restore_run():
-    var legacy := not FileAccess.file_exists(save_path)
+    var legacy := not watershed and not FileAccess.file_exists(save_path)
     var path := save_path.replace("rainline-3-","rainline-2-") if legacy else save_path
     var file=FileAccess.open(path,FileAccess.READ)
     if not file or file.get_length()>100000: return false
@@ -621,9 +683,10 @@ func _physics_process(dt):
     queued_shot=false
     var dir := Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),0,float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
     player.velocity=player.basis*dir.normalized()*6
+    if watershed and not player.is_on_floor(): player.velocity.y=-2.
     player.move_and_slide()
     if Vector2(player.position.x,player.position.z).length()>39:
-        player.position = Vector3(0,0,24)
+        player.position = landing
         tell("Storm perimeter / returned to landing")
     for b in bots: tick_bot(b,dt)
     if state.hp<=0: capture(false)
@@ -648,16 +711,16 @@ func _process(dt):
             if p.x*p.x+p.z*p.z<1.6: p.y+=11
             var w:=p+player.position
             for c in land_huts:
-                if absf(w.x-c.x)<3.25 and absf(w.z-c.z)<2.75 and p.y<3.15: p.y+=11
+                if absf(w.x-c.x)<3.25 and absf(w.z-c.z)<2.75 and w.y<c.y+3.15: p.y+=11
             rain.multimesh.set_instance_transform(i,Transform3D(tilt,p))
     var k:int = state.weapon
-    var lead: String = "LE–022   /   RAINLINE    •    "+campaign.levels[site_id()].name+"    /    "+str(site_seed())
+    var lead: String = "RAINLINE   /   "+campaign.terrain.to_upper()+"    •    "+campaign.levels[site_id()].name+"    /    "+str(site_seed())
     var warn := ""
     for b in bots:
         if b.wind>0: warn+="   ! "+KINDS[b.i].to_upper()
     hud.text=lead+"\n%d HP    /    %s   %d + %d    /    %d DRONES    /    RELAY %s"%[state.hp,arsenal.title(k).to_upper()+"   ·   "+arsenal.build.swatches.to_upper(),state.mag[k],state.stock[k],bots.size(),"ON" if state.power[site_id()] else "OFF"]
     if warn: hud.text+="\n"+warn
-    var target := relay if not state.power[site_id()] else Vector3(0,0,-24)
+    var target := relay if not state.power[site_id()] else arch
     var label := "RELAY" if not state.power[site_id()] else "ARCH"
     if state.power[site_id()] and not bots.is_empty():
         target=bots[0].node.position
@@ -669,8 +732,8 @@ func _process(dt):
     if notice<=0:
         if player.position.distance_to(relay)<2.6 and not state.power[site_id()]: status="E   activate relay"
         elif player.position.distance_to(cache)<2.6 and not state.used[site_id()]: status="E   recover supplies"
-        elif player.position.distance_to(ARCH)<2.8 and cleared(state,site_id()): status="E   use arch"
-    if player.position.length()>34: status="Storm edge    /    turn back"
+        elif player.position.distance_to(arch)<2.8 and cleared(state,site_id()): status="E   use arch"
+    if Vector2(player.position.x,player.position.z).length()>34: status="Storm edge    /    turn back"
     if not active: status="CLICK TO ENTER    /    TAB   armoury    /    N   restart    /    P   rain    /    L   load"
     if state.hp<=0: status="SIGNAL LOST    /    N   restart    /    L   load"
     if state.won: status="CAMPAIGN COMPLETE    /    N   restart"

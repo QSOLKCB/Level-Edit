@@ -245,8 +245,20 @@
       </div>
       <div class="wcBar">
         <label>Terrain seed <input id="wcSeed" type="number" min="0" max="4294967295" required value="21021"></label>
+        <label>Export terrain<select id="wcTerrain"><option value="classic">Classic</option><option value="watershed">Watershed</option></select></label>
+        <button id="wcPreview" aria-expanded="false" aria-controls="wcSites">Preview terrain</button>
         <button class="primary" id="wcRain">This world · FPS ZIP ↓</button>
         <button id="wcRange">Two-site combat demo ↓</button>
+      </div>
+      <div id="wcSites" hidden>
+        <div class="wcBar">
+          <label>Preview site<select id="wcSite"></select></label>
+          <span id="wcSiteInfo" aria-live="polite"></span>
+          <button id="wcField">Save terrain JSON ↓</button>
+        </div>
+        <div id="wcFields"></div>
+        <p>North up · Storm edge at 39 m · White dots mark the camera path. Triangles show firs and strokes show rushes. Cover includes orange towers, tan huts and grey rocks or logs.</p>
+        <p>Both ZIP buttons use the selected export terrain. Classic can load earlier saves. Watershed has its own checkpoints.</p>
       </div>
     </section>
     <div class="wcBar wcFooter">
@@ -848,6 +860,7 @@
 <script src="src/campaign-rules.js"></script>
 <script src="src/campaign-view.js"></script>
 <script src="src/rainline-data.js"></script>
+<script src="src/terrain.js"></script>
 <script src="src/campaign.js"></script>
 <script src="src/contracts.js"></script>
 <script src="src/api.js"></script>
@@ -859,6 +872,7 @@
 <script src="src/editor.js"></script>
 <script src="src/factory-ui.js"></script>
 <script src="src/campaign-graph.js"></script>
+<script src="src/terrain-ui.js"></script>
 <script src="src/world-ui.js"></script>
 <script src="src/project.js"></script>
 <script src="src/project-ui.js"></script>

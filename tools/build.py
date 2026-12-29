@@ -13,7 +13,7 @@ rainline=json.loads((root/'examples/rainline.world.json').read_text())
 with (root/'src/samples.js').open('a') as f:
     f.write('const rainlineWorld = '+json.dumps(rainline)+';\n')
 page=(root/'index.html').read_text()
-for script in ('engine','architect','translator','geometry','exporter','samples','art','playtester','runs','director','studio','combat','debrief','replay','pathfinder','proving','decision','evolution','evolution-ui','arena','trails','gear','lab','world','campaign-rules','campaign-view','rainline-data','campaign','contracts','api','generator','design','factory','drafting','editor','factory-ui','campaign-graph','world-ui','project','project-ui','export-ui'):
+for script in ('engine','architect','translator','geometry','exporter','samples','art','playtester','runs','director','studio','combat','debrief','replay','pathfinder','proving','decision','evolution','evolution-ui','arena','trails','gear','lab','world','campaign-rules','campaign-view','rainline-data','terrain','campaign','contracts','api','generator','design','factory','drafting','editor','factory-ui','campaign-graph','terrain-ui','world-ui','project','project-ui','export-ui'):
     js=(root/'src'/f'{script}.js').read_text().replace('</script',r'<\/script')
     page=page.replace(f'<script src="src/{script}.js"></script>',f'<script>\n{js}\n</script>')
 sdk=(root/'sdk/javascript/index.js').read_text()
@@ -25,7 +25,7 @@ dest.mkdir(exist_ok=True)
 
 # A standalone browser client with no editor, DOM or network dependencies.
 core=('engine','architect','translator','geometry','exporter','playtester','director','combat','debrief',
-      'pathfinder','proving','evolution','world','campaign-rules','campaign-view','rainline-data','campaign','contracts','api','generator','design','factory')
+      'pathfinder','proving','evolution','world','campaign-rules','campaign-view','rainline-data','terrain','campaign','contracts','api','generator','design','factory')
 scripts=[(root/'src'/f'{name}.js').read_text() for name in core if name!='rainline-data']
 # Keep a copy of the worker source in the offline file. No importScripts over file://.
 worker='\n'.join([*scripts,(root/'src/factory-worker.js').read_text()])

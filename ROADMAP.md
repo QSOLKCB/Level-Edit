@@ -6,7 +6,7 @@
 
 Can a designer go from a failed rule to a playable, shareable level without losing the reason for the edit? Start with two existing maps. Send **Cinder Exchange** to the offline player as a control. Repair **Foundry Bypass** and send that too. The player should recognise the edited map and verify the new route.
 
-[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **8 of 12 refinements implemented. Next is [LE-R009 · Rainline Terrain](#le-r009--rainline-terrain).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
+[LE-022 · Field Armoury](https://github.com/QSOLKCB/Level-Edit/commit/846be8f420d2a3b78f202224595b42fc796b49ee) is the reference build. LE-001 through LE-022 remain the original mission history. **9 of 12 refinements implemented. Next is [LE-R010 · The Field Kit](#le-r010--the-field-kit).** The product release number is open. [API 1.0.0 and CLI 2.8.0](API.md) have their own versions.
 
 | Stage | First question | Work |
 | --- | --- | --- |
@@ -99,8 +99,10 @@ python3 tools/pack.py --relay ../PhaseOne/build/PhaseOne-Relay-Lab.html
 
 ### LE-R009 · Rainline Terrain
 
-- [ ] Start from [Ridge and Headwater](RAINLINE.md) at seed 21021. Preview a site's layout before export. Compare slopes, drainage, vegetation, cover and landmark visibility using the same camera path. Borrow terrain border checks from 3D Lab and visibility measurements from [GameTricks](https://github.com/QSOLKCB/GameTricks).
-- [ ] Keep the current seed rules available for existing saves. Across 1,000 layouts test blocked lanes, spawn clearance, the relay, cache and arch. Traverse both sites with continuous movement and collision enabled. Measure visible seams, stuck positions, draw calls and frame times. Separate scripted repositioning from full traversal.
+**Implemented.** [Rainline Terrain](RAINLINE.md#terrain-preview) previews Ridge and Headwater at seed 21021, or a site in the active world. Classic retains the original placement sequence and checkpoints. Watershed exports the preview's height grid and uses a separate save.
+
+- [x] The [layout sweep](tests/terrain.cjs) checked 1,000 seeds per mode. Spawn, lanes, hut doors, relay, cache and arch passed. Peak slope stayed below 40° and the channel drained south. The [browser tests](tests/terrain.py) compared the offline preview, CLI and both exported worlds.
+- [x] The [continuous walk](tests/engines/traverse.gd) covered 128 m across both sites with collision, live combat and zero stuck ticks per mode. The separate [camera survey](RAINLINE.md#terrain-evidence) compared slopes, plants, cover and five landmark sight lines at 16 poses per site. Six comparisons with a welded surface found no visible seams. Watershed used fewer draw calls and more frame time on llvmpipe.
 
 ### LE-R010 · The Field Kit
 

@@ -33,6 +33,7 @@ jobs:
           bun tests/decision.cjs
           bun tests/evolution.cjs
           bun tests/world.cjs
+          bun tests/terrain.cjs
           bun tests/graph.cjs
           bun tests/frontline.cjs
           bun tests/opinion.cjs
